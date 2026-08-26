@@ -4,7 +4,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { requireRole } from "@/modules/auth/guards";
 
 export default async function CajaLayout({ children }: { children: ReactNode }) {
-  const profile = await requireRole(["caja", "admin"]);
+  const profile = await requireRole(["caja"]);
 
   return (
     <>
@@ -13,7 +13,6 @@ export default async function CajaLayout({ children }: { children: ReactNode }) 
         nav={[
           { href: "/caja", label: "Mesas" },
           { href: "/caja/arqueo", label: "Arqueo" },
-          { href: "/mesero", label: "Tomar pedido" },
         ]}
       />
       <main className="flex-1">{children}</main>

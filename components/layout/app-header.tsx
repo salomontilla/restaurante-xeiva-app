@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Wordmark } from "@/components/layout/wordmark";
 import { LogoutButton } from "@/modules/auth/components/logout-button";
 import { ROLE_LABEL, type Profile } from "@/modules/auth/types";
 
@@ -16,10 +17,13 @@ export function AppHeader({
   profile: Profile;
   nav?: NavItem[];
 }) {
+  // z-30: por encima de las barras `sticky top-14` de la carta y de los salones.
   return (
-    <header className="bg-background sticky top-0 z-10 border-b">
+    <header className="bg-background sticky top-0 z-30 border-b">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-        <span className="font-semibold">Xeiva</span>
+        <Link href="/" aria-label="Xeiva · inicio" className="shrink-0">
+          <Wordmark />
+        </Link>
 
         {nav.length > 0 ? (
           <nav className="flex items-center gap-1 overflow-x-auto">

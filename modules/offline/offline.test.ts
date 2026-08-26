@@ -16,7 +16,7 @@ vi.mock("@/lib/supabase/browser", () => ({
 }));
 
 const { db } = await import("./db");
-const { addItem, openDraft, sendDraft, draftTotal, changeQty } = await import(
+const { addItem, openDraft, sendDraft, draftTotal, changeQty, setOrderNote } = await import(
   "@/modules/pedidos/drafts"
 );
 const { flush } = await import("./sync-engine");
@@ -273,5 +273,95 @@ describe("edición antes de enviar", () => {
 
     await changeQty(draft.orderId, item.id, 0);
     expect((await db.drafts.get(draft.orderId))!.items).toHaveLength(0);
+  });
+});
+
+/**
+ * La nota del pedido rompió una suposición vieja del outbox: hasta ahora, "no hay líneas
+ * nuevas" equivalía a "no hay nada que enviar". Con la nota, un envío puede no llevar ni
+ * un plato y aun así tener que salir.
+ */
+describe("observación del pedido", () => {
+  test("una nota sola, sin platos nuevos, sí se envía", async () => {
+    const draft = await openDraft(TABLE);
+    await addItem(draft.orderId, BANDEJA);
+
+    serverAccepts();
+    await sendDraft(draft.orderId);
+    await flush();
+    expect(await countPending()).toBe(0);
+
+    // El mesero ya envió los platos y DESPUÉS se entera de algo sobre la mesa.
+    await setOrderNote(draft.orderId, "Pagan por separado");
+
+    const { queued } = await sendDraft(draft.orderId);
+    expect(queued).toBe(true);
+
+    const op = await db.outbox.toCollection().first();
+    expect(op?.payload.note).toBe("Pagan por separado");
+    // Sin líneas nuevas: el pedido ya existe en el servidor y solo cambia la cabecera.
+    expect(op?.payload.items).toHaveLength(0);
+  });
+
+  test("sin cambios no se encola nada, ni con nota ya confirmada", async () => {
+    const draft = await openDraft(TABLE);
+    await addItem(draft.orderId, BANDEJA);
+    await setOrderNote(draft.orderId, "Tienen afán");
+
+    serverAccepts();
+    await sendDraft(draft.orderId);
+    await flush();
+
+    // Reenviar sin haber tocado nada no debe generar una operación vacía.
+    const { queued } = await sendDraft(draft.orderId);
+    expect(queued).toBe(false);
+    expect(await countPending()).toBe(0);
+  });
+
+  test("la nota se conserva sin señal y sale sola al volver", async () => {
+    const draft = await openDraft(TABLE);
+    await addItem(draft.orderId, BANDEJA);
+    await setOrderNote(draft.orderId, "Cliente frecuente");
+
+    networkDown();
+    await sendDraft(draft.orderId);
+    await flush();
+    expect(await countPending()).toBe(1);
+
+    serverAccepts();
+    await flush();
+
+    expect(await countPending()).toBe(0);
+    const saved = await db.drafts.get(draft.orderId);
+    // `syncedNote` es lo que evita que se reenvíe en bucle.
+    expect(saved?.syncedNote).toBe("Cliente frecuente");
+  });
+
+  test("borrar la nota también viaja: null es un cambio, no 'no mandó nada'", async () => {
+    const draft = await openDraft(TABLE);
+    await addItem(draft.orderId, BANDEJA);
+    await setOrderNote(draft.orderId, "Cumpleaños");
+
+    serverAccepts();
+    await sendDraft(draft.orderId);
+    await flush();
+
+    await setOrderNote(draft.orderId, null);
+    const { queued } = await sendDraft(draft.orderId);
+    expect(queued).toBe(true);
+
+    const op = await db.outbox.toCollection().first();
+    expect(op?.payload).toHaveProperty("note");
+    expect(op?.payload.note).toBeNull();
+  });
+
+  test("los espacios en blanco no cuentan como nota", async () => {
+    const draft = await openDraft(TABLE);
+    await addItem(draft.orderId, BANDEJA);
+
+    await setOrderNote(draft.orderId, "   ");
+
+    const saved = await db.drafts.get(draft.orderId);
+    expect(saved?.note).toBeNull();
   });
 });

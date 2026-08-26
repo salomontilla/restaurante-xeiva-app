@@ -14,8 +14,8 @@ llegan a Caja para imprimirse y enviarse a Cocina, y da a Caja y Admin control s
    por el Admin. Un mesero **ve** todas las mesas activas (para responderle al cliente o ubicar a un
    compañero) pero **solo edita los pedidos de las mesas que él tomó**. El sistema NO registra quién
    ayudó a tomar nota; si otro mesero ayuda, el dueño de la mesa o Caja ingresa los platos.
-2. **Caja**: recibe el pedido, lo imprime (impresora normal de hojas conectada localmente en la estación
-   de Caja — no térmica), y el ticket se lleva físicamente a Cocina. Caja ve un mapa en tiempo real de qué
+2. **Caja**: recibe el pedido, lo imprime (impresora **térmica de 80mm** conectada por USB a la
+   estación de Caja), y el ticket se lleva físicamente a Cocina. Caja ve un mapa en tiempo real de qué
    mesas están libres/ocupadas (Supabase Realtime). Desde el detalle de cada mesa puede seguir modificando
    el pedido (agregar platos, variantes) mientras la mesa está activa.
 3. **Cocina**: NO tiene pantalla ni usuario en el sistema. Solo ve el papel impreso que le lleva Caja.
@@ -46,8 +46,14 @@ llegan a Caja para imprimirse y enviarse a Cocina, y da a Caja y Admin control s
   Una jornada nunca cruza la medianoche, así que el "día de venta" es simplemente la fecha del pedido
   (zona horaria `America/Bogota`). Los reportes se agrupan por jornada, no por calendario continuo.
 - **Toma de mesa por el mesero**: las mesas libres están disponibles para cualquier mesero; el primero
-  que la toma queda como dueño hasta que se registre el pago. Caja y Admin pueden editar cualquier mesa
-  activa sin importar quién la tomó.
+  que la toma queda como dueño hasta que se registre el pago. Caja puede editar cualquier mesa
+  activa sin importar quién la tomó (eso sigue siendo cierto **en la base**: las políticas RLS no
+  cambian).
+- **Cada rol entra solo a lo suyo**: `/mesero` es de meseros, `/caja` es de Caja y `/admin` es del
+  Admin. Los guards de ruta ya no permiten el cruce — antes Caja podía entrar a `/mesero` para
+  cubrir una mesa en hora pico y el Admin a `/caja` para probar. **Consecuencia a tener presente**:
+  si Caja necesita tomar una mesa, hay que hacerlo desde el detalle de la mesa en `/caja`, y el
+  Admin ya no puede probar el flujo de mesero sin crearse un usuario de mesero.
 - **Adiciones e impresión por línea**: una mesa puede pedir más platos después de que Caja ya imprimió
   la comanda. El sistema marca qué líneas ya se imprimieron, de modo que la segunda impresión lleve a
   Cocina **solo lo nuevo** y no se prepare dos veces lo mismo.
@@ -67,7 +73,39 @@ llegan a Caja para imprimirse y enviarse a Cocina, y da a Caja y Admin control s
   cambiarla no cambiaría el papel que el cocinero ya tiene en la mano. Un cambio de opinión después
   de impresa se resuelve anulando la línea y volviéndola a pedir. La nota NO afecta el precio —para
   eso están las variantes— y por eso aquí sí se permite texto libre. No se administra por catálogo:
-  la interfaz ofrece atajos predefinidos que solo rellenan el campo, y siguen siendo editables.
+  la interfaz ofrece atajos predefinidos que solo rellenan el campo, y siguen siendo editables
+  (los atajos y el tope viven en `modules/pedidos/note-presets.ts`, compartidos por las dos
+  pantallas que los usan).
+- **La nota se escribe AL AGREGAR el plato**, en el panel de la carta, no después. Es donde
+  ocurre de verdad: el cliente dice "pechuga sin queso" o "cámbieme la papa por patacón" en el
+  mismo momento en que pide. Tenerla solo en la lista del pedido significaba agregar el plato,
+  salir de la carta, buscarlo y ahí sí anotar — y con la mesa llena eso no pasa: el mesero se lo
+  dice a la cocina de viva voz, que es justo lo que el sistema debía evitar. **El plato sin nota
+  se sigue agregando de UN SOLO TOQUE**: la nota está detrás de un botón aparte en cada renglón,
+  no en el camino de todos. Un plato con variantes elige porción y nota en la misma hoja.
+- **Soltar una mesa tomada por error**: el mesero puede liberar una mesa suya **solo si está
+  vacía** (`release_table`). Si ya tiene platos pedidos, el servidor responde
+  `ORDER_HAS_ITEMS` y eso lo resuelve Caja cobrando o anulando: una mesa con comida no es un
+  toque equivocado. Si había una cabecera de pedido sin líneas, se anula junto con la mesa.
+  Exige conexión, por la misma razón que tomarla.
+- **Observación del pedido**: además de la nota por línea, el pedido entero admite una
+  observación (`orders.note`, máx. 200) que **sí se puede cambiar mientras la mesa siga
+  abierta** — a diferencia de la nota de línea, que se congela al imprimirse. Sale en la
+  comanda como nota de la mesa y la ve Caja al cobrar. Viaja en el mismo `submit_order` que
+  las líneas: el outbox del mesero tiene **un solo tipo de operación** a propósito, y eso es
+  lo que hace que reintentar en orden sea trivial. Un envío puede llevar cero platos y solo
+  la nota.
+- **Aviso a Caja de comanda pendiente**: cuando el contador de mesas por imprimir **sube**,
+  el panel de Caja suena (WebAudio, dos tonos) y el título de la pestaña pasa a `(N) Caja ·
+  Xeiva`. Suena al SUBIR y no por ser mayor que cero, porque el heartbeat refresca cada
+  minuto y repetiría el pitido hasta que alguien bajara el volumen. **No se usa la
+  Notification API**: pide un permiso que, negado una vez, no se puede volver a pedir sin
+  entrar a la configuración del navegador — un aviso del que depende que la comida salga no
+  puede quedar apagado por un clic accidental.
+- **Recibo al cobrar**: al pagar la última cuenta la mesa se libera y se **ofrece** el recibo
+  en pantalla; no se imprime solo (la mayoría no lo pide y el rollo cuesta) ni queda
+  escondido (quien lo pide lo pide en ese segundo). Se puede reimprimir después mientras
+  exista la venta.
 - **Arqueo de caja**: al terminar la jornada, Caja cuadra el efectivo del cajón contra lo que el
   sistema esperaba. Reglas:
   - Se **abre** la caja registrando la **base** (fondo para vueltos) y se **cierra** contando el
@@ -98,8 +136,11 @@ llegan a Caja para imprimirse y enviarse a Cocina, y da a Caja y Admin control s
   - Supabase Auth para usuarios (mesero, caja, admin).
   - Supabase Realtime para el estado de mesas en vivo (vista de Caja).
 - **Impresión**: desde el navegador en la estación de Caja (`window.print()` con una plantilla CSS de
-  ticket), ya que la impresora es normal (hojas), no térmica. No se requiere driver ni servicio de
-  impresión aparte.
+  ticket). La impresora es **térmica de 80mm por USB**, instalada como impresora del sistema con
+  driver ESC/POS genérico — no se requiere servicio de impresión aparte ni SDK del fabricante.
+  El ancho de la plantilla es de **80mm (~48 caracteres por línea)**; el rollo se corta a lo
+  largo del contenido, así que la comanda no desperdicia papel. **USB y no WiFi a propósito**: el
+  WiFi del local se cae con el viento y la impresión no puede depender de eso.
 - **Deploy**: Next.js se despliega en el mismo servidor donde corre el Supabase self-hosted (reverse
   proxy tipo Nginx/Caddy delante de ambos servicios).
 
@@ -114,6 +155,52 @@ llegan a Caja para imprimirse y enviarse a Cocina, y da a Caja y Admin control s
    efectivo/transferencia/mixto por subcuenta, generar recibo, liberar mesa)
 6. Ventas/reportes (vista admin: ventas históricas por día, por salón, etc.)
 7. (Futuro, no v1) Análisis de compras/consumo con IA
+
+## Diseño y marca
+
+- **Tipografía**: Montserrat (`next/font/google`, variable `--font-montserrat`), aplicada a
+  `--font-sans` y `--font-heading` en `app/globals.css`. Cifras en `tabular-nums` para que los
+  totales no bailen. Las vistas de impresión fuerzan una estrecha del sistema: Montserrat es
+  ancha y en la comanda gasta papel.
+- **Paleta**: derivada del logo (`public/xeiva logo v1.ico`) — rojo del wordmark, verde del
+  árbol, café del tronco. Los valores crudos no pasan contraste con texto blanco, así que se
+  bajó la luminosidad conservando tono y croma. **Todo par fondo/texto está verificado contra
+  WCAG AA (≥4.5:1); si se toca un token hay que volver a verificarlo**, igual que la paleta de
+  visualización de datos.
+- **El rojo del logo es `--primary`**, por decisión del dueño: es el color de la marca y manda
+  en la interfaz — encabezado, mesas ocupadas, estados de selección.
+- **Los botones de confirmar son VERDES, no rojos.** El rojo ya tiene dos trabajos (identidad
+  y peligro) y un tercero lo rompe: si "Enviar el pedido" y "Anular el plato" son los dos
+  rojos, el mesero que trabaja de pie y con prisa aprende a tocar el rojo sin leerlo. Verde =
+  avanzar, rojo = detenerse es el reparto que la gente ya trae del semáforo. En la práctica:
+  - `variant="default"` → verde. Enviar, Guardar, Cobrar, Entrar, Imprimir.
+  - `variant="destructive"` → rojo (`#a40042`), **siempre en tinte con borde**, nunca sólido.
+  - `variant="brand"` → rojo sólido, solo para identidad. No para confirmar ni destruir.
+- **Estados de mesa**: viven en `modules/salones-mesas/table-state.ts`, no en cada componente.
+  `libre` → verde (`--success`), `ocupada` → rojo (`--primary`), `por-imprimir` → ámbar
+  (`--warning`) con anillo. El orden de prioridad importa: una mesa con líneas sin imprimir se
+  pinta ámbar aunque también esté ocupada, porque es la única que le pide una acción a alguien.
+- **Salones**: cada salón recibe un color estable derivado de su id (`roomAccent`) aplicado en
+  cuatro puntos —barra sólida de encabezado (pegada al hacer scroll), fondo tenue de la
+  sección, borde del contenedor y **etiqueta dentro de cada mesa**. El problema que resuelve
+  no es estético: "Mesa 3" existe en Mango y en Frente, y con encabezados iguales la gente
+  marcaba la del salón equivocado. La etiqueta en la mesa es la pieza que de verdad lo evita,
+  porque está donde se toma la decisión. El color del salón **nunca** toca el estado de la
+  mesa: los tonos evitan a propósito el verde, el rojo y el ámbar.
+  El encabezado del salón **no es `sticky`**: lo fue y se veía mal, porque `overflow-hidden` en
+  la sección lo convierte en su propio contenedor de recorte y el título se deslizaba por encima
+  de las mesas. Los encabezados de app van en `z-30`, por encima de las barras `sticky top-14`
+  de la carta.
+- **Campos de dinero**: `components/ui/money-input.tsx`, nunca `<input type="number">`. Muestra
+  `1.250.000` y envía `1250000` por un input oculto. Un cero de más en un arqueo es un
+  descuadre inventado, y sin separadores nadie lo ve.
+- **Objetivo táctil**: la vista de mesero lleva la clase `toque-comodo` en su layout, que sube
+  todo control a 44px de alto. El mesero toma pedidos de pie y con una mano; Caja y Admin usan
+  mouse en estación fija y no la necesitan.
+- **Marca**: `components/layout/wordmark.tsx` es tipografía, no el logo. El único archivo de marca
+  que existe es un `.ico` de 32×32, que sirve para la pestaña pero se deshace a mayor tamaño.
+  **Pendiente**: un SVG o PNG grande del logo para el login, el encabezado y los íconos de la PWA
+  (`public/icons/*` son hoy un placeholder: una "X" blanca sobre negro, no el logo).
 
 ## Convenciones del proyecto
 

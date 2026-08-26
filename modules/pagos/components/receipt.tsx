@@ -22,7 +22,7 @@ export function Receipt({ receipt }: { receipt: ReceiptData }) {
   const isSplit = receipt.checks_total > 1;
 
   return (
-    <article className="mx-auto w-full max-w-sm bg-white p-6 text-black">
+    <article className="ticket mx-auto w-full max-w-sm bg-white p-6 text-black print:p-0">
       <header className="text-center">
         <h1 className="text-xl font-bold">{receipt.restaurant?.name}</h1>
         {receipt.restaurant?.address ? (

@@ -3,6 +3,7 @@
 import { Field, FormDialog } from "@/components/layout/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Textarea } from "@/components/ui/textarea";
 
 import {
@@ -132,17 +133,14 @@ function ItemFields({
         name="base_price"
         label="Precio de la porción normal"
         error={errors.base_price}
-        hint="En pesos, sin puntos ni decimales. Las porciones más pequeñas se agregan aparte como variantes."
+        hint="En pesos. Las porciones más pequeñas se agregan aparte como variantes."
       >
-        <Input
+        <MoneyInput
           id="base_price"
           name="base_price"
-          type="number"
-          min={0}
-          step={1}
           required
-          defaultValue={item?.base_price}
-          placeholder="38000"
+          defaultValue={item?.base_price ?? null}
+          placeholder="38.000"
         />
       </Field>
 
@@ -245,15 +243,7 @@ export function CreateVariantDialog({ item }: { item: MenuItemWithVariants }) {
             />
           </Field>
           <Field name="price" label="Precio" error={errors.price}>
-            <Input
-              id="price"
-              name="price"
-              type="number"
-              min={0}
-              step={1}
-              required
-              placeholder="24000"
-            />
+            <MoneyInput id="price" name="price" required placeholder="24.000" />
           </Field>
           <Field name="sort_order" label="Orden" error={errors.sort_order}>
             <Input id="sort_order" name="sort_order" type="number" min={0} defaultValue={0} />
@@ -283,15 +273,7 @@ export function EditVariantDialog({ variant }: { variant: MenuVariant }) {
             <Input id="name" name="name" required defaultValue={variant.name} maxLength={40} />
           </Field>
           <Field name="price" label="Precio" error={errors.price}>
-            <Input
-              id="price"
-              name="price"
-              type="number"
-              min={0}
-              step={1}
-              required
-              defaultValue={variant.price}
-            />
+            <MoneyInput id="price" name="price" required defaultValue={variant.price} />
           </Field>
           <Field name="sort_order" label="Orden" error={errors.sort_order}>
             <Input

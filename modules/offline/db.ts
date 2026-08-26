@@ -45,6 +45,17 @@ export type Draft = {
   roomName: string;
   items: DraftItem[];
   updatedAt: string;
+  /**
+   * Observación sobre la MESA entera, distinta de la nota por línea: "la señora es
+   * alérgica al maní", "van a pagar por separado". No viaja sola a Cocina.
+   */
+  note?: string | null;
+  /**
+   * La última nota que el servidor confirmó. Comparar `note` contra esto es lo que
+   * permite saber si hay algo que enviar cuando el mesero SOLO cambió la nota y no
+   * agregó ningún plato.
+   */
+  syncedNote?: string | null;
   /** Se marca cuando el servidor confirma que el pedido quedó cerrado y pagado. */
   closed?: boolean;
 };

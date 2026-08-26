@@ -104,6 +104,18 @@ export async function removeItem(orderId: string, itemId: string): Promise<void>
   }));
 }
 
+/**
+ * Observación sobre la mesa entera.
+ *
+ * A diferencia de la nota por línea, esta NO se congela al imprimirse: el mesero se
+ * entera de "van a pagar por separado" en cualquier momento, y esa instrucción es para
+ * Caja, no para el papel que ya está en Cocina.
+ */
+export async function setOrderNote(orderId: string, note: string | null): Promise<void> {
+  const clean = note?.trim() ? note.trim() : null;
+  await mutate(orderId, (draft) => ({ ...draft, note: clean }));
+}
+
 export async function setItemNote(
   orderId: string,
   itemId: string,
@@ -157,7 +169,7 @@ export async function syncOrderFromServer(orderId: string): Promise<void> {
 
     const { data: order, error: orderError } = await supabase
       .from("orders")
-      .select("id, status")
+      .select("id, status, note")
       .eq("id", orderId)
       .maybeSingle();
 
@@ -202,6 +214,12 @@ export async function syncOrderFromServer(orderId: string): Promise<void> {
 
     await mutate(orderId, (draft) => ({
       ...draft,
+      // La nota local gana mientras esté sin confirmar (el mesero acaba de escribirla y
+      // todavía no ha salido); si ya está confirmada, manda la del servidor, que pudo
+      // haberla cambiado Caja.
+      ...((draft.note ?? null) === (draft.syncedNote ?? null)
+        ? { note: order.note, syncedNote: order.note }
+        : {}),
       items: [
         ...serverItems,
         // Lo que el mesero escribió y el servidor todavía no conoce. Si una línea ya

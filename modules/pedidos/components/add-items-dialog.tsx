@@ -90,10 +90,18 @@ export function AddItemsDialog({
           <ul className="flex max-h-32 flex-col gap-1 overflow-y-auto rounded-md border p-2">
             {picks.map((pick, index) => (
               <li key={index} className="flex items-center justify-between gap-2 text-sm">
-                <span className="min-w-0 truncate">
-                  {pick.item.name}
-                  {pick.variant ? (
-                    <span className="text-muted-foreground"> · {pick.variant.name}</span>
+                <span className="min-w-0">
+                  <span className="block truncate">
+                    {pick.item.name}
+                    {pick.variant ? (
+                      <span className="text-muted-foreground"> · {pick.variant.name}</span>
+                    ) : null}
+                  </span>
+                  {/* La observación se muestra aquí o no hay forma de verla antes de enviar. */}
+                  {pick.note ? (
+                    <span className="block truncate text-xs font-medium italic">
+                      “{pick.note}”
+                    </span>
                   ) : null}
                 </span>
                 <span className="flex shrink-0 items-center gap-2">

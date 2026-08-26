@@ -8,7 +8,21 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        /*
+         * El boton relleno es VERDE, no rojo, aunque el rojo sea el color de la marca.
+         *
+         * En esta app el rojo ya tiene dos trabajos —identidad (encabezado, mesa
+         * ocupada) y peligro (anular una linea impresa)— y un tercero lo rompe: si
+         * "Enviar el pedido" y "Anular el plato" son los dos rojos, el mesero que
+         * trabaja de pie y con prisa aprende a tocar el rojo sin leerlo.
+         *
+         * Verde = avanzar, rojo = detenerse es el reparto que la gente ya trae
+         * aprendido del semaforo, y no hay que enseñarlo. `default` cubre Enviar,
+         * Guardar, Cobrar, Entrar e Imprimir: todo lo que hace avanzar el flujo.
+         */
+        default: "bg-success text-success-foreground hover:bg-success/90",
+        /* Rojo solido: SOLO para identidad de marca, nunca para confirmar ni destruir. */
+        brand: "bg-primary text-primary-foreground hover:bg-primary/90",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
@@ -16,7 +30,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "border-destructive/25 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:border-destructive/40 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

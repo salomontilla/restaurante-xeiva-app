@@ -2,6 +2,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { db } from "@/modules/offline/db";
@@ -28,7 +29,7 @@ export function MenuPicker({ orderId, onDone }: { orderId: string; onDone: () =>
       categories={menu?.categories ?? []}
       items={menu?.items ?? []}
       emptyMessage="La carta no está guardada en este celular todavía. Conéctate una vez para descargarla."
-      onPick={async ({ item, variant, unitPrice }) => {
+      onPick={async ({ item, variant, unitPrice, note }) => {
         await addItem(orderId, {
           menuItemId: item.id,
           variantId: variant?.id ?? null,
@@ -37,8 +38,16 @@ export function MenuPicker({ orderId, onDone }: { orderId: string; onDone: () =>
           // Precio solo para pintar: el servidor lo resuelve y lo congela él mismo, así
           // que una carta cacheada vieja no puede cobrar de menos.
           unitPrice,
+          note,
         });
         setAdded((n) => n + 1);
+
+        // Confirmación corta: sin esto, agregar un plato con observación no da ninguna
+        // señal de que la observación quedó guardada.
+        toast.success(
+          note ? `${item.name} · ${note}` : item.name,
+          { duration: 1600 },
+        );
       }}
       footer={
         <div className="bg-background fixed inset-x-0 bottom-0 border-t p-4">

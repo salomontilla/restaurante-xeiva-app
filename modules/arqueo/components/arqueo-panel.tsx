@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -69,12 +70,12 @@ function AbrirCaja({
   onDone: () => Promise<void>;
   ultimoCierre: CashSessionDetail["session"];
 }) {
-  const [base, setBase] = useState("");
+  const [base, setBase] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
 
   async function abrir() {
     setPending(true);
-    const result = await openCashSession(Number(base || 0));
+    const result = await openCashSession(base ?? 0);
     setPending(false);
 
     if (!result.ok) {
@@ -104,14 +105,11 @@ function AbrirCaja({
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="base">Base (fondo para vueltos)</Label>
-          <Input
+          <MoneyInput
             id="base"
-            type="number"
-            min={0}
-            step={1}
             value={base}
-            onChange={(e) => setBase(e.target.value)}
-            placeholder="100000"
+            onValueChange={setBase}
+            placeholder="100.000"
             className="h-12 text-lg"
           />
         </div>
@@ -214,13 +212,13 @@ function Movimientos({
   onDone: () => Promise<void>;
 }) {
   const [kind, setKind] = useState<"retiro" | "ingreso">("retiro");
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState<number | null>(null);
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
 
   async function registrar() {
     setPending(true);
-    const result = await addCashMovement(kind, Number(amount || 0), reason);
+    const result = await addCashMovement(kind, amount ?? 0, reason);
     setPending(false);
 
     if (!result.ok) {
@@ -228,7 +226,7 @@ function Movimientos({
       return;
     }
 
-    setAmount("");
+    setAmount(null);
     setReason("");
     toast.success(kind === "retiro" ? "Retiro registrado." : "Ingreso registrado.");
     await onDone();
@@ -281,12 +279,9 @@ function Movimientos({
             ))}
           </div>
 
-          <Input
-            type="number"
-            min={1}
-            step={1}
+          <MoneyInput
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onValueChange={setAmount}
             placeholder="Monto"
             className="h-10 w-32"
           />
@@ -320,21 +315,21 @@ function CerrarCaja({
   onDone: () => Promise<void>;
 }) {
   const session = detail.session!;
-  const [counted, setCounted] = useState("");
-  const [countedTransfers, setCountedTransfers] = useState("");
+  const [counted, setCounted] = useState<number | null>(null);
+  const [countedTransfers, setCountedTransfers] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
   const [pending, setPending] = useState(false);
   const [confirmOpenOrders, setConfirmOpenOrders] = useState(false);
 
-  const countedNumber = Number(counted || 0);
-  const diferencia = counted === "" ? null : countedNumber - esperado;
+  const countedNumber = counted ?? 0;
+  const diferencia = counted === null ? null : countedNumber - esperado;
 
   async function cerrar() {
     setPending(true);
     const result = await closeCashSession({
       sessionId: session.id,
       countedCash: countedNumber,
-      countedTransfers: countedTransfers === "" ? null : Number(countedTransfers),
+      countedTransfers,
       notes: notes.trim() || null,
       allowOpenOrders: confirmOpenOrders,
     });
@@ -372,15 +367,11 @@ function CerrarCaja({
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <Label htmlFor="counted">Efectivo contado</Label>
-          <Input
+          <MoneyInput
             id="counted"
-            type="number"
-            min={0}
-            step={1}
             value={counted}
-            onChange={(e) => setCounted(e.target.value)}
+            onValueChange={setCounted}
             className="h-14 text-2xl"
-            autoComplete="off"
           />
         </div>
 
@@ -388,7 +379,9 @@ function CerrarCaja({
           <div
             className={cn(
               "rounded-md p-3 text-sm",
-              diferencia < 0 ? "bg-destructive/10 text-destructive" : "bg-amber-100 text-amber-900",
+              diferencia < 0
+                ? "bg-destructive/10 text-destructive"
+                : "bg-warning/15 text-warning-foreground",
             )}
           >
             {diferencia < 0 ? "Faltan " : "Sobran "}
@@ -398,7 +391,7 @@ function CerrarCaja({
         ) : null}
 
         {diferencia === 0 ? (
-          <p className="text-sm font-medium text-green-700">La caja cuadra exactamente.</p>
+          <p className="text-success text-sm font-medium">La caja cuadra exactamente.</p>
         ) : null}
 
         {detail.sales_transfers > 0 ? (
@@ -406,13 +399,10 @@ function CerrarCaja({
             <Label htmlFor="transfers">
               Transferencias verificadas en el banco (opcional)
             </Label>
-            <Input
+            <MoneyInput
               id="transfers"
-              type="number"
-              min={0}
-              step={1}
               value={countedTransfers}
-              onChange={(e) => setCountedTransfers(e.target.value)}
+              onValueChange={setCountedTransfers}
               placeholder={String(detail.sales_transfers)}
               className="h-12"
             />
@@ -444,7 +434,7 @@ function CerrarCaja({
 
         <Button
           className="h-14 text-base"
-          disabled={pending || counted === ""}
+          disabled={pending || counted === null}
           onClick={() => void cerrar()}
         >
           {pending

@@ -16,7 +16,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           { href: "/admin/menu", label: "Carta" },
           { href: "/admin/usuarios", label: "Meseros" },
           { href: "/admin/ventas", label: "Ventas" },
-          { href: "/caja", label: "Caja" },
         ]}
       />
       <main className="mx-auto w-full max-w-6xl flex-1 p-4">{children}</main>

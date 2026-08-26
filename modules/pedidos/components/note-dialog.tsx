@@ -15,31 +15,18 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
+import { addPreset, cleanNote, NOTE_MAX, NOTE_PRESETS } from "../note-presets";
+
 /**
- * Observación de una línea del pedido ("sin cebolla", "término medio").
+ * Observación de una línea YA agregada ("sin cebolla", "término medio").
  *
- * Los atajos NO son un catálogo administrable: solo rellenan el campo, que sigue siendo
- * editable. Un catálogo cerrado garantizaría que algún día el mesero no pueda escribir
- * "sin cebolla pero con doble tomate" — y entonces lo gritaría a la cocina, que es justo
- * lo que el sistema debía evitar. Aquí el texto libre es correcto porque la nota no
- * toca el precio; esa era la razón de prohibirlo en las variantes.
+ * El camino normal es ponerla al agregar el plato, en el panel de la carta
+ * (`MenuPickerView`): es donde el cliente la dice. Este diálogo es para corregirla o
+ * agregarla después, mientras la línea no se haya impreso.
  *
- * Se afinan preguntándole al cocinero cuáles son las de verdad, editando este arreglo.
+ * Los atajos y el tope viven en `note-presets.ts`, compartidos con ese panel: estaban
+ * duplicados y se iban a separar.
  */
-const PRESETS = [
-  "Sin cebolla",
-  "Sin cilantro",
-  "Sin picante",
-  "Sin sal",
-  "Término medio",
-  "Bien asado",
-  "Para llevar",
-  "Aparte",
-];
-
-/** Mismo tope que el CHECK de la base: la comanda es de ancho fijo. */
-const MAX = 120;
-
 export function NoteDialog({
   itemName,
   note,
@@ -57,18 +44,9 @@ export function NoteDialog({
 
   async function save() {
     setSaving(true);
-    await onSave(value.trim() === "" ? null : value.trim().slice(0, MAX));
+    await onSave(cleanNote(value));
     setSaving(false);
     setOpen(false);
-  }
-
-  function addPreset(preset: string) {
-    setValue((current) => {
-      const trimmed = current.trim();
-      if (trimmed === "") return preset;
-      if (trimmed.toLowerCase().includes(preset.toLowerCase())) return trimmed;
-      return `${trimmed}, ${preset}`.slice(0, MAX);
-    });
   }
 
   return (
@@ -97,11 +75,11 @@ export function NoteDialog({
         </DialogHeader>
 
         <div className="flex flex-wrap gap-2">
-          {PRESETS.map((preset) => (
+          {NOTE_PRESETS.map((preset) => (
             <button
               key={preset}
               type="button"
-              onClick={() => addPreset(preset)}
+              onClick={() => setValue((current) => addPreset(current, preset))}
               className="hover:bg-accent h-10 rounded-full border px-3 text-sm"
             >
               {preset}
@@ -113,13 +91,13 @@ export function NoteDialog({
           <Textarea
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            maxLength={MAX}
+            maxLength={NOTE_MAX}
             rows={3}
             placeholder="Escribe o toca un atajo…"
             autoFocus
           />
           <span className="text-muted-foreground self-end text-xs tabular-nums">
-            {value.length}/{MAX}
+            {value.length}/{NOTE_MAX}
           </span>
         </div>
 

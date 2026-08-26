@@ -917,6 +917,7 @@ export type Database = {
       mark_order_printed: { Args: { p_order_id: string }; Returns: Json }
       open_cash_session: { Args: { p_opening_float?: number }; Returns: Json }
       owns_table: { Args: { p_table_id: string }; Returns: boolean }
+      release_table: { Args: { p_table_id: string }; Returns: Json }
       sales_summary: { Args: { p_from: string; p_to: string }; Returns: Json }
       split_order: {
         Args: { p_assignments: Json; p_order_id: string }

@@ -62,7 +62,12 @@ export function PrintRecibo({ checkId }: { checkId: string }) {
   return (
     <div className="flex flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <h1 className="font-semibold">Recibo · Mesa {receipt.order.table_label}</h1>
+        <div>
+          <h1 className="font-semibold">Recibo · Mesa {receipt.order.table_label}</h1>
+          <p className="text-muted-foreground text-sm">
+            Se puede reimprimir cuantas veces haga falta: no cambia nada en la venta.
+          </p>
+        </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => window.print()}>
             Imprimir otra vez

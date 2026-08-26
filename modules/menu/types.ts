@@ -40,4 +40,10 @@ export type MenuPick = {
   variant: MenuVariantOption | null;
   /** Precio que corresponde: el de la variante, o el base del plato. */
   unitPrice: number;
+  /**
+   * Observación de ESTA línea, escrita al agregar el plato: "sin queso", "cambiar papa
+   * por patacón". No toca el precio —para eso están las variantes— y por eso aquí sí se
+   * permite texto libre.
+   */
+  note: string | null;
 };

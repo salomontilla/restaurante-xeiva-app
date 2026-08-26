@@ -51,7 +51,7 @@ export async function addItemsToTable(
         menu_item_id: pick.item.id,
         variant_id: pick.variant?.id ?? null,
         qty: 1,
-        note: null,
+        note: pick.note,
         client_created_at: now,
       })),
     },
@@ -139,7 +139,8 @@ export async function markPrinted(orderId: string): Promise<Result & { printed?:
 
 export type Ticket = {
   restaurant: { name: string; address: string | null; phone: string | null } | null;
-  order: { id: string; table_label: string; opened_at: string; note: string | null };
+  /* `to_jsonb(v_order)` manda la fila completa de `orders`; aquí se declara lo que se usa. */
+  order: { id: string; table_id: string; table_label: string; opened_at: string; note: string | null };
   dining_room: string | null;
   waiter: string | null;
   is_addition: boolean;

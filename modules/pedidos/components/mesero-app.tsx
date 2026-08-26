@@ -87,7 +87,8 @@ function MeseroShell({ waiterId }: { waiterId: string }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="bg-background sticky top-0 z-20 flex h-14 items-center gap-2 border-b px-2">
+      {/* z-30: por encima de la barra de búsqueda de la carta, que es `sticky top-14`. */}
+      <div className="bg-background sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-2">
         {view.screen === "tables" ? (
           <span className="px-2 font-semibold">{title}</span>
         ) : (

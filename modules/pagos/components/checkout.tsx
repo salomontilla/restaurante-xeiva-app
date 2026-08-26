@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Printer, Split } from "lucide-react";
+import { Check, ChevronLeft, Printer, Split } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -30,6 +30,16 @@ export function Checkout({ tableId }: { tableId: string }) {
   const [splitting, setSplitting] = useState(false);
   const [payingCheckId, setPayingCheckId] = useState<string | null>(null);
 
+  /**
+   * La cuenta que se acaba de cobrar y cerró la mesa.
+   *
+   * Antes, al pagar la última cuenta se hacía `router.push("/caja")` de inmediato y el
+   * recibo no se ofrecía nunca: había que acordarse de que existía, buscar la mesa ya
+   * cerrada y entrar por otro lado. El cliente que pide factura la pide JUSTO ahí, con
+   * la plata todavía en la mano.
+   */
+  const [justClosed, setJustClosed] = useState<string | null>(null);
+
   if (detail === null) {
     return <p className="text-muted-foreground p-4 text-sm">Cargando mesa…</p>;
   }
@@ -38,6 +48,20 @@ export function Checkout({ tableId }: { tableId: string }) {
   const live = items.filter((item) => item.voided_at === null);
 
   if (!order) {
+    // Se acaba de cobrar: el pedido ya está cerrado, así que `order` viene null. El
+    // recibo se ofrece IGUAL — es el momento en que el cliente lo pide.
+    if (justClosed) {
+      return (
+        <div className="flex flex-col gap-4 p-4">
+          <ReceiptOffer
+            checkId={justClosed}
+            tableLabel={table?.table_label ?? ""}
+            onSkip={() => router.push("/caja")}
+          />
+        </div>
+      );
+    }
+
     return (
       <div className="flex flex-col items-start gap-3 p-4">
         <p className="text-sm">Esta mesa no tiene un pedido abierto.</p>
@@ -149,10 +173,8 @@ export function Checkout({ tableId }: { tableId: string }) {
                       total={Number(check.total)}
                       onPaid={async ({ orderClosed }) => {
                         setPayingCheckId(null);
-                        if (orderClosed) {
-                          router.push("/caja");
-                          return;
-                        }
+                        // No se navega: primero se ofrece el recibo (ver `justClosed`).
+                        if (orderClosed) setJustClosed(check.id);
                         await refetch();
                       }}
                     />
@@ -170,7 +192,13 @@ export function Checkout({ tableId }: { tableId: string }) {
             );
           })}
 
-          {pendientes.length === 0 && checks.length > 0 ? (
+          {justClosed ? (
+            <ReceiptOffer
+              checkId={justClosed}
+              tableLabel={table?.table_label ?? ""}
+              onSkip={() => router.push("/caja")}
+            />
+          ) : pendientes.length === 0 && checks.length > 0 ? (
             <p className="text-muted-foreground text-sm">
               Todas las cuentas están pagadas. La mesa ya quedó libre.
             </p>
@@ -178,5 +206,48 @@ export function Checkout({ tableId }: { tableId: string }) {
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * Lo que se ve justo después de cobrar la última cuenta.
+ *
+ * El recibo NO se imprime solo: la mayoría de los clientes no lo pide y el rollo no es
+ * gratis. Pero tampoco puede quedar escondido, porque quien lo pide lo pide en este
+ * segundo exacto, con la plata todavía en la mano.
+ */
+function ReceiptOffer({
+  checkId,
+  tableLabel,
+  onSkip,
+}: {
+  checkId: string;
+  tableLabel: string;
+  onSkip: () => void;
+}) {
+  return (
+    <Card className="border-success/50 bg-success/5 border-2">
+      <CardHeader>
+        <CardTitle className="text-success flex items-center gap-2 text-base">
+          <Check className="size-5" />
+          Mesa {tableLabel} cobrada y liberada
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <p className="text-muted-foreground text-sm">
+          ¿El cliente quiere el recibo? Se puede imprimir ahora o después: queda disponible
+          mientras exista la venta.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button className="h-12" render={<Link href={`/imprimir/recibo/${checkId}`} />}>
+            <Printer className="size-4" />
+            Imprimir recibo
+          </Button>
+          <Button variant="outline" className="h-12" onClick={onSkip}>
+            No hace falta, volver al panel
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

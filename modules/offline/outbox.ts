@@ -17,12 +17,20 @@ import { db, type Draft, type OutboxOp, type SubmitOrderPayload } from "./db";
  */
 export async function enqueueDraft(draft: Draft): Promise<OutboxOp | null> {
   const pendingItems = draft.items.filter((item) => item.syncedAt === null && !item.fromServer);
-  if (pendingItems.length === 0) return null;
+
+  // La nota del pedido puede ser lo ÚNICO que cambió: el mesero ya envió los platos y
+  // después el cliente le avisa que es alérgico a algo. Sin esto, ese envío no saldría.
+  const noteChanged = (draft.note ?? null) !== (draft.syncedNote ?? null);
+
+  if (pendingItems.length === 0 && !noteChanged) return null;
 
   const payload: SubmitOrderPayload = {
     id: draft.orderId,
     table_id: draft.tableId,
     client_created_at: draft.items[0]?.clientCreatedAt ?? new Date().toISOString(),
+    // Solo se manda la clave cuando cambió: `submit_order` distingue "no la mandó"
+    // (no tocar) de "la mandó vacía" (borrarla).
+    ...(noteChanged ? { note: draft.note ?? null } : {}),
     items: pendingItems.map((item) => ({
       id: item.id,
       menu_item_id: item.menuItemId,
@@ -82,6 +90,9 @@ export async function markOpDone(op: OutboxOp): Promise<void> {
       items: draft.items.map((item) =>
         sentIds.has(item.id) && item.syncedAt === null ? { ...item, syncedAt } : item,
       ),
+      // La nota se da por confirmada solo si esta operación la llevaba: si no, sigue
+      // pendiente y saldrá en el próximo envío.
+      syncedNote: "note" in op.payload ? (op.payload.note ?? null) : draft.syncedNote,
       updatedAt: syncedAt,
     });
   });

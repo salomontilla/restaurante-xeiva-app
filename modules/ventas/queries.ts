@@ -140,3 +140,56 @@ export function formatJornadaShort(date: string): string {
     month: "short",
   });
 }
+
+export type AdminOverview = {
+  rooms: number;
+  tables: number;
+  menuItems: number;
+  waiters: number;
+  lastJornada: { date: string; total: number; orders: number } | null;
+};
+
+/**
+ * Las cifras de la portada del admin.
+ *
+ * Se piden con `head: true` y `count: "exact"`: Postgres devuelve el conteo sin mandar
+ * una sola fila. La portada solo necesita saber "cuántos hay", no cuáles son.
+ *
+ * Todo va en un `Promise.all`: son cinco consultas independientes y encadenarlas
+ * multiplicaría por cinco la espera sobre un WiFi que ya es malo.
+ */
+export async function getAdminOverview(): Promise<AdminOverview> {
+  const supabase = await getServerClient();
+
+  const [rooms, tables, menuItems, waiters, lastDay] = await Promise.all([
+    supabase.from("dining_rooms").select("id", { count: "exact", head: true }).eq("is_active", true),
+    supabase.from("tables").select("id", { count: "exact", head: true }).eq("is_active", true),
+    supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("is_active", true),
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "mesero")
+      .eq("is_active", true),
+    supabase
+      .from("v_sales_daily")
+      .select("business_date, gross_total, orders_count")
+      .order("business_date", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+
+  return {
+    rooms: rooms.count ?? 0,
+    tables: tables.count ?? 0,
+    menuItems: menuItems.count ?? 0,
+    waiters: waiters.count ?? 0,
+    // Un error aquí no debe tumbar la portada: se muestra sin la cifra y ya.
+    lastJornada: lastDay.data?.business_date
+      ? {
+          date: lastDay.data.business_date,
+          total: Number(lastDay.data.gross_total ?? 0),
+          orders: Number(lastDay.data.orders_count ?? 0),
+        }
+      : null,
+  };
+}

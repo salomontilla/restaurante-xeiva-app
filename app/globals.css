@@ -259,10 +259,26 @@
     letter-spacing: -0.008em;
   }
 
-  /* Las cifras de dinero se leen de un vistazo, nunca se releen letra a letra. */
+  /*
+   * Cifras de dinero.
+   *
+   * `.cifra` es TABULAR: sirve donde los números se alinean en vertical —columnas de
+   * tabla, marcas de eje, totales de una lista— porque ahí el ancho fijo evita que
+   * bailen.
+   *
+   * `.cifra-titular` es PROPORCIONAL, y es para el número grande y solo. A tamaño
+   * display el ancho fijo separa los dígitos y "121" se ve suelto y mal espaciado; el
+   * `html` de esta app fuerza tabulares, así que hay que desactivarlo a mano.
+   */
   .cifra {
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
+    @apply font-semibold;
+  }
+
+  .cifra-titular {
+    font-variant-numeric: proportional-nums;
+    letter-spacing: -0.02em;
     @apply font-semibold;
   }
 
@@ -346,17 +362,27 @@
 /*
  * Paleta de visualización de datos.
  *
- * Valores validados contra la superficie REAL de la app (blanco puro, no un gris de
- * referencia): separación CVD ΔE 24.7 y contraste ≥3:1 en ambos slots. Si se cambian,
- * hay que volver a validarlos — no se eligen a ojo.
+ * SEPARADA de los colores de estado a propósito. Verde/ámbar/rojo significan "mesa
+ * libre / por imprimir / ocupada"; si una barra del gráfico usara el verde, el ojo
+ * leería estado donde hay dato. Por eso las series son azul y naranja, que no dicen
+ * nada en el resto de la app.
+ *
+ * Validado con el script de la skill `dataviz` contra la superficie real:
+ *   separación CVD ΔE 22.1 (protan) · 30.3 (tritan) · 30.0 (visión normal)
+ *   croma sobre el piso en ambos slots · contraste ≥3:1 contra el fondo
+ * Un candidato más apagado (#31688f) FALLÓ el piso de croma —"se lee gris"—, que es
+ * justamente por qué esto se computa y no se elige a ojo. Si se cambian, revalidar:
+ *   node scripts/validate_palette.js "#2d6a9f,#d97b2b" --mode light
  *
  * No hay bloque oscuro porque la app es de tema claro fijo (celular al sol y estación
  * de caja); ver components/ui/sonner.tsx.
  */
 .viz-root {
-  --viz-series-1: #2a78d6; /* azul · magnitud y "efectivo" */
-  --viz-series-2: #eb6834; /* naranja · "transferencia" */
-  --viz-grid: #e1e0d9;
-  --viz-baseline: #c3c2b7;
-  --viz-muted: #898781;
+  --viz-series-1: #2d6a9f; /* azul · magnitud y "efectivo" */
+  --viz-series-2: #d97b2b; /* naranja · "transferencia" */
+  /* Neutros de la rejilla, en el mismo cálido que el resto de la interfaz. */
+  --viz-grid: #ebe7e4;
+  --viz-baseline: #d6d1cd;
+  --viz-track: #f2efec;
+  --viz-muted: #8a807a;
 }

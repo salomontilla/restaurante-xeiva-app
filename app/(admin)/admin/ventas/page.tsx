@@ -80,7 +80,7 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label="Ventas" value={formatMoney(totals.gross_total)} accent />
+            <StatTile label="Ventas" value={formatMoney(totals.gross_total)} emphasis />
             <StatTile label="Pedidos" value={String(totals.orders_count)} />
             <StatTile label="Ticket promedio" value={formatMoney(avgTicket)} />
             <StatTile

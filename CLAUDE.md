@@ -201,6 +201,31 @@ pantalla deja de ser accesible — no es decoración.
   se lee como un hueco. Por lo mismo, **un botón deshabilitado dice por qué lo está** en su
   etiqueta ("Nada por enviar"), no se queda con el texto de la acción en gris.
 
+**Gráficos** (`modules/ventas/components/charts.tsx`): HTML plano, sin librería — son
+barras, y ~100 KB para dibujar rectángulos no se pagan solos. Reglas que no son de gusto:
+- **La paleta de series está SEPARADA de la de estado.** Verde/ámbar/rojo significan
+  "mesa libre / por imprimir / ocupada"; una barra verde se leería como estado y no como
+  dato. Las series son azul (`#2d6a9f`) y naranja (`#d97b2b`), que no dicen nada en el
+  resto de la app.
+- **La paleta se valida con script, no a ojo**: `node scripts/validate_palette.js
+  "#2d6a9f,#d97b2b" --mode light` (skill `dataviz`). Comprueba banda de luminosidad, piso
+  de croma, separación CVD y contraste. Un candidato más apagado (`#31688f`) falló el
+  piso de croma —"se lee gris"— y eso no se ve mirando.
+- **Barras y no líneas para las jornadas**: el local abre domingos y festivos, así que
+  una línea dibujaría una pendiente atravesando cinco días cerrados, insinuando ventas
+  que nunca existieron.
+- **Nunca dos ejes Y**, nunca arcoíris para magnitud, nunca un número sobre cada barra
+  (solo el máximo lleva etiqueta directa), y **todo gráfico tiene su tabla equivalente**:
+  el tooltip enriquece, nunca es la única forma de leer un valor.
+- **`.cifra` es tabular y `.cifra-titular` proporcional.** Tabular donde los números se
+  alinean en vertical (columnas, ejes); proporcional en el número grande y solo, porque
+  a tamaño display el ancho fijo separa los dígitos y "121" se ve suelto. El `html` de
+  esta app fuerza tabulares, así que el titular lo desactiva a mano.
+
+**Tablas**: el encabezado va recesivo —gris, pequeño, en versalitas— porque lo que hay
+que leer son las cifras, no los rótulos. Un encabezado en negro compite con los números y
+la vista rebota entre los dos.
+
 **Tipografía**: Montserrat (`next/font/google`, variable `--font-montserrat`), aplicada a
 `--font-sans` y `--font-heading`. Cifras en `tabular-nums` para que los totales no bailen. Las
 vistas de impresión fuerzan una estrecha del sistema: Montserrat es ancha y en la comanda

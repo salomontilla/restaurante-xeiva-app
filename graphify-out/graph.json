@@ -4,17 +4,17 @@
   "graph": {},
   "nodes": [
     {
-      "label": "NavItem",
+      "label": "Database",
       "file_type": "code",
-      "source_file": "components/layout/app-header.tsx",
-      "source_location": "L7",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L9",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "components_layout_app_header_navitem",
+      "id": "lib_db_types_database",
       "community": 10,
       "community_name": "guards.ts",
-      "norm_label": "navitem"
+      "norm_label": "database"
     },
     {
       "label": "Profile",
@@ -104,7 +104,7 @@
       "_origin": "ast",
       "id": "lib_result_rpcerror",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "rpcerror"
     },
     {
@@ -117,7 +117,7 @@
       "_origin": "ast",
       "id": "lib_result_rpcresult",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "rpcresult"
     },
     {
@@ -130,7 +130,7 @@
       "_origin": "ast",
       "id": "modules_arqueo_actions_cashmovement",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "cashmovement"
     },
     {
@@ -143,7 +143,7 @@
       "_origin": "ast",
       "id": "modules_arqueo_actions_cashsession",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "cashsession"
     },
     {
@@ -156,7 +156,7 @@
       "_origin": "ast",
       "id": "modules_arqueo_actions_cashsessiondetail",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "cashsessiondetail"
     },
     {
@@ -169,47 +169,8 @@
       "_origin": "ast",
       "id": "modules_arqueo_actions_fail",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "fail"
-    },
-    {
-      "label": "PagosResult",
-      "file_type": "code",
-      "source_file": "modules/pagos/actions.ts",
-      "source_location": "L18",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "modules_pagos_actions_pagosresult",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "pagosresult"
-    },
-    {
-      "label": "PaymentEntry",
-      "file_type": "code",
-      "source_file": "modules/pagos/actions.ts",
-      "source_location": "L27",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "modules_pagos_actions_paymententry",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "paymententry"
-    },
-    {
-      "label": "Receipt",
-      "file_type": "code",
-      "source_file": "modules/pagos/actions.ts",
-      "source_location": "L131",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "modules_pagos_actions_receipt",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "receipt"
     },
     {
       "label": "Result",
@@ -221,7 +182,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_result",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "result"
     },
     {
@@ -234,7 +195,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_ticket",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "ticket"
     },
     {
@@ -247,7 +208,7 @@
       "_origin": "ast",
       "id": "modules_pagos_components_payment_form_method",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "method"
     },
     {
@@ -446,19 +407,6 @@
       "norm_label": "releaseresult"
     },
     {
-      "label": "ActionResult",
-      "file_type": "code",
-      "source_file": "lib/action-result.ts",
-      "source_location": "L10",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_action_result_actionresult",
-      "community": 37,
-      "community_name": "auth/actions.ts",
-      "norm_label": "actionresult"
-    },
-    {
       "label": "DiningRoom",
       "file_type": "code",
       "source_file": "modules/salones-mesas/queries.ts",
@@ -498,173 +446,69 @@
       "norm_label": "roomwithtables"
     },
     {
-      "label": "OrderCheckRow",
+      "label": "PagosResult",
       "file_type": "code",
-      "source_file": "modules/pedidos/use-order.ts",
-      "source_location": "L11",
+      "source_file": "modules/pagos/actions.ts",
+      "source_location": "L18",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "modules_pedidos_use_order_ordercheckrow",
+      "id": "modules_pagos_actions_pagosresult",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "ordercheckrow"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "pagosresult"
     },
     {
-      "label": "OrderDetail",
+      "label": "PaymentEntry",
       "file_type": "code",
-      "source_file": "modules/pedidos/use-order.ts",
-      "source_location": "L13",
+      "source_file": "modules/pagos/actions.ts",
+      "source_location": "L27",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "modules_pedidos_use_order_orderdetail",
+      "id": "modules_pagos_actions_paymententry",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "orderdetail"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "paymententry"
     },
     {
-      "label": "OrderItemRow",
+      "label": "Receipt",
       "file_type": "code",
-      "source_file": "modules/pedidos/use-order.ts",
+      "source_file": "modules/pagos/actions.ts",
+      "source_location": "L131",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "modules_pagos_actions_receipt",
+      "community": 41,
+      "community_name": "pagos/actions.ts",
+      "norm_label": "receipt"
+    },
+    {
+      "label": "NavItem",
+      "file_type": "code",
+      "source_file": "components/layout/app-header.tsx",
+      "source_location": "L7",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "components_layout_app_header_navitem",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "navitem"
+    },
+    {
+      "label": "ActionResult",
+      "file_type": "code",
+      "source_file": "lib/action-result.ts",
       "source_location": "L10",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "modules_pedidos_use_order_orderitemrow",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "orderitemrow"
-    },
-    {
-      "label": "OrderRow",
-      "file_type": "code",
-      "source_file": "modules/pedidos/use-order.ts",
-      "source_location": "L9",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "modules_pedidos_use_order_orderrow",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "orderrow"
-    },
-    {
-      "label": "CompositeTypes",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L1049",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_compositetypes",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "compositetypes"
-    },
-    {
-      "label": "Database",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L9",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_database",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "database"
-    },
-    {
-      "label": "DatabaseWithoutInternals",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L949",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_databasewithoutinternals",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "databasewithoutinternals"
-    },
-    {
-      "label": "DefaultSchema",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L951",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_defaultschema",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "defaultschema"
-    },
-    {
-      "label": "Enums",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L1032",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_enums",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "enums"
-    },
-    {
-      "label": "Json",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L1",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_json",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "json"
-    },
-    {
-      "label": "Tables",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L953",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_tables",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "tables"
-    },
-    {
-      "label": "TablesInsert",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L982",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_tablesinsert",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "tablesinsert"
-    },
-    {
-      "label": "TablesUpdate",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L1007",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "lib_db_types_tablesupdate",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "tablesupdate"
+      "id": "lib_action_result_actionresult",
+      "community": 48,
+      "community_name": "action-result.ts",
+      "norm_label": "actionresult"
     },
     {
       "label": "FormAction",
@@ -745,6 +589,19 @@
       "norm_label": "menuvariantoption"
     },
     {
+      "label": "AdminOverview",
+      "file_type": "code",
+      "source_file": "modules/ventas/queries.ts",
+      "source_location": "L144",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "modules_ventas_queries_adminoverview",
+      "community": 8,
+      "community_name": "formatMoney",
+      "norm_label": "adminoverview"
+    },
+    {
       "label": "SalesSummary",
       "file_type": "code",
       "source_file": "modules/ventas/queries.ts",
@@ -754,7 +611,7 @@
       "_origin": "ast",
       "id": "modules_ventas_queries_salessummary",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "salessummary"
     },
     {
@@ -767,8 +624,164 @@
       "_origin": "ast",
       "id": "modules_ventas_queries_waitersales",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "waitersales"
+    },
+    {
+      "label": "CompositeTypes",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L1049",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "lib_db_types_compositetypes",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "compositetypes"
+    },
+    {
+      "label": "DatabaseWithoutInternals",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L949",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "lib_db_types_databasewithoutinternals",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "databasewithoutinternals"
+    },
+    {
+      "label": "DefaultSchema",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L951",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "lib_db_types_defaultschema",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "defaultschema"
+    },
+    {
+      "label": "Enums",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L1032",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "lib_db_types_enums",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "enums"
+    },
+    {
+      "label": "Json",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L1",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "lib_db_types_json",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "json"
+    },
+    {
+      "label": "Tables",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L953",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "lib_db_types_tables",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "tables"
+    },
+    {
+      "label": "TablesInsert",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L982",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "lib_db_types_tablesinsert",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "tablesinsert"
+    },
+    {
+      "label": "TablesUpdate",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L1007",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "lib_db_types_tablesupdate",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "tablesupdate"
+    },
+    {
+      "label": "OrderCheckRow",
+      "file_type": "code",
+      "source_file": "modules/pedidos/use-order.ts",
+      "source_location": "L11",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "modules_pedidos_use_order_ordercheckrow",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "ordercheckrow"
+    },
+    {
+      "label": "OrderDetail",
+      "file_type": "code",
+      "source_file": "modules/pedidos/use-order.ts",
+      "source_location": "L13",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "modules_pedidos_use_order_orderdetail",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "orderdetail"
+    },
+    {
+      "label": "OrderItemRow",
+      "file_type": "code",
+      "source_file": "modules/pedidos/use-order.ts",
+      "source_location": "L10",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "modules_pedidos_use_order_orderitemrow",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "orderitemrow"
+    },
+    {
+      "label": "OrderRow",
+      "file_type": "code",
+      "source_file": "modules/pedidos/use-order.ts",
+      "source_location": "L9",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "modules_pedidos_use_order_orderrow",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "orderrow"
     },
     {
       "label": "MeseroTableState",
@@ -835,18 +848,6 @@
       "norm_label": "usuariospage()"
     },
     {
-      "label": "AdminLayout()",
-      "file_type": "code",
-      "source_file": "app/(admin)/layout.tsx",
-      "source_location": "L6",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "app_admin_layout_adminlayout",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "adminlayout()"
-    },
-    {
       "label": "LoginPage()",
       "file_type": "code",
       "source_file": "app/(auth)/login/page.tsx",
@@ -857,18 +858,6 @@
       "community": 10,
       "community_name": "guards.ts",
       "norm_label": "loginpage()"
-    },
-    {
-      "label": "CajaLayout()",
-      "file_type": "code",
-      "source_file": "app/(caja)/layout.tsx",
-      "source_location": "L6",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "app_caja_layout_cajalayout",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "cajalayout()"
     },
     {
       "label": "MeseroLayout()",
@@ -907,42 +896,6 @@
       "norm_label": "printlayout()"
     },
     {
-      "label": "AppHeader()",
-      "file_type": "code",
-      "source_file": "components/layout/app-header.tsx",
-      "source_location": "L13",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_layout_app_header_appheader",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "appheader()"
-    },
-    {
-      "label": "LoginForm()",
-      "file_type": "code",
-      "source_file": "modules/auth/components/login-form.tsx",
-      "source_location": "L22",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_auth_components_login_form_loginform",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "loginform()"
-    },
-    {
-      "label": "LogoutButton()",
-      "file_type": "code",
-      "source_file": "modules/auth/components/logout-button.tsx",
-      "source_location": "L13",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_auth_components_logout_button_logoutbutton",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "logoutbutton()"
-    },
-    {
       "label": "getSessionProfile()",
       "file_type": "code",
       "source_file": "modules/auth/guards.ts",
@@ -965,18 +918,6 @@
       "community": 10,
       "community_name": "guards.ts",
       "norm_label": "liststaff()"
-    },
-    {
-      "label": "Wordmark()",
-      "file_type": "code",
-      "source_file": "components/layout/wordmark.tsx",
-      "source_location": "L13",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_layout_wordmark_wordmark",
-      "community": 11,
-      "community_name": "cn",
-      "norm_label": "wordmark()"
     },
     {
       "label": "DropdownMenu()",
@@ -1291,6 +1232,18 @@
       "norm_label": "cn()"
     },
     {
+      "label": "RangePicker()",
+      "file_type": "code",
+      "source_file": "modules/ventas/components/range-picker.tsx",
+      "source_location": "L22",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_ventas_components_range_picker_rangepicker",
+      "community": 11,
+      "community_name": "cn",
+      "norm_label": "rangepicker()"
+    },
+    {
       "label": "MenuPage()",
       "file_type": "code",
       "source_file": "app/(admin)/admin/menu/page.tsx",
@@ -1431,7 +1384,7 @@
       "_origin": "ast",
       "id": "app_caja_caja_arqueo_page_arqueopage",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "arqueopage()"
     },
     {
@@ -1443,7 +1396,7 @@
       "_origin": "ast",
       "id": "app_caja_caja_mesa_tableid_page_cajamesapage",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "cajamesapage()"
     },
     {
@@ -1455,20 +1408,8 @@
       "_origin": "ast",
       "id": "app_print_imprimir_comanda_orderid_page_printcomandapage",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "printcomandapage()"
-    },
-    {
-      "label": "PrintReciboPage()",
-      "file_type": "code",
-      "source_file": "app/(print)/imprimir/recibo/[checkId]/page.tsx",
-      "source_location": "L5",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "app_print_imprimir_recibo_checkid_page_printrecibopage",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "printrecibopage()"
     },
     {
       "label": "isOk()",
@@ -1479,7 +1420,7 @@
       "_origin": "ast",
       "id": "lib_result_isok",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "isok()"
     },
     {
@@ -1491,7 +1432,7 @@
       "_origin": "ast",
       "id": "modules_arqueo_actions_amendcashsession",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "amendcashsession()"
     },
     {
@@ -1503,7 +1444,7 @@
       "_origin": "ast",
       "id": "modules_arqueo_actions_getcashsession",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "getcashsession()"
     },
     {
@@ -1515,44 +1456,20 @@
       "_origin": "ast",
       "id": "modules_arqueo_components_arqueo_panel_arqueopanel",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "arqueopanel()"
     },
     {
-      "label": "getReceipt()",
+      "label": "addItemsToTable()",
       "file_type": "code",
-      "source_file": "modules/pagos/actions.ts",
-      "source_location": "L154",
+      "source_file": "modules/pedidos/caja-actions.ts",
+      "source_location": "L34",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_pagos_actions_getreceipt",
+      "id": "modules_pedidos_caja_actions_additemstotable",
       "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "getreceipt()"
-    },
-    {
-      "label": "PrintRecibo()",
-      "file_type": "code",
-      "source_file": "modules/pagos/components/print-recibo.tsx",
-      "source_location": "L18",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_pagos_components_print_recibo_printrecibo",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "printrecibo()"
-    },
-    {
-      "label": "Receipt()",
-      "file_type": "code",
-      "source_file": "modules/pagos/components/receipt.tsx",
-      "source_location": "L20",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_pagos_components_receipt_receipt",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "receipt()"
+      "community_name": "order-detail.tsx",
+      "norm_label": "additemstotable()"
     },
     {
       "label": "changeItemNote()",
@@ -1563,7 +1480,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_changeitemnote",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "changeitemnote()"
     },
     {
@@ -1575,7 +1492,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_changeitemqty",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "changeitemqty()"
     },
     {
@@ -1587,7 +1504,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_deleteitem",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "deleteitem()"
     },
     {
@@ -1599,7 +1516,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_getticket",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "getticket()"
     },
     {
@@ -1611,7 +1528,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_markprinted",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "markprinted()"
     },
     {
@@ -1623,7 +1540,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_messagefor",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "messagefor()"
     },
     {
@@ -1635,7 +1552,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions_voiditem",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "voiditem()"
     },
     {
@@ -1647,7 +1564,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_components_kitchen_ticket_kitchenticket",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "kitchenticket()"
     },
     {
@@ -1659,7 +1576,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_components_order_detail_orderdetail",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "orderdetail()"
     },
     {
@@ -1671,8 +1588,20 @@
       "_origin": "ast",
       "id": "modules_pedidos_components_print_comanda_printcomanda",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "printcomanda()"
+    },
+    {
+      "label": "useOrderDetail()",
+      "file_type": "code",
+      "source_file": "modules/pedidos/use-order.ts",
+      "source_location": "L28",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_pedidos_use_order_useorderdetail",
+      "community": 15,
+      "community_name": "order-detail.tsx",
+      "norm_label": "useorderdetail()"
     },
     {
       "label": "Input()",
@@ -1683,7 +1612,7 @@
       "_origin": "ast",
       "id": "components_ui_input_input",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "input()"
     },
     {
@@ -1695,7 +1624,7 @@
       "_origin": "ast",
       "id": "components_ui_label_label",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "label()"
     },
     {
@@ -1707,7 +1636,7 @@
       "_origin": "ast",
       "id": "components_ui_money_input_formatfordisplay",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "formatfordisplay()"
     },
     {
@@ -1719,7 +1648,7 @@
       "_origin": "ast",
       "id": "components_ui_money_input_moneyinput",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "moneyinput()"
     },
     {
@@ -1731,7 +1660,7 @@
       "_origin": "ast",
       "id": "components_ui_money_input_parsemoneyinput",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "parsemoneyinput()"
     },
     {
@@ -1743,8 +1672,116 @@
       "_origin": "ast",
       "id": "components_ui_separator_separator",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "separator()"
+    },
+    {
+      "label": "Textarea()",
+      "file_type": "code",
+      "source_file": "components/ui/textarea.tsx",
+      "source_location": "L5",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_textarea_textarea",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "textarea()"
+    },
+    {
+      "label": "addCashMovement()",
+      "file_type": "code",
+      "source_file": "modules/arqueo/actions.ts",
+      "source_location": "L98",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_arqueo_actions_addcashmovement",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "addcashmovement()"
+    },
+    {
+      "label": "closeCashSession()",
+      "file_type": "code",
+      "source_file": "modules/arqueo/actions.ts",
+      "source_location": "L124",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_arqueo_actions_closecashsession",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "closecashsession()"
+    },
+    {
+      "label": "openCashSession()",
+      "file_type": "code",
+      "source_file": "modules/arqueo/actions.ts",
+      "source_location": "L83",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_arqueo_actions_opencashsession",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "opencashsession()"
+    },
+    {
+      "label": "AbrirCaja()",
+      "file_type": "code",
+      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
+      "source_location": "L66",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_arqueo_components_arqueo_panel_abrircaja",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "abrircaja()"
+    },
+    {
+      "label": "CajaAbierta()",
+      "file_type": "code",
+      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
+      "source_location": "L125",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_arqueo_components_arqueo_panel_cajaabierta",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "cajaabierta()"
+    },
+    {
+      "label": "CerrarCaja()",
+      "file_type": "code",
+      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
+      "source_location": "L308",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_arqueo_components_arqueo_panel_cerrarcaja",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "cerrarcaja()"
+    },
+    {
+      "label": "Fila()",
+      "file_type": "code",
+      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
+      "source_location": "L192",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_arqueo_components_arqueo_panel_fila",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "fila()"
+    },
+    {
+      "label": "Movimientos()",
+      "file_type": "code",
+      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
+      "source_location": "L207",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_arqueo_components_arqueo_panel_movimientos",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "movimientos()"
     },
     {
       "label": "check()",
@@ -1855,6 +1892,174 @@
       "norm_label": "signin()"
     },
     {
+      "label": "AlertDialog()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L9",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialog",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialog()"
+    },
+    {
+      "label": "AlertDialogAction()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L144",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogaction",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogaction()"
+    },
+    {
+      "label": "AlertDialogCancel()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L157",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogcancel",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogcancel()"
+    },
+    {
+      "label": "AlertDialogContent()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L41",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogcontent",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogcontent()"
+    },
+    {
+      "label": "AlertDialogDescription()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L128",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogdescription",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogdescription()"
+    },
+    {
+      "label": "AlertDialogFooter()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L80",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogfooter",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogfooter()"
+    },
+    {
+      "label": "AlertDialogHeader()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L64",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogheader",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogheader()"
+    },
+    {
+      "label": "AlertDialogMedia()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L96",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogmedia",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogmedia()"
+    },
+    {
+      "label": "AlertDialogOverlay()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L25",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogoverlay",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogoverlay()"
+    },
+    {
+      "label": "AlertDialogPortal()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L19",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogportal",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogportal()"
+    },
+    {
+      "label": "AlertDialogTitle()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L112",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogtitle",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogtitle()"
+    },
+    {
+      "label": "AlertDialogTrigger()",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L13",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog_alertdialogtrigger",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alertdialogtrigger()"
+    },
+    {
+      "label": "Button()",
+      "file_type": "code",
+      "source_file": "components/ui/button.tsx",
+      "source_location": "L63",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_button_button",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "button()"
+    },
+    {
+      "label": "inferNativeButton()",
+      "file_type": "code",
+      "source_file": "components/ui/button.tsx",
+      "source_location": "L99",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_ui_button_infernativebutton",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "infernativebutton()"
+    },
+    {
       "label": "getBrowserClient()",
       "file_type": "code",
       "source_file": "lib/supabase/browser.ts",
@@ -1865,6 +2070,18 @@
       "community": 2,
       "community_name": "getBrowserClient",
       "norm_label": "getbrowserclient()"
+    },
+    {
+      "label": "LoginForm()",
+      "file_type": "code",
+      "source_file": "modules/auth/components/login-form.tsx",
+      "source_location": "L22",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_auth_components_login_form_loginform",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "loginform()"
     },
     {
       "label": "MenuPicker()",
@@ -1973,6 +2190,18 @@
       "community": 2,
       "community_name": "getBrowserClient",
       "norm_label": "unregisterindev()"
+    },
+    {
+      "label": "SyncBadge()",
+      "file_type": "code",
+      "source_file": "modules/offline/components/sync-badge.tsx",
+      "source_location": "L21",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_offline_components_sync_badge_syncbadge",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "syncbadge()"
     },
     {
       "label": "emit()",
@@ -2851,6 +3080,30 @@
       "norm_label": "meseroapp()"
     },
     {
+      "label": "Field()",
+      "file_type": "code",
+      "source_file": "components/layout/form-dialog.tsx",
+      "source_location": "L116",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_layout_form_dialog_field",
+      "community": 37,
+      "community_name": "auth/actions.ts",
+      "norm_label": "field()"
+    },
+    {
+      "label": "FormDialog()",
+      "file_type": "code",
+      "source_file": "components/layout/form-dialog.tsx",
+      "source_location": "L36",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "components_layout_form_dialog_formdialog",
+      "community": 37,
+      "community_name": "auth/actions.ts",
+      "norm_label": "formdialog()"
+    },
+    {
       "label": "getAdminClient()",
       "file_type": "code",
       "source_file": "lib/supabase/admin.ts",
@@ -2923,28 +3176,16 @@
       "norm_label": "resetpassworddialog()"
     },
     {
-      "label": "ToggleActive()",
+      "label": "CerrarMesaPage()",
       "file_type": "code",
-      "source_file": "modules/salones-mesas/components/toggle-active.tsx",
-      "source_location": "L17",
+      "source_file": "app/(caja)/caja/mesa/[tableId]/cerrar/page.tsx",
+      "source_location": "L5",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_salones_mesas_components_toggle_active_toggleactive",
-      "community": 37,
-      "community_name": "auth/actions.ts",
-      "norm_label": "toggleactive()"
-    },
-    {
-      "label": "AdminPage()",
-      "file_type": "code",
-      "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L30",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "app_admin_admin_page_adminpage",
+      "id": "app_caja_caja_mesa_tableid_cerrar_page_cerrarmesapage",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "adminpage()"
+      "community_name": "checkout.tsx",
+      "norm_label": "cerrarmesapage()"
     },
     {
       "label": "Card()",
@@ -2955,7 +3196,7 @@
       "_origin": "ast",
       "id": "components_ui_card_card",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
+      "community_name": "checkout.tsx",
       "norm_label": "card()"
     },
     {
@@ -2967,20 +3208,8 @@
       "_origin": "ast",
       "id": "components_ui_card_cardaction",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
+      "community_name": "checkout.tsx",
       "norm_label": "cardaction()"
-    },
-    {
-      "label": "CardContent()",
-      "file_type": "code",
-      "source_file": "components/ui/card.tsx",
-      "source_location": "L72",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_card_cardcontent",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "cardcontent()"
     },
     {
       "label": "CardDescription()",
@@ -2991,7 +3220,7 @@
       "_origin": "ast",
       "id": "components_ui_card_carddescription",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
+      "community_name": "checkout.tsx",
       "norm_label": "carddescription()"
     },
     {
@@ -3003,7 +3232,7 @@
       "_origin": "ast",
       "id": "components_ui_card_cardfooter",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
+      "community_name": "checkout.tsx",
       "norm_label": "cardfooter()"
     },
     {
@@ -3015,7 +3244,7 @@
       "_origin": "ast",
       "id": "components_ui_card_cardheader",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
+      "community_name": "checkout.tsx",
       "norm_label": "cardheader()"
     },
     {
@@ -3027,248 +3256,152 @@
       "_origin": "ast",
       "id": "components_ui_card_cardtitle",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
+      "community_name": "checkout.tsx",
       "norm_label": "cardtitle()"
     },
     {
-      "label": "Textarea()",
+      "label": "Checkout()",
       "file_type": "code",
-      "source_file": "components/ui/textarea.tsx",
-      "source_location": "L5",
+      "source_file": "modules/pagos/components/checkout.tsx",
+      "source_location": "L27",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_textarea_textarea",
+      "id": "modules_pagos_components_checkout_checkout",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "textarea()"
+      "community_name": "checkout.tsx",
+      "norm_label": "checkout()"
     },
     {
-      "label": "addCashMovement()",
+      "label": "ReceiptOffer()",
       "file_type": "code",
-      "source_file": "modules/arqueo/actions.ts",
-      "source_location": "L98",
+      "source_file": "modules/pagos/components/checkout.tsx",
+      "source_location": "L219",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_arqueo_actions_addcashmovement",
+      "id": "modules_pagos_components_checkout_receiptoffer",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "addcashmovement()"
+      "community_name": "checkout.tsx",
+      "norm_label": "receiptoffer()"
     },
     {
-      "label": "closeCashSession()",
+      "label": "PaymentForm()",
       "file_type": "code",
-      "source_file": "modules/arqueo/actions.ts",
-      "source_location": "L124",
+      "source_file": "modules/pagos/components/payment-form.tsx",
+      "source_location": "L27",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_arqueo_actions_closecashsession",
+      "id": "modules_pagos_components_payment_form_paymentform",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "closecashsession()"
+      "community_name": "checkout.tsx",
+      "norm_label": "paymentform()"
     },
     {
-      "label": "openCashSession()",
+      "label": "Badge()",
       "file_type": "code",
-      "source_file": "modules/arqueo/actions.ts",
-      "source_location": "L83",
+      "source_file": "components/ui/badge.tsx",
+      "source_location": "L30",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_arqueo_actions_opencashsession",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "opencashsession()"
-    },
-    {
-      "label": "AbrirCaja()",
-      "file_type": "code",
-      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
-      "source_location": "L66",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_arqueo_components_arqueo_panel_abrircaja",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "abrircaja()"
-    },
-    {
-      "label": "CerrarCaja()",
-      "file_type": "code",
-      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
-      "source_location": "L308",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_arqueo_components_arqueo_panel_cerrarcaja",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "cerrarcaja()"
-    },
-    {
-      "label": "Fila()",
-      "file_type": "code",
-      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
-      "source_location": "L192",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_arqueo_components_arqueo_panel_fila",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "fila()"
-    },
-    {
-      "label": "Movimientos()",
-      "file_type": "code",
-      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
-      "source_location": "L207",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_arqueo_components_arqueo_panel_movimientos",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "movimientos()"
-    },
-    {
-      "label": "AlertDialog()",
-      "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L9",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialog",
+      "id": "components_ui_badge_badge",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialog()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "badge()"
     },
     {
-      "label": "AlertDialogAction()",
+      "label": "Table()",
       "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L144",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L7",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogaction",
+      "id": "components_ui_table_table",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogaction()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "table()"
     },
     {
-      "label": "AlertDialogCancel()",
+      "label": "TableBody()",
       "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L157",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L32",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogcancel",
+      "id": "components_ui_table_tablebody",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogcancel()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "tablebody()"
     },
     {
-      "label": "AlertDialogContent()",
+      "label": "TableCaption()",
       "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L41",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L101",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogcontent",
+      "id": "components_ui_table_tablecaption",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogcontent()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "tablecaption()"
     },
     {
-      "label": "AlertDialogDescription()",
+      "label": "TableCell()",
       "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L128",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L88",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogdescription",
+      "id": "components_ui_table_tablecell",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogdescription()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "tablecell()"
     },
     {
-      "label": "AlertDialogFooter()",
+      "label": "TableFooter()",
       "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L80",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L42",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogfooter",
+      "id": "components_ui_table_tablefooter",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogfooter()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "tablefooter()"
     },
     {
-      "label": "AlertDialogHeader()",
+      "label": "TableHead()",
       "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L64",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L75",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogheader",
+      "id": "components_ui_table_tablehead",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogheader()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "tablehead()"
     },
     {
-      "label": "AlertDialogMedia()",
+      "label": "TableHeader()",
       "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L96",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L22",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogmedia",
+      "id": "components_ui_table_tableheader",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogmedia()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "tableheader()"
     },
     {
-      "label": "AlertDialogOverlay()",
+      "label": "TableRow()",
       "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L25",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L55",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogoverlay",
+      "id": "components_ui_table_tablerow",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogoverlay()"
-    },
-    {
-      "label": "AlertDialogPortal()",
-      "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L19",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogportal",
-      "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogportal()"
-    },
-    {
-      "label": "AlertDialogTitle()",
-      "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L112",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogtitle",
-      "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogtitle()"
-    },
-    {
-      "label": "AlertDialogTrigger()",
-      "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L13",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_alert_dialog_alertdialogtrigger",
-      "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alertdialogtrigger()"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "tablerow()"
     },
     {
       "label": "failure()",
@@ -3643,76 +3776,16 @@
       "norm_label": "listroomswithtables()"
     },
     {
-      "label": "CerrarMesaPage()",
+      "label": "PrintReciboPage()",
       "file_type": "code",
-      "source_file": "app/(caja)/caja/mesa/[tableId]/cerrar/page.tsx",
+      "source_file": "app/(print)/imprimir/recibo/[checkId]/page.tsx",
       "source_location": "L5",
       "_callable": true,
       "_origin": "ast",
-      "id": "app_caja_caja_mesa_tableid_cerrar_page_cerrarmesapage",
+      "id": "app_print_imprimir_recibo_checkid_page_printrecibopage",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "cerrarmesapage()"
-    },
-    {
-      "label": "Badge()",
-      "file_type": "code",
-      "source_file": "components/ui/badge.tsx",
-      "source_location": "L30",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_badge_badge",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "badge()"
-    },
-    {
-      "label": "formatMoney()",
-      "file_type": "code",
-      "source_file": "lib/money.ts",
-      "source_location": "L20",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "lib_money_formatmoney",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "formatmoney()"
-    },
-    {
-      "label": "toNumber()",
-      "file_type": "code",
-      "source_file": "lib/money.ts",
-      "source_location": "L27",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "lib_money_tonumber",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "tonumber()"
-    },
-    {
-      "label": "CajaAbierta()",
-      "file_type": "code",
-      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
-      "source_location": "L125",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_arqueo_components_arqueo_panel_cajaabierta",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "cajaabierta()"
-    },
-    {
-      "label": "PortionOption()",
-      "file_type": "code",
-      "source_file": "modules/menu/components/menu-picker-view.tsx",
-      "source_location": "L324",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_menu_components_menu_picker_view_portionoption",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "portionoption()"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "printrecibopage()"
     },
     {
       "label": "closeCheck()",
@@ -3723,8 +3796,20 @@
       "_origin": "ast",
       "id": "modules_pagos_actions_closecheck",
       "community": 41,
-      "community_name": "formatMoney",
+      "community_name": "pagos/actions.ts",
       "norm_label": "closecheck()"
+    },
+    {
+      "label": "getReceipt()",
+      "file_type": "code",
+      "source_file": "modules/pagos/actions.ts",
+      "source_location": "L154",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_pagos_actions_getreceipt",
+      "community": 41,
+      "community_name": "pagos/actions.ts",
+      "norm_label": "getreceipt()"
     },
     {
       "label": "messageFor()",
@@ -3735,7 +3820,7 @@
       "_origin": "ast",
       "id": "modules_pagos_actions_messagefor",
       "community": 41,
-      "community_name": "formatMoney",
+      "community_name": "pagos/actions.ts",
       "norm_label": "messagefor()"
     },
     {
@@ -3747,7 +3832,7 @@
       "_origin": "ast",
       "id": "modules_pagos_actions_splitline",
       "community": 41,
-      "community_name": "formatMoney",
+      "community_name": "pagos/actions.ts",
       "norm_label": "splitline()"
     },
     {
@@ -3759,44 +3844,32 @@
       "_origin": "ast",
       "id": "modules_pagos_actions_splitorder",
       "community": 41,
-      "community_name": "formatMoney",
+      "community_name": "pagos/actions.ts",
       "norm_label": "splitorder()"
     },
     {
-      "label": "Checkout()",
+      "label": "PrintRecibo()",
       "file_type": "code",
-      "source_file": "modules/pagos/components/checkout.tsx",
-      "source_location": "L27",
+      "source_file": "modules/pagos/components/print-recibo.tsx",
+      "source_location": "L18",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_pagos_components_checkout_checkout",
+      "id": "modules_pagos_components_print_recibo_printrecibo",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "checkout()"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "printrecibo()"
     },
     {
-      "label": "ReceiptOffer()",
+      "label": "Receipt()",
       "file_type": "code",
-      "source_file": "modules/pagos/components/checkout.tsx",
-      "source_location": "L219",
+      "source_file": "modules/pagos/components/receipt.tsx",
+      "source_location": "L20",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_pagos_components_checkout_receiptoffer",
+      "id": "modules_pagos_components_receipt_receipt",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "receiptoffer()"
-    },
-    {
-      "label": "PaymentForm()",
-      "file_type": "code",
-      "source_file": "modules/pagos/components/payment-form.tsx",
-      "source_location": "L27",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_pagos_components_payment_form_paymentform",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "paymentform()"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "receipt()"
     },
     {
       "label": "SplitEditor()",
@@ -3807,68 +3880,80 @@
       "_origin": "ast",
       "id": "modules_pagos_components_split_editor_spliteditor",
       "community": 41,
-      "community_name": "formatMoney",
+      "community_name": "pagos/actions.ts",
       "norm_label": "spliteditor()"
     },
     {
-      "label": "useOrderDetail()",
+      "label": "AdminLayout()",
       "file_type": "code",
-      "source_file": "modules/pedidos/use-order.ts",
-      "source_location": "L28",
+      "source_file": "app/(admin)/layout.tsx",
+      "source_location": "L6",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_pedidos_use_order_useorderdetail",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "useorderdetail()"
+      "id": "app_admin_layout_adminlayout",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "adminlayout()"
     },
     {
-      "label": "Button()",
+      "label": "CajaLayout()",
       "file_type": "code",
-      "source_file": "components/ui/button.tsx",
-      "source_location": "L63",
+      "source_file": "app/(caja)/layout.tsx",
+      "source_location": "L6",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_button_button",
-      "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "button()"
+      "id": "app_caja_layout_cajalayout",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "cajalayout()"
     },
     {
-      "label": "inferNativeButton()",
+      "label": "AppHeader()",
       "file_type": "code",
-      "source_file": "components/ui/button.tsx",
-      "source_location": "L99",
+      "source_file": "components/layout/app-header.tsx",
+      "source_location": "L13",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_button_infernativebutton",
-      "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "infernativebutton()"
+      "id": "components_layout_app_header_appheader",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "appheader()"
     },
     {
-      "label": "SyncBadge()",
+      "label": "Wordmark()",
       "file_type": "code",
-      "source_file": "modules/offline/components/sync-badge.tsx",
-      "source_location": "L21",
+      "source_file": "components/layout/wordmark.tsx",
+      "source_location": "L13",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_offline_components_sync_badge_syncbadge",
-      "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "syncbadge()"
+      "id": "components_layout_wordmark_wordmark",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "wordmark()"
     },
     {
-      "label": "RangePicker()",
+      "label": "LogoutButton()",
       "file_type": "code",
-      "source_file": "modules/ventas/components/range-picker.tsx",
-      "source_location": "L22",
+      "source_file": "modules/auth/components/logout-button.tsx",
+      "source_location": "L13",
       "_callable": true,
       "_origin": "ast",
-      "id": "modules_ventas_components_range_picker_rangepicker",
+      "id": "modules_auth_components_logout_button_logoutbutton",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "logoutbutton()"
+    },
+    {
+      "label": "ToggleActive()",
+      "file_type": "code",
+      "source_file": "modules/salones-mesas/components/toggle-active.tsx",
+      "source_location": "L17",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_salones_mesas_components_toggle_active_toggleactive",
       "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "rangepicker()"
+      "community_name": "action-result.ts",
+      "norm_label": "toggleactive()"
     },
     {
       "label": "RootLayout()",
@@ -3905,30 +3990,6 @@
       "community": 7,
       "community_name": "menu-picker-view.tsx",
       "norm_label": "dialogform()"
-    },
-    {
-      "label": "Field()",
-      "file_type": "code",
-      "source_file": "components/layout/form-dialog.tsx",
-      "source_location": "L116",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_layout_form_dialog_field",
-      "community": 7,
-      "community_name": "menu-picker-view.tsx",
-      "norm_label": "field()"
-    },
-    {
-      "label": "FormDialog()",
-      "file_type": "code",
-      "source_file": "components/layout/form-dialog.tsx",
-      "source_location": "L36",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_layout_form_dialog_formdialog",
-      "community": 7,
-      "community_name": "menu-picker-view.tsx",
-      "norm_label": "formdialog()"
     },
     {
       "label": "Dialog()",
@@ -4111,6 +4172,18 @@
       "norm_label": "normalize()"
     },
     {
+      "label": "PortionOption()",
+      "file_type": "code",
+      "source_file": "modules/menu/components/menu-picker-view.tsx",
+      "source_location": "L324",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_menu_components_menu_picker_view_portionoption",
+      "community": 7,
+      "community_name": "menu-picker-view.tsx",
+      "norm_label": "portionoption()"
+    },
+    {
       "label": "useMenuSnapshot()",
       "file_type": "code",
       "source_file": "modules/menu/use-menu-snapshot.ts",
@@ -4121,18 +4194,6 @@
       "community": 7,
       "community_name": "menu-picker-view.tsx",
       "norm_label": "usemenusnapshot()"
-    },
-    {
-      "label": "addItemsToTable()",
-      "file_type": "code",
-      "source_file": "modules/pedidos/caja-actions.ts",
-      "source_location": "L34",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "modules_pedidos_caja_actions_additemstotable",
-      "community": 7,
-      "community_name": "menu-picker-view.tsx",
-      "norm_label": "additemstotable()"
     },
     {
       "label": "AddItemsDialog()",
@@ -4195,6 +4256,18 @@
       "norm_label": "cleannote()"
     },
     {
+      "label": "AdminPage()",
+      "file_type": "code",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L21",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "app_admin_admin_page_adminpage",
+      "community": 8,
+      "community_name": "formatMoney",
+      "norm_label": "adminpage()"
+    },
+    {
       "label": "VentasPage()",
       "file_type": "code",
       "source_file": "app/(admin)/admin/ventas/page.tsx",
@@ -4203,151 +4276,115 @@
       "_origin": "ast",
       "id": "app_admin_admin_ventas_page_ventaspage",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "ventaspage()"
     },
     {
-      "label": "Table()",
+      "label": "CardContent()",
       "file_type": "code",
-      "source_file": "components/ui/table.tsx",
-      "source_location": "L7",
+      "source_file": "components/ui/card.tsx",
+      "source_location": "L72",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_table_table",
+      "id": "components_ui_card_cardcontent",
       "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "table()"
+      "community_name": "formatMoney",
+      "norm_label": "cardcontent()"
     },
     {
-      "label": "TableBody()",
+      "label": "formatMoney()",
       "file_type": "code",
-      "source_file": "components/ui/table.tsx",
-      "source_location": "L32",
+      "source_file": "lib/money.ts",
+      "source_location": "L20",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_table_tablebody",
+      "id": "lib_money_formatmoney",
       "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "tablebody()"
+      "community_name": "formatMoney",
+      "norm_label": "formatmoney()"
     },
     {
-      "label": "TableCaption()",
+      "label": "toNumber()",
       "file_type": "code",
-      "source_file": "components/ui/table.tsx",
-      "source_location": "L94",
+      "source_file": "lib/money.ts",
+      "source_location": "L27",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_table_tablecaption",
+      "id": "lib_money_tonumber",
       "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "tablecaption()"
+      "community_name": "formatMoney",
+      "norm_label": "tonumber()"
     },
     {
-      "label": "TableCell()",
+      "label": "compactMoney()",
       "file_type": "code",
-      "source_file": "components/ui/table.tsx",
-      "source_location": "L81",
+      "source_file": "modules/ventas/components/charts.tsx",
+      "source_location": "L304",
       "_callable": true,
       "_origin": "ast",
-      "id": "components_ui_table_tablecell",
+      "id": "modules_ventas_components_charts_compactmoney",
       "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "tablecell()"
-    },
-    {
-      "label": "TableFooter()",
-      "file_type": "code",
-      "source_file": "components/ui/table.tsx",
-      "source_location": "L42",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_table_tablefooter",
-      "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "tablefooter()"
-    },
-    {
-      "label": "TableHead()",
-      "file_type": "code",
-      "source_file": "components/ui/table.tsx",
-      "source_location": "L68",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_table_tablehead",
-      "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "tablehead()"
-    },
-    {
-      "label": "TableHeader()",
-      "file_type": "code",
-      "source_file": "components/ui/table.tsx",
-      "source_location": "L22",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_table_tableheader",
-      "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "tableheader()"
-    },
-    {
-      "label": "TableRow()",
-      "file_type": "code",
-      "source_file": "components/ui/table.tsx",
-      "source_location": "L55",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "components_ui_table_tablerow",
-      "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "tablerow()"
+      "community_name": "formatMoney",
+      "norm_label": "compactmoney()"
     },
     {
       "label": "JornadaBars()",
       "file_type": "code",
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L44",
+      "source_location": "L63",
       "_callable": true,
       "_origin": "ast",
       "id": "modules_ventas_components_charts_jornadabars",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "jornadabars()"
+    },
+    {
+      "label": "LegendRow()",
+      "file_type": "code",
+      "source_file": "modules/ventas/components/charts.tsx",
+      "source_location": "L278",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_ventas_components_charts_legendrow",
+      "community": 8,
+      "community_name": "formatMoney",
+      "norm_label": "legendrow()"
     },
     {
       "label": "PaymentSplit()",
       "file_type": "code",
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L183",
+      "source_location": "L234",
       "_callable": true,
       "_origin": "ast",
       "id": "modules_ventas_components_charts_paymentsplit",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "paymentsplit()"
     },
     {
       "label": "RankedBars()",
       "file_type": "code",
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L132",
+      "source_location": "L176",
       "_callable": true,
       "_origin": "ast",
       "id": "modules_ventas_components_charts_rankedbars",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "rankedbars()"
     },
     {
       "label": "StatTile()",
       "file_type": "code",
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L16",
+      "source_location": "L23",
       "_callable": true,
       "_origin": "ast",
       "id": "modules_ventas_components_charts_stattile",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "stattile()"
     },
     {
@@ -4359,7 +4396,7 @@
       "_origin": "ast",
       "id": "modules_ventas_queries_formatjornada",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "formatjornada()"
     },
     {
@@ -4371,8 +4408,20 @@
       "_origin": "ast",
       "id": "modules_ventas_queries_formatjornadashort",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "formatjornadashort()"
+    },
+    {
+      "label": "getAdminOverview()",
+      "file_type": "code",
+      "source_file": "modules/ventas/queries.ts",
+      "source_location": "L161",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "modules_ventas_queries_getadminoverview",
+      "community": 8,
+      "community_name": "formatMoney",
+      "norm_label": "getadminoverview()"
     },
     {
       "label": "getSalesByWaiter()",
@@ -4383,7 +4432,7 @@
       "_origin": "ast",
       "id": "modules_ventas_queries_getsalesbywaiter",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "getsalesbywaiter()"
     },
     {
@@ -4395,7 +4444,7 @@
       "_origin": "ast",
       "id": "modules_ventas_queries_getsalessummary",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "getsalessummary()"
     },
     {
@@ -4407,7 +4456,7 @@
       "_origin": "ast",
       "id": "modules_ventas_queries_listjornadas",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "listjornadas()"
     },
     {
@@ -4419,7 +4468,7 @@
       "_origin": "ast",
       "id": "modules_ventas_queries_resolverange",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "resolverange()"
     },
     {
@@ -5394,50 +5443,6 @@
       "norm_label": "webworker"
     },
     {
-      "label": "(admin)/layout.tsx",
-      "file_type": "code",
-      "source_file": "app/(admin)/layout.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "app_admin_layout",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "(admin)/layout.tsx"
-    },
-    {
-      "label": "login/page.tsx",
-      "file_type": "code",
-      "source_file": "app/(auth)/login/page.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "app_auth_login_page",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "login/page.tsx"
-    },
-    {
-      "label": "metadata",
-      "file_type": "code",
-      "source_file": "app/(auth)/login/page.tsx",
-      "source_location": "L9",
-      "_origin": "ast",
-      "id": "app_auth_login_page_metadata",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "metadata"
-    },
-    {
-      "label": "(caja)/layout.tsx",
-      "file_type": "code",
-      "source_file": "app/(caja)/layout.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "app_caja_layout",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "(caja)/layout.tsx"
-    },
-    {
       "label": "(mesero)/layout.tsx",
       "file_type": "code",
       "source_file": "app/(mesero)/layout.tsx",
@@ -5471,26 +5476,15 @@
       "norm_label": "(print)/layout.tsx"
     },
     {
-      "label": "app-header.tsx",
+      "label": "server.ts",
       "file_type": "code",
-      "source_file": "components/layout/app-header.tsx",
+      "source_file": "lib/supabase/server.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "components_layout_app_header",
+      "id": "lib_supabase_server",
       "community": 10,
       "community_name": "guards.ts",
-      "norm_label": "app-header.tsx"
-    },
-    {
-      "label": "logout-button.tsx",
-      "file_type": "code",
-      "source_file": "modules/auth/components/logout-button.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "modules_auth_components_logout_button",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "logout-button.tsx"
+      "norm_label": "server.ts"
     },
     {
       "label": "guards.ts",
@@ -5537,28 +5531,6 @@
       "norm_label": "home_by_role"
     },
     {
-      "label": "ROLE_LABEL",
-      "file_type": "code",
-      "source_file": "modules/auth/types.ts",
-      "source_location": "L25",
-      "_origin": "ast",
-      "id": "modules_auth_types_role_label",
-      "community": 10,
-      "community_name": "guards.ts",
-      "norm_label": "role_label"
-    },
-    {
-      "label": "wordmark.tsx",
-      "file_type": "code",
-      "source_file": "components/layout/wordmark.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "components_layout_wordmark",
-      "community": 11,
-      "community_name": "cn",
-      "norm_label": "wordmark.tsx"
-    },
-    {
       "label": "dropdown-menu.tsx",
       "file_type": "code",
       "source_file": "components/ui/dropdown-menu.tsx",
@@ -5590,6 +5562,28 @@
       "community": 11,
       "community_name": "cn",
       "norm_label": "switch.tsx"
+    },
+    {
+      "label": "range-picker.tsx",
+      "file_type": "code",
+      "source_file": "modules/ventas/components/range-picker.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "modules_ventas_components_range_picker",
+      "community": 11,
+      "community_name": "cn",
+      "norm_label": "range-picker.tsx"
+    },
+    {
+      "label": "PRESETS",
+      "file_type": "code",
+      "source_file": "modules/ventas/components/range-picker.tsx",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "modules_ventas_components_range_picker_presets",
+      "community": 11,
+      "community_name": "cn",
+      "norm_label": "presets"
     },
     {
       "label": "components.json",
@@ -5907,7 +5901,7 @@
       "_origin": "ast",
       "id": "app_caja_caja_arqueo_page",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "arqueo/page.tsx"
     },
     {
@@ -5918,7 +5912,7 @@
       "_origin": "ast",
       "id": "app_caja_caja_arqueo_page_metadata",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "metadata"
     },
     {
@@ -5929,7 +5923,7 @@
       "_origin": "ast",
       "id": "app_caja_caja_mesa_tableid_page",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "[tableid]/page.tsx"
     },
     {
@@ -5940,7 +5934,7 @@
       "_origin": "ast",
       "id": "app_caja_caja_mesa_tableid_page_metadata",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "metadata"
     },
     {
@@ -5951,7 +5945,7 @@
       "_origin": "ast",
       "id": "app_print_imprimir_comanda_orderid_page",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "[orderid]/page.tsx"
     },
     {
@@ -5962,29 +5956,7 @@
       "_origin": "ast",
       "id": "app_print_imprimir_comanda_orderid_page_metadata",
       "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "metadata"
-    },
-    {
-      "label": "[checkId]/page.tsx",
-      "file_type": "code",
-      "source_file": "app/(print)/imprimir/recibo/[checkId]/page.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "app_print_imprimir_recibo_checkid_page",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "[checkid]/page.tsx"
-    },
-    {
-      "label": "metadata",
-      "file_type": "code",
-      "source_file": "app/(print)/imprimir/recibo/[checkId]/page.tsx",
-      "source_location": "L3",
-      "_origin": "ast",
-      "id": "app_print_imprimir_recibo_checkid_page_metadata",
-      "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "metadata"
     },
     {
@@ -5995,7 +5967,7 @@
       "_origin": "ast",
       "id": "lib_result",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "result.ts"
     },
     {
@@ -6006,7 +5978,7 @@
       "_origin": "ast",
       "id": "lib_result_rpc_error_messages",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "rpc_error_messages"
     },
     {
@@ -6017,52 +5989,8 @@
       "_origin": "ast",
       "id": "modules_arqueo_actions",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "arqueo/actions.ts"
-    },
-    {
-      "label": "pagos/actions.ts",
-      "file_type": "code",
-      "source_file": "modules/pagos/actions.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "modules_pagos_actions",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "pagos/actions.ts"
-    },
-    {
-      "label": "print-recibo.tsx",
-      "file_type": "code",
-      "source_file": "modules/pagos/components/print-recibo.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "modules_pagos_components_print_recibo",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "print-recibo.tsx"
-    },
-    {
-      "label": "receipt.tsx",
-      "file_type": "code",
-      "source_file": "modules/pagos/components/receipt.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "modules_pagos_components_receipt",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "receipt.tsx"
-    },
-    {
-      "label": "METHOD_LABEL",
-      "file_type": "code",
-      "source_file": "modules/pagos/components/receipt.tsx",
-      "source_location": "L5",
-      "_origin": "ast",
-      "id": "modules_pagos_components_receipt_method_label",
-      "community": 15,
-      "community_name": "caja-actions.ts",
-      "norm_label": "method_label"
     },
     {
       "label": "caja-actions.ts",
@@ -6072,7 +6000,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_caja_actions",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "caja-actions.ts"
     },
     {
@@ -6083,8 +6011,19 @@
       "_origin": "ast",
       "id": "modules_pedidos_components_kitchen_ticket",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "kitchen-ticket.tsx"
+    },
+    {
+      "label": "order-detail.tsx",
+      "file_type": "code",
+      "source_file": "modules/pedidos/components/order-detail.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "modules_pedidos_components_order_detail",
+      "community": 15,
+      "community_name": "order-detail.tsx",
+      "norm_label": "order-detail.tsx"
     },
     {
       "label": "print-comanda.tsx",
@@ -6094,7 +6033,7 @@
       "_origin": "ast",
       "id": "modules_pedidos_components_print_comanda",
       "community": 15,
-      "community_name": "caja-actions.ts",
+      "community_name": "order-detail.tsx",
       "norm_label": "print-comanda.tsx"
     },
     {
@@ -6105,7 +6044,7 @@
       "_origin": "ast",
       "id": "components_ui_input",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "input.tsx"
     },
     {
@@ -6116,7 +6055,7 @@
       "_origin": "ast",
       "id": "components_ui_label",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "label.tsx"
     },
     {
@@ -6127,7 +6066,7 @@
       "_origin": "ast",
       "id": "components_ui_money_input",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "money-input.tsx"
     },
     {
@@ -6138,7 +6077,7 @@
       "_origin": "ast",
       "id": "components_ui_money_input_grouper",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "grouper"
     },
     {
@@ -6149,8 +6088,19 @@
       "_origin": "ast",
       "id": "components_ui_separator",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "separator.tsx"
+    },
+    {
+      "label": "textarea.tsx",
+      "file_type": "code",
+      "source_file": "components/ui/textarea.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "components_ui_textarea",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "textarea.tsx"
     },
     {
       "label": "utils.ts",
@@ -6160,8 +6110,19 @@
       "_origin": "ast",
       "id": "lib_utils",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "utils.ts"
+    },
+    {
+      "label": "arqueo-panel.tsx",
+      "file_type": "code",
+      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "modules_arqueo_components_arqueo_panel",
+      "community": 16,
+      "community_name": "arqueo-panel.tsx",
+      "norm_label": "arqueo-panel.tsx"
     },
     {
       "label": "login-form.tsx",
@@ -6171,7 +6132,7 @@
       "_origin": "ast",
       "id": "modules_auth_components_login_form",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "login-form.tsx"
     },
     {
@@ -6182,7 +6143,7 @@
       "_origin": "ast",
       "id": "modules_pagos_components_payment_form",
       "community": 16,
-      "community_name": "utils.ts",
+      "community_name": "arqueo-panel.tsx",
       "norm_label": "payment-form.tsx"
     },
     {
@@ -6318,6 +6279,39 @@
       "norm_label": "suffix"
     },
     {
+      "label": "alert-dialog.tsx",
+      "file_type": "code",
+      "source_file": "components/ui/alert-dialog.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "components_ui_alert_dialog",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "alert-dialog.tsx"
+    },
+    {
+      "label": "button.tsx",
+      "file_type": "code",
+      "source_file": "components/ui/button.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "components_ui_button",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "button.tsx"
+    },
+    {
+      "label": "buttonVariants",
+      "file_type": "code",
+      "source_file": "components/ui/button.tsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "components_ui_button_buttonvariants",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "buttonvariants"
+    },
+    {
       "label": "browser.ts",
       "file_type": "code",
       "source_file": "lib/supabase/browser.ts",
@@ -6351,6 +6345,28 @@
       "norm_label": "snapshot.ts"
     },
     {
+      "label": "conflicts-screen.tsx",
+      "file_type": "code",
+      "source_file": "modules/offline/components/conflicts-screen.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "modules_offline_components_conflicts_screen",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "conflicts-screen.tsx"
+    },
+    {
+      "label": "EXPLANATIONS",
+      "file_type": "code",
+      "source_file": "modules/offline/components/conflicts-screen.tsx",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "modules_offline_components_conflicts_screen_explanations",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "explanations"
+    },
+    {
       "label": "mesero-logout.tsx",
       "file_type": "code",
       "source_file": "modules/offline/components/mesero-logout.tsx",
@@ -6371,6 +6387,17 @@
       "community": 2,
       "community_name": "getBrowserClient",
       "norm_label": "service-worker-registrar.tsx"
+    },
+    {
+      "label": "sync-badge.tsx",
+      "file_type": "code",
+      "source_file": "modules/offline/components/sync-badge.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "modules_offline_components_sync_badge",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "sync-badge.tsx"
     },
     {
       "label": "connection.ts",
@@ -6514,6 +6541,17 @@
       "community": 2,
       "community_name": "getBrowserClient",
       "norm_label": "mesero-app.tsx"
+    },
+    {
+      "label": "order-screen.tsx",
+      "file_type": "code",
+      "source_file": "modules/pedidos/components/order-screen.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "modules_pedidos_components_order_screen",
+      "community": 2,
+      "community_name": "getBrowserClient",
+      "norm_label": "order-screen.tsx"
     },
     {
       "label": "drafts.ts",
@@ -7198,28 +7236,6 @@
       "norm_label": "metadata"
     },
     {
-      "label": "action-result.ts",
-      "file_type": "code",
-      "source_file": "lib/action-result.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "lib_action_result",
-      "community": 37,
-      "community_name": "auth/actions.ts",
-      "norm_label": "action-result.ts"
-    },
-    {
-      "label": "IDLE",
-      "file_type": "code",
-      "source_file": "lib/action-result.ts",
-      "source_location": "L15",
-      "_origin": "ast",
-      "id": "lib_action_result_idle",
-      "community": 37,
-      "community_name": "auth/actions.ts",
-      "norm_label": "idle"
-    },
-    {
       "label": "admin.ts",
       "file_type": "code",
       "source_file": "lib/supabase/admin.ts",
@@ -7286,48 +7302,48 @@
       "norm_label": "staff-dialogs.tsx"
     },
     {
-      "label": "toggle-active.tsx",
+      "label": "login/page.tsx",
       "file_type": "code",
-      "source_file": "modules/salones-mesas/components/toggle-active.tsx",
+      "source_file": "app/(auth)/login/page.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "modules_salones_mesas_components_toggle_active",
-      "community": 37,
-      "community_name": "auth/actions.ts",
-      "norm_label": "toggle-active.tsx"
-    },
-    {
-      "label": "admin/page.tsx",
-      "file_type": "code",
-      "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "app_admin_admin_page",
+      "id": "app_auth_login_page",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "admin/page.tsx"
+      "community_name": "checkout.tsx",
+      "norm_label": "login/page.tsx"
     },
     {
       "label": "metadata",
       "file_type": "code",
-      "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L5",
+      "source_file": "app/(auth)/login/page.tsx",
+      "source_location": "L9",
       "_origin": "ast",
-      "id": "app_admin_admin_page_metadata",
+      "id": "app_auth_login_page_metadata",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
+      "community_name": "checkout.tsx",
       "norm_label": "metadata"
     },
     {
-      "label": "SECTIONS",
+      "label": "cerrar/page.tsx",
       "file_type": "code",
-      "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L7",
+      "source_file": "app/(caja)/caja/mesa/[tableId]/cerrar/page.tsx",
+      "source_location": "L1",
       "_origin": "ast",
-      "id": "app_admin_admin_page_sections",
+      "id": "app_caja_caja_mesa_tableid_cerrar_page",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "sections"
+      "community_name": "checkout.tsx",
+      "norm_label": "cerrar/page.tsx"
+    },
+    {
+      "label": "metadata",
+      "file_type": "code",
+      "source_file": "app/(caja)/caja/mesa/[tableId]/cerrar/page.tsx",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "app_caja_caja_mesa_tableid_cerrar_page_metadata",
+      "community": 38,
+      "community_name": "checkout.tsx",
+      "norm_label": "metadata"
     },
     {
       "label": "card.tsx",
@@ -7337,74 +7353,74 @@
       "_origin": "ast",
       "id": "components_ui_card",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
+      "community_name": "checkout.tsx",
       "norm_label": "card.tsx"
     },
     {
-      "label": "textarea.tsx",
+      "label": "checkout.tsx",
       "file_type": "code",
-      "source_file": "components/ui/textarea.tsx",
+      "source_file": "modules/pagos/components/checkout.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "components_ui_textarea",
+      "id": "modules_pagos_components_checkout",
       "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "textarea.tsx"
+      "community_name": "checkout.tsx",
+      "norm_label": "checkout.tsx"
     },
     {
-      "label": "arqueo-panel.tsx",
+      "label": "usuarios/page.tsx",
       "file_type": "code",
-      "source_file": "modules/arqueo/components/arqueo-panel.tsx",
+      "source_file": "app/(admin)/admin/usuarios/page.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "modules_arqueo_components_arqueo_panel",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "arqueo-panel.tsx"
-    },
-    {
-      "label": "conflicts-screen.tsx",
-      "file_type": "code",
-      "source_file": "modules/offline/components/conflicts-screen.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "modules_offline_components_conflicts_screen",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "conflicts-screen.tsx"
-    },
-    {
-      "label": "EXPLANATIONS",
-      "file_type": "code",
-      "source_file": "modules/offline/components/conflicts-screen.tsx",
-      "source_location": "L20",
-      "_origin": "ast",
-      "id": "modules_offline_components_conflicts_screen_explanations",
-      "community": 38,
-      "community_name": "arqueo-panel.tsx",
-      "norm_label": "explanations"
-    },
-    {
-      "label": "alert-dialog.tsx",
-      "file_type": "code",
-      "source_file": "components/ui/alert-dialog.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "components_ui_alert_dialog",
+      "id": "app_admin_admin_usuarios_page",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "alert-dialog.tsx"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "usuarios/page.tsx"
     },
     {
-      "label": "order-screen.tsx",
+      "label": "metadata",
       "file_type": "code",
-      "source_file": "modules/pedidos/components/order-screen.tsx",
+      "source_file": "app/(admin)/admin/usuarios/page.tsx",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "app_admin_admin_usuarios_page_metadata",
+      "community": 39,
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "metadata"
+    },
+    {
+      "label": "badge.tsx",
+      "file_type": "code",
+      "source_file": "components/ui/badge.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "modules_pedidos_components_order_screen",
+      "id": "components_ui_badge",
       "community": 39,
-      "community_name": "order-screen.tsx",
-      "norm_label": "order-screen.tsx"
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "badge.tsx"
+    },
+    {
+      "label": "badgeVariants",
+      "file_type": "code",
+      "source_file": "components/ui/badge.tsx",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "components_ui_badge_badgevariants",
+      "community": 39,
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "badgevariants"
+    },
+    {
+      "label": "table.tsx",
+      "file_type": "code",
+      "source_file": "components/ui/table.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "components_ui_table",
+      "community": 39,
+      "community_name": "usuarios/page.tsx",
+      "norm_label": "table.tsx"
     },
     {
       "label": "menu/actions.ts",
@@ -7550,81 +7566,70 @@
       "norm_label": "salones-mesas/queries.ts"
     },
     {
-      "label": "cerrar/page.tsx",
+      "label": "[checkId]/page.tsx",
       "file_type": "code",
-      "source_file": "app/(caja)/caja/mesa/[tableId]/cerrar/page.tsx",
+      "source_file": "app/(print)/imprimir/recibo/[checkId]/page.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "app_caja_caja_mesa_tableid_cerrar_page",
+      "id": "app_print_imprimir_recibo_checkid_page",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "cerrar/page.tsx"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "[checkid]/page.tsx"
     },
     {
       "label": "metadata",
       "file_type": "code",
-      "source_file": "app/(caja)/caja/mesa/[tableId]/cerrar/page.tsx",
+      "source_file": "app/(print)/imprimir/recibo/[checkId]/page.tsx",
       "source_location": "L3",
       "_origin": "ast",
-      "id": "app_caja_caja_mesa_tableid_cerrar_page_metadata",
+      "id": "app_print_imprimir_recibo_checkid_page_metadata",
       "community": 41,
-      "community_name": "formatMoney",
+      "community_name": "pagos/actions.ts",
       "norm_label": "metadata"
     },
     {
-      "label": "badge.tsx",
+      "label": "pagos/actions.ts",
       "file_type": "code",
-      "source_file": "components/ui/badge.tsx",
+      "source_file": "modules/pagos/actions.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "components_ui_badge",
+      "id": "modules_pagos_actions",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "badge.tsx"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "pagos/actions.ts"
     },
     {
-      "label": "badgeVariants",
+      "label": "print-recibo.tsx",
       "file_type": "code",
-      "source_file": "components/ui/badge.tsx",
-      "source_location": "L7",
-      "_origin": "ast",
-      "id": "components_ui_badge_badgevariants",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "badgevariants"
-    },
-    {
-      "label": "money.ts",
-      "file_type": "code",
-      "source_file": "lib/money.ts",
+      "source_file": "modules/pagos/components/print-recibo.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "lib_money",
+      "id": "modules_pagos_components_print_recibo",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "money.ts"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "print-recibo.tsx"
     },
     {
-      "label": "COP",
+      "label": "receipt.tsx",
       "file_type": "code",
-      "source_file": "lib/money.ts",
-      "source_location": "L12",
-      "_origin": "ast",
-      "id": "lib_money_cop",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "cop"
-    },
-    {
-      "label": "checkout.tsx",
-      "file_type": "code",
-      "source_file": "modules/pagos/components/checkout.tsx",
+      "source_file": "modules/pagos/components/receipt.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "modules_pagos_components_checkout",
+      "id": "modules_pagos_components_receipt",
       "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "checkout.tsx"
+      "community_name": "pagos/actions.ts",
+      "norm_label": "receipt.tsx"
+    },
+    {
+      "label": "METHOD_LABEL",
+      "file_type": "code",
+      "source_file": "modules/pagos/components/receipt.tsx",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "modules_pagos_components_receipt_method_label",
+      "community": 41,
+      "community_name": "pagos/actions.ts",
+      "norm_label": "method_label"
     },
     {
       "label": "split-editor.tsx",
@@ -7634,63 +7639,74 @@
       "_origin": "ast",
       "id": "modules_pagos_components_split_editor",
       "community": 41,
-      "community_name": "formatMoney",
+      "community_name": "pagos/actions.ts",
       "norm_label": "split-editor.tsx"
     },
     {
-      "label": "order-detail.tsx",
+      "label": "(admin)/layout.tsx",
       "file_type": "code",
-      "source_file": "modules/pedidos/components/order-detail.tsx",
+      "source_file": "app/(admin)/layout.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "modules_pedidos_components_order_detail",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "order-detail.tsx"
-    },
-    {
-      "label": "use-order.ts",
-      "file_type": "code",
-      "source_file": "modules/pedidos/use-order.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "modules_pedidos_use_order",
-      "community": 41,
-      "community_name": "formatMoney",
-      "norm_label": "use-order.ts"
-    },
-    {
-      "label": "db.types.ts",
-      "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "lib_db_types",
+      "id": "app_admin_layout",
       "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "db.types.ts"
+      "community_name": "app-header.tsx",
+      "norm_label": "(admin)/layout.tsx"
     },
     {
-      "label": "Constants",
+      "label": "(caja)/layout.tsx",
       "file_type": "code",
-      "source_file": "lib/db.types.ts",
-      "source_location": "L1066",
-      "_origin": "ast",
-      "id": "lib_db_types_constants",
-      "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "constants"
-    },
-    {
-      "label": "server.ts",
-      "file_type": "code",
-      "source_file": "lib/supabase/server.ts",
+      "source_file": "app/(caja)/layout.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "lib_supabase_server",
+      "id": "app_caja_layout",
       "community": 42,
-      "community_name": "db.types.ts",
-      "norm_label": "server.ts"
+      "community_name": "app-header.tsx",
+      "norm_label": "(caja)/layout.tsx"
+    },
+    {
+      "label": "app-header.tsx",
+      "file_type": "code",
+      "source_file": "components/layout/app-header.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "components_layout_app_header",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "app-header.tsx"
+    },
+    {
+      "label": "wordmark.tsx",
+      "file_type": "code",
+      "source_file": "components/layout/wordmark.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "components_layout_wordmark",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "wordmark.tsx"
+    },
+    {
+      "label": "logout-button.tsx",
+      "file_type": "code",
+      "source_file": "modules/auth/components/logout-button.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "modules_auth_components_logout_button",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "logout-button.tsx"
+    },
+    {
+      "label": "ROLE_LABEL",
+      "file_type": "code",
+      "source_file": "modules/auth/types.ts",
+      "source_location": "L25",
+      "_origin": "ast",
+      "id": "modules_auth_types_role_label",
+      "community": 42,
+      "community_name": "app-header.tsx",
+      "norm_label": "role_label"
     },
     {
       "label": "Contexto del proyecto \u2014 Plataforma Web para Restaurante",
@@ -7707,7 +7723,7 @@
       "label": "Convenciones del proyecto",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L258",
+      "source_location": "L283",
       "_origin": "ast",
       "id": "claude_convenciones_del_proyecto",
       "community": 43,
@@ -7740,7 +7756,7 @@
       "label": "graphify",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L266",
+      "source_location": "L291",
       "_origin": "ast",
       "id": "claude_graphify",
       "community": 43,
@@ -7795,7 +7811,7 @@
       "label": "Trampas conocidas",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L224",
+      "source_location": "L249",
       "_origin": "ast",
       "id": "claude_trampas_conocidas",
       "community": 43,
@@ -7817,7 +7833,7 @@
       "label": "This is NOT the Next.js you know",
       "file_type": "document",
       "source_file": "CLAUDE.md",
-      "source_location": "L278",
+      "source_location": "L303",
       "_origin": "ast",
       "id": "claude_this_is_not_the_next_js_you_know",
       "community": 44,
@@ -8122,59 +8138,37 @@
       "norm_label": "supabase local"
     },
     {
-      "label": "button.tsx",
+      "label": "action-result.ts",
       "file_type": "code",
-      "source_file": "components/ui/button.tsx",
+      "source_file": "lib/action-result.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "components_ui_button",
+      "id": "lib_action_result",
       "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "button.tsx"
+      "community_name": "action-result.ts",
+      "norm_label": "action-result.ts"
     },
     {
-      "label": "buttonVariants",
+      "label": "IDLE",
       "file_type": "code",
-      "source_file": "components/ui/button.tsx",
-      "source_location": "L8",
+      "source_file": "lib/action-result.ts",
+      "source_location": "L15",
       "_origin": "ast",
-      "id": "components_ui_button_buttonvariants",
+      "id": "lib_action_result_idle",
       "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "buttonvariants"
+      "community_name": "action-result.ts",
+      "norm_label": "idle"
     },
     {
-      "label": "sync-badge.tsx",
+      "label": "toggle-active.tsx",
       "file_type": "code",
-      "source_file": "modules/offline/components/sync-badge.tsx",
+      "source_file": "modules/salones-mesas/components/toggle-active.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "modules_offline_components_sync_badge",
+      "id": "modules_salones_mesas_components_toggle_active",
       "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "sync-badge.tsx"
-    },
-    {
-      "label": "range-picker.tsx",
-      "file_type": "code",
-      "source_file": "modules/ventas/components/range-picker.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "modules_ventas_components_range_picker",
-      "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "range-picker.tsx"
-    },
-    {
-      "label": "PRESETS",
-      "file_type": "code",
-      "source_file": "modules/ventas/components/range-picker.tsx",
-      "source_location": "L16",
-      "_origin": "ast",
-      "id": "modules_ventas_components_range_picker_presets",
-      "community": 48,
-      "community_name": "button.tsx",
-      "norm_label": "presets"
+      "community_name": "action-result.ts",
+      "norm_label": "toggle-active.tsx"
     },
     {
       "label": "app/layout.tsx",
@@ -8848,25 +8842,25 @@
       "norm_label": "note_presets"
     },
     {
-      "label": "usuarios/page.tsx",
+      "label": "admin/page.tsx",
       "file_type": "code",
-      "source_file": "app/(admin)/admin/usuarios/page.tsx",
+      "source_file": "app/(admin)/admin/page.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "app_admin_admin_usuarios_page",
+      "id": "app_admin_admin_page",
       "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "usuarios/page.tsx"
+      "community_name": "formatMoney",
+      "norm_label": "admin/page.tsx"
     },
     {
       "label": "metadata",
       "file_type": "code",
-      "source_file": "app/(admin)/admin/usuarios/page.tsx",
-      "source_location": "L22",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L10",
       "_origin": "ast",
-      "id": "app_admin_admin_usuarios_page_metadata",
+      "id": "app_admin_admin_page_metadata",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "metadata"
     },
     {
@@ -8877,7 +8871,7 @@
       "_origin": "ast",
       "id": "app_admin_admin_ventas_page",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "ventas/page.tsx"
     },
     {
@@ -8888,19 +8882,30 @@
       "_origin": "ast",
       "id": "app_admin_admin_ventas_page_metadata",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "metadata"
     },
     {
-      "label": "table.tsx",
+      "label": "money.ts",
       "file_type": "code",
-      "source_file": "components/ui/table.tsx",
+      "source_file": "lib/money.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "components_ui_table",
+      "id": "lib_money",
       "community": 8,
-      "community_name": "ventas/page.tsx",
-      "norm_label": "table.tsx"
+      "community_name": "formatMoney",
+      "norm_label": "money.ts"
+    },
+    {
+      "label": "COP",
+      "file_type": "code",
+      "source_file": "lib/money.ts",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "lib_money_cop",
+      "community": 8,
+      "community_name": "formatMoney",
+      "norm_label": "cop"
     },
     {
       "label": "charts.tsx",
@@ -8910,7 +8915,7 @@
       "_origin": "ast",
       "id": "modules_ventas_components_charts",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "charts.tsx"
     },
     {
@@ -8921,7 +8926,7 @@
       "_origin": "ast",
       "id": "modules_ventas_queries",
       "community": 8,
-      "community_name": "ventas/page.tsx",
+      "community_name": "formatMoney",
       "norm_label": "ventas/queries.ts"
     },
     {
@@ -8947,6 +8952,28 @@
       "norm_label": "metadata"
     },
     {
+      "label": "db.types.ts",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "lib_db_types",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "db.types.ts"
+    },
+    {
+      "label": "Constants",
+      "file_type": "code",
+      "source_file": "lib/db.types.ts",
+      "source_location": "L1066",
+      "_origin": "ast",
+      "id": "lib_db_types_constants",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "constants"
+    },
+    {
       "label": "tables-screen.tsx",
       "file_type": "code",
       "source_file": "modules/pedidos/components/tables-screen.tsx",
@@ -8956,6 +8983,17 @@
       "community": 9,
       "community_name": "tables-screen.tsx",
       "norm_label": "tables-screen.tsx"
+    },
+    {
+      "label": "use-order.ts",
+      "file_type": "code",
+      "source_file": "modules/pedidos/use-order.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "modules_pedidos_use_order",
+      "community": 9,
+      "community_name": "tables-screen.tsx",
+      "norm_label": "use-order.ts"
     },
     {
       "label": "room-section.tsx",
@@ -9060,6 +9098,54 @@
       "_origin": "ast",
       "source": "app_admin_admin_menu_page_menupage",
       "target": "modules_menu_queries_listmenuitems"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L110",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page_adminpage",
+      "target": "lib_utils_cn"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page_adminpage",
+      "target": "modules_ventas_queries_getadminoverview"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L61",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page_adminpage",
+      "target": "lib_money_formatmoney"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L72",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page_adminpage",
+      "target": "modules_ventas_queries_formatjornada"
     },
     {
       "relation": "calls",
@@ -9930,7 +10016,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "components/ui/table.tsx",
-      "source_location": "L101",
+      "source_location": "L108",
       "weight": 1.0,
       "_origin": "ast",
       "source": "components_ui_table_tablecaption",
@@ -9942,7 +10028,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "components/ui/table.tsx",
-      "source_location": "L85",
+      "source_location": "L92",
       "weight": 1.0,
       "_origin": "ast",
       "source": "components_ui_table_tablecell",
@@ -9966,7 +10052,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "components/ui/table.tsx",
-      "source_location": "L72",
+      "source_location": "L79",
       "weight": 1.0,
       "_origin": "ast",
       "source": "components_ui_table_tablehead",
@@ -13099,7 +13185,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L85",
+      "source_location": "L122",
       "weight": 1.0,
       "_origin": "ast",
       "source": "modules_ventas_components_charts_jornadabars",
@@ -13109,9 +13195,21 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
+      "source_file": "modules/ventas/components/charts.tsx",
+      "source_location": "L89",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "modules_ventas_components_charts_jornadabars",
+      "target": "modules_ventas_components_charts_compactmoney",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L207",
+      "source_location": "L251",
       "weight": 1.0,
       "_origin": "ast",
       "source": "modules_ventas_components_charts_paymentsplit",
@@ -13123,7 +13221,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L158",
+      "source_location": "L204",
       "weight": 1.0,
       "_origin": "ast",
       "source": "modules_ventas_components_charts_rankedbars",
@@ -13135,7 +13233,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L30",
+      "source_location": "L36",
       "weight": 1.0,
       "_origin": "ast",
       "source": "modules_ventas_components_charts_stattile",
@@ -13152,6 +13250,18 @@
       "_origin": "ast",
       "source": "modules_ventas_components_range_picker_rangepicker",
       "target": "lib_utils_cn"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "modules/ventas/queries.ts",
+      "source_location": "L162",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "modules_ventas_queries_getadminoverview",
+      "target": "lib_supabase_server_getserverclient"
     },
     {
       "relation": "calls",
@@ -13602,7 +13712,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_admin_admin_page",
@@ -13614,11 +13724,11 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_admin_admin_page",
-      "target": "components_ui_card_carddescription",
+      "target": "components_ui_card_cardcontent",
       "confidence_score": 1.0
     },
     {
@@ -13626,11 +13736,11 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L3",
+      "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_admin_admin_page",
-      "target": "components_ui_card_cardheader",
+      "target": "lib_money_formatmoney",
       "confidence_score": 1.0
     },
     {
@@ -13638,11 +13748,47 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L3",
+      "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_admin_admin_page",
-      "target": "components_ui_card_cardtitle",
+      "target": "lib_utils_cn",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page",
+      "target": "modules_ventas_components_charts_stattile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page",
+      "target": "modules_ventas_queries_formatjornada",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page",
+      "target": "modules_ventas_queries_getadminoverview",
       "confidence_score": 1.0
     },
     {
@@ -19746,11 +19892,59 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_admin_admin_page",
       "target": "components_ui_card",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page",
+      "target": "lib_money",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page",
+      "target": "lib_utils",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page",
+      "target": "modules_ventas_components_charts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "app/(admin)/admin/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "app_admin_admin_page",
+      "target": "modules_ventas_queries",
       "confidence_score": 1.0
     },
     {
@@ -23271,18 +23465,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L30",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "app_admin_admin_page",
-      "target": "app_admin_admin_page_adminpage",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L5",
+      "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_admin_admin_page",
@@ -23293,11 +23476,11 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "app/(admin)/admin/page.tsx",
-      "source_location": "L7",
+      "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
       "source": "app_admin_admin_page",
-      "target": "app_admin_admin_page_sections",
+      "target": "app_admin_admin_page_adminpage",
       "confidence_score": 1.0
     },
     {
@@ -23667,7 +23850,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
-      "source_location": "L278",
+      "source_location": "L303",
       "weight": 1.0,
       "_origin": "ast",
       "source": "claude",
@@ -23876,7 +24059,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
-      "source_location": "L224",
+      "source_location": "L249",
       "weight": 1.0,
       "_origin": "ast",
       "source": "claude_contexto_del_proyecto_plataforma_web_para_restaurante",
@@ -23887,22 +24070,11 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CLAUDE.md",
-      "source_location": "L258",
+      "source_location": "L283",
       "weight": 1.0,
       "_origin": "ast",
       "source": "claude_contexto_del_proyecto_plataforma_web_para_restaurante",
       "target": "claude_convenciones_del_proyecto",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "CLAUDE.md",
-      "source_location": "L266",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "claude_contexto_del_proyecto_plataforma_web_para_restaurante",
-      "target": "claude_graphify",
       "confidence_score": 1.0
     },
     {
@@ -23914,6 +24086,17 @@
       "_origin": "ast",
       "source": "claude_contexto_del_proyecto_plataforma_web_para_restaurante",
       "target": "claude_reglas_de_negocio_clave",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "CLAUDE.md",
+      "source_location": "L291",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "claude_contexto_del_proyecto_plataforma_web_para_restaurante",
+      "target": "claude_graphify",
       "confidence_score": 1.0
     },
     {
@@ -24998,6 +25181,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "components/ui/table.tsx",
+      "source_location": "L101",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "components_ui_table",
+      "target": "components_ui_table_tablecaption",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "components/ui/table.tsx",
       "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
@@ -25042,17 +25236,6 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "components/ui/table.tsx",
-      "source_location": "L68",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "components_ui_table",
-      "target": "components_ui_table_tablehead",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "components/ui/table.tsx",
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
@@ -25064,22 +25247,22 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "components/ui/table.tsx",
-      "source_location": "L81",
+      "source_location": "L75",
       "weight": 1.0,
       "_origin": "ast",
       "source": "components_ui_table",
-      "target": "components_ui_table_tablecell",
+      "target": "components_ui_table_tablehead",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "components/ui/table.tsx",
-      "source_location": "L94",
+      "source_location": "L88",
       "weight": 1.0,
       "_origin": "ast",
       "source": "components_ui_table",
-      "target": "components_ui_table_tablecaption",
+      "target": "components_ui_table_tablecell",
       "confidence_score": 1.0
     },
     {
@@ -28298,7 +28481,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L132",
+      "source_location": "L176",
       "weight": 1.0,
       "_origin": "ast",
       "source": "modules_ventas_components_charts",
@@ -28309,7 +28492,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L16",
+      "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
       "source": "modules_ventas_components_charts",
@@ -28320,7 +28503,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L183",
+      "source_location": "L234",
       "weight": 1.0,
       "_origin": "ast",
       "source": "modules_ventas_components_charts",
@@ -28331,7 +28514,29 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "modules/ventas/components/charts.tsx",
-      "source_location": "L44",
+      "source_location": "L278",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "modules_ventas_components_charts",
+      "target": "modules_ventas_components_charts_legendrow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "modules/ventas/components/charts.tsx",
+      "source_location": "L304",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "modules_ventas_components_charts",
+      "target": "modules_ventas_components_charts_compactmoney",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "modules/ventas/components/charts.tsx",
+      "source_location": "L63",
       "weight": 1.0,
       "_origin": "ast",
       "source": "modules_ventas_components_charts",
@@ -28402,6 +28607,28 @@
       "_origin": "ast",
       "source": "modules_ventas_queries",
       "target": "modules_ventas_queries_salessummary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "modules/ventas/queries.ts",
+      "source_location": "L144",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "modules_ventas_queries",
+      "target": "modules_ventas_queries_adminoverview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "modules/ventas/queries.ts",
+      "source_location": "L161",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "modules_ventas_queries",
+      "target": "modules_ventas_queries_getadminoverview",
       "confidence_score": 1.0
     },
     {
@@ -29994,5 +30221,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "5d2c656b0617d4c690d3d5ca524901a1aca83398"
+  "built_at_commit": "57753881c4e418c9be22a24f39b542c9393f27a3"
 }

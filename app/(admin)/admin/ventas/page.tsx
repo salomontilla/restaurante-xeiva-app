@@ -8,12 +8,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatMoney } from "@/lib/money";
-import {
-  JornadaBars,
-  PaymentSplit,
-  RankedBars,
-  StatTile,
-} from "@/modules/ventas/components/charts";
+import { JornadaBars, RankedBars } from "@/modules/ventas/components/charts";
+import { PaymentSplit, StatTile } from "@/modules/ventas/components/figures";
+import { AdminPageHeader } from "@/modules/admin/components/page-header";
 import { RangePicker } from "@/modules/ventas/components/range-picker";
 import {
   formatJornada,
@@ -57,18 +54,17 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Ventas</h1>
-          <p className="text-muted-foreground text-sm">
-            {jornadas.length === 0
-              ? "Todavía no hay jornadas con ventas cerradas."
-              : `${formatJornada(from)} — ${formatJornada(to)}`}
-          </p>
-        </div>
+      <AdminPageHeader
+        href="/admin/ventas"
+        description={
+          jornadas.length === 0
+            ? "Todavía no hay jornadas con ventas cerradas."
+            : `${formatJornada(from)} — ${formatJornada(to)}`
+        }
+      />
 
-        <RangePicker preset={preset} from={from} to={to} totalJornadas={jornadas.length} />
-      </div>
+      {/* Un solo filtro arriba, que alcanza a todo lo de abajo: nunca uno por gráfico. */}
+      <RangePicker preset={preset} from={from} to={to} totalJornadas={jornadas.length} />
 
       {jornadas.length === 0 ? (
         <Card>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AppHeader } from "@/components/layout/app-header";
+import { AdminNav } from "@/modules/admin/components/admin-nav";
 import { requireRole } from "@/modules/auth/guards";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -8,17 +9,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <>
-      <AppHeader
-        profile={profile}
-        nav={[
-          { href: "/admin", label: "Inicio" },
-          { href: "/admin/salones", label: "Salones y mesas" },
-          { href: "/admin/menu", label: "Carta" },
-          { href: "/admin/usuarios", label: "Meseros" },
-          { href: "/admin/ventas", label: "Ventas" },
-        ]}
-      />
-      <main className="mx-auto w-full max-w-6xl flex-1 p-4">{children}</main>
+      <AppHeader profile={profile} navSlot={<AdminNav />} />
+      <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-16 sm:p-6 sm:pb-20">{children}</main>
     </>
   );
 }

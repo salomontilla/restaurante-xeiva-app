@@ -1,36 +1,36 @@
 # Graph Report - restaurante-xeiva  (2026-08-26)
 
 ## Corpus Check
-- 149 files · ~79,426 words
+- 155 files · ~82,492 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 783 nodes · 1815 edges · 49 communities (42 shown, 7 thin omitted)
+- 812 nodes · 1885 edges · 56 communities (49 shown, 7 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `57753881`
+- Built from commit: `a3e10fd1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - scripts
 - compilerOptions
-- getBrowserClient
+- db.ts
 - Arquitectura — Restaurante Xeiva
 - getServerClient
 - app/layout.tsx
 - dependencies
 - menu-picker-view.tsx
-- formatMoney
+- ventas/page.tsx
 - tables-screen.tsx
-- guards.ts
+- connection.ts
 - cn
 - components.json
 - eslint.config.mjs
-- menu/components/dialogs.tsx
-- order-detail.tsx
+- order-screen.tsx
+- caja-actions.ts
 - arqueo-panel.tsx
 - next.config.ts
 - ventas.mjs
@@ -47,24 +47,31 @@
 - qa.md
 - _cookies.mjs
 - proxy.ts
-- mesero/page.tsx
-- auth/actions.ts
-- checkout.tsx
+- drafts.ts
+- mesero-app.tsx
+- card.tsx
 - usuarios/page.tsx
-- salones/page.tsx
-- pagos/actions.ts
-- app-header.tsx
+- sync-engine.ts
+- db.types.ts
+- menu/page.tsx
 - Contexto del proyecto — Plataforma Web para Restaurante
 - Restaurante Xeiva
 - Decisiones de frontend
 - Modelo de datos
 - Puesta en marcha
-- action-result.ts
+- offline-provider.tsx
+- getBrowserClient
+- chart.tsx
+- formatMoney
+- arqueo/actions.ts
+- offline.test.ts
+- OrderDetail
+- arqueo/page.tsx
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 97 edges
+1. `cn()` - 106 edges
 2. `getBrowserClient()` - 44 edges
-3. `formatMoney()` - 38 edges
+3. `formatMoney()` - 39 edges
 4. `getServerClient()` - 36 edges
 5. `requireRole()` - 35 edges
 6. `Button()` - 32 edges
@@ -74,21 +81,21 @@
 10. `compilerOptions` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `AdminLayout()` --calls--> `requireRole()`  [EXTRACTED]
-  app/(admin)/layout.tsx → modules/auth/guards.ts
-- `CajaLayout()` --calls--> `requireRole()`  [EXTRACTED]
-  app/(caja)/layout.tsx → modules/auth/guards.ts
-- `MeseroLayout()` --calls--> `requireRole()`  [EXTRACTED]
-  app/(mesero)/layout.tsx → modules/auth/guards.ts
-- `MeseroPage()` --calls--> `requireRole()`  [EXTRACTED]
-  app/(mesero)/mesero/page.tsx → modules/auth/guards.ts
-- `PrintLayout()` --calls--> `requireRole()`  [EXTRACTED]
-  app/(print)/layout.tsx → modules/auth/guards.ts
+- `AlertDialogOverlay()` --calls--> `cn()`  [EXTRACTED]
+  components/ui/alert-dialog.tsx → lib/utils.ts
+- `AlertDialogMedia()` --calls--> `cn()`  [EXTRACTED]
+  components/ui/alert-dialog.tsx → lib/utils.ts
+- `CardAction()` --calls--> `cn()`  [EXTRACTED]
+  components/ui/card.tsx → lib/utils.ts
+- `CardFooter()` --calls--> `cn()`  [EXTRACTED]
+  components/ui/card.tsx → lib/utils.ts
+- `DialogOverlay()` --calls--> `cn()`  [EXTRACTED]
+  components/ui/dialog.tsx → lib/utils.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (49 total, 7 thin omitted)
+## Communities (56 total, 7 thin omitted)
 
 ### Community 0 - "scripts"
 Cohesion: 0.05
@@ -98,61 +105,61 @@ Nodes (42): eslint, eslint-config-next, fake-indexeddb, devDependencies, eslint,
 Cohesion: 0.07
 Nodes (29): dom, dom.iterable, esnext, **/*.mts, .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules (+21 more)
 
-### Community 2 - "getBrowserClient"
-Cohesion: 0.05
-Nodes (86): AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter(), AlertDialogHeader(), AlertDialogMedia() (+78 more)
+### Community 2 - "db.ts"
+Cohesion: 0.22
+Nodes (11): ConflictCard(), ConflictsScreen(), EXPLANATIONS, CachedTable, Draft, DraftItem, OutboxOp, OutboxStatus (+3 more)
 
 ### Community 3 - "Arquitectura — Restaurante Xeiva"
 Cohesion: 0.18
 Nodes (11): Arquitectura — Restaurante Xeiva, Contratos por módulo, El punto de falla más probable: expiración del JWT offline, El rol se resuelve contra `profiles`, no contra el JWT, Idempotencia y flujo offline, Matriz de permisos, Principios, Realtime (+3 more)
 
 ### Community 4 - "getServerClient"
-Cohesion: 0.21
-Nodes (31): failure(), parseForm(), getServerClient(), renameStaff(), setStaffActive(), requireRole(), categorySchema, createCategory() (+23 more)
+Cohesion: 0.06
+Nodes (71): metadata, SalonesPage(), UsuariosPage(), AdminLayout(), LoginPage(), CajaLayout(), MeseroLayout(), MeseroPage() (+63 more)
 
 ### Community 5 - "app/layout.tsx"
 Cohesion: 0.33
 Nodes (4): metadata, montserrat, viewport, Toaster()
 
 ### Community 6 - "dependencies"
-Cohesion: 0.05
-Nodes (43): @base-ui/react, class-variance-authority, clsx, dexie, dexie-react-hooks, @hookform/resolvers, lucide-react, next (+35 more)
+Cohesion: 0.04
+Nodes (45): @base-ui/react, class-variance-authority, clsx, dexie, dexie-react-hooks, @hookform/resolvers, lucide-react, next (+37 more)
 
 ### Community 7 - "menu-picker-view.tsx"
-Cohesion: 0.12
-Nodes (29): FormAction, Dialog(), DialogContent(), DialogDescription(), DialogFooter(), DialogHeader(), DialogOverlay(), DialogTitle() (+21 more)
+Cohesion: 0.10
+Nodes (36): Field(), FormAction, FormDialog(), Button(), buttonVariants, inferNativeButton(), Dialog(), DialogContent() (+28 more)
 
-### Community 8 - "formatMoney"
+### Community 8 - "ventas/page.tsx"
 Cohesion: 0.15
-Nodes (22): AdminPage(), metadata, metadata, VentasPage(), CardContent(), COP, formatMoney(), compactMoney() (+14 more)
+Nodes (18): AdminPage(), metadata, metadata, VentasPage(), PaymentSplit(), StatTile(), PRESETS, RangePicker() (+10 more)
 
 ### Community 9 - "tables-screen.tsx"
-Cohesion: 0.08
-Nodes (31): metadata, CompositeTypes, Constants, DatabaseWithoutInternals, DefaultSchema, Enums, Json, Tables (+23 more)
+Cohesion: 0.19
+Nodes (14): metadata, stateOf(), TablesScreen(), RoomSection(), RoomTag(), stateOf(), TableCard(), TableMap() (+6 more)
 
-### Community 10 - "guards.ts"
-Cohesion: 0.18
-Nodes (11): UsuariosPage(), LoginPage(), MeseroLayout(), RootPage(), PrintLayout(), Database, getSessionProfile(), listStaff() (+3 more)
+### Community 10 - "connection.ts"
+Cohesion: 0.27
+Nodes (14): refreshMenuCache(), Snapshot, emit(), isNetworkError(), Listener, listeners, reportReachable(), reportUnreachable() (+6 more)
 
 ### Community 11 - "cn"
-Cohesion: 0.10
-Nodes (22): DropdownMenuCheckboxItem(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuLabel(), DropdownMenuRadioItem(), DropdownMenuSeparator(), DropdownMenuShortcut(), DropdownMenuSubContent() (+14 more)
+Cohesion: 0.11
+Nodes (24): DropdownMenu(), DropdownMenuCheckboxItem(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuLabel(), DropdownMenuRadioItem(), DropdownMenuSeparator(), DropdownMenuShortcut() (+16 more)
 
 ### Community 12 - "components.json"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 14 - "menu/components/dialogs.tsx"
-Cohesion: 0.19
-Nodes (14): MenuPage(), metadata, CreateCategoryDialog(), CreateMenuItemDialog(), CreateVariantDialog(), EditCategoryDialog(), EditMenuItemDialog(), EditVariantDialog() (+6 more)
+### Community 14 - "order-screen.tsx"
+Cohesion: 0.21
+Nodes (11): AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter(), AlertDialogHeader(), AlertDialogMedia() (+3 more)
 
-### Community 15 - "order-detail.tsx"
-Cohesion: 0.08
-Nodes (27): metadata, metadata, metadata, RPC_ERROR_MESSAGES, RpcError, RpcResult, amendCashSession(), CashMovement (+19 more)
+### Community 15 - "caja-actions.ts"
+Cohesion: 0.25
+Nodes (10): metadata, addItemsToTable(), getTicket(), markPrinted(), messageFor(), Result, Ticket, voidItem() (+2 more)
 
 ### Community 16 - "arqueo-panel.tsx"
-Cohesion: 0.16
-Nodes (16): Input(), Label(), formatForDisplay(), GROUPER, MoneyInput(), parseMoneyInput(), Separator(), Textarea() (+8 more)
+Cohesion: 0.15
+Nodes (16): Badge(), badgeVariants, Input(), Label(), formatForDisplay(), GROUPER, MoneyInput(), parseMoneyInput() (+8 more)
 
 ### Community 18 - "ventas.mjs"
 Cohesion: 0.20
@@ -190,33 +197,33 @@ Nodes (3): Al entregar, Fuera de tu alcance, Tu responsabilidad
 Cohesion: 0.50
 Nodes (3): [email, password], jar, supabase
 
-### Community 36 - "mesero/page.tsx"
-Cohesion: 0.50
-Nodes (3): MeseroPage(), metadata, MeseroApp()
+### Community 36 - "drafts.ts"
+Cohesion: 0.26
+Nodes (13): MenuPicker(), db, enqueueDraft(), OrderScreen(), addItem(), changeQty(), draftTotal(), mutate() (+5 more)
 
-### Community 37 - "auth/actions.ts"
-Cohesion: 0.20
-Nodes (11): Field(), FormDialog(), getAdminClient(), createStaffUser(), createUserSchema, passwordSchema, renameSchema, resetStaffPassword() (+3 more)
+### Community 37 - "mesero-app.tsx"
+Cohesion: 0.27
+Nodes (10): MeseroLogout(), clearServiceWorkerCaches(), ServiceWorkerRegistrar(), unregisterInDev(), clearLocalData(), countPending(), MeseroShell(), View (+2 more)
 
-### Community 38 - "checkout.tsx"
-Cohesion: 0.19
-Nodes (10): metadata, metadata, Card(), CardAction(), CardDescription(), CardFooter(), CardHeader(), CardTitle() (+2 more)
+### Community 38 - "card.tsx"
+Cohesion: 0.26
+Nodes (9): metadata, Wordmark(), Card(), CardAction(), CardContent(), CardDescription(), CardFooter(), CardHeader() (+1 more)
 
 ### Community 39 - "usuarios/page.tsx"
-Cohesion: 0.23
-Nodes (11): metadata, Badge(), badgeVariants, Table(), TableBody(), TableCaption(), TableCell(), TableFooter() (+3 more)
+Cohesion: 0.21
+Nodes (12): metadata, Table(), TableBody(), TableCaption(), TableCell(), TableFooter(), TableHead(), TableHeader() (+4 more)
 
-### Community 40 - "salones/page.tsx"
-Cohesion: 0.25
-Nodes (11): metadata, SalonesPage(), BulkTablesDialog(), CreateRoomDialog(), CreateTableDialog(), EditRoomDialog(), EditTableDialog(), DiningRoom (+3 more)
+### Community 40 - "sync-engine.ts"
+Cohesion: 0.31
+Nodes (13): markOpConflict(), markOpDone(), markOpRetry(), nextPendingOp(), cancelRetry(), drainQueue(), flush(), nextDelay() (+5 more)
 
-### Community 41 - "pagos/actions.ts"
+### Community 41 - "db.types.ts"
+Cohesion: 0.13
+Nodes (17): CompositeTypes, Constants, Database, DatabaseWithoutInternals, DefaultSchema, Enums, Json, Tables (+9 more)
+
+### Community 42 - "menu/page.tsx"
 Cohesion: 0.19
-Nodes (13): metadata, closeCheck(), getReceipt(), messageFor(), PagosResult, PaymentEntry, Receipt, splitLine() (+5 more)
-
-### Community 42 - "app-header.tsx"
-Cohesion: 0.23
-Nodes (7): AdminLayout(), CajaLayout(), AppHeader(), NavItem, Wordmark(), LogoutButton(), ROLE_LABEL
+Nodes (14): MenuPage(), metadata, CreateCategoryDialog(), CreateMenuItemDialog(), CreateVariantDialog(), EditCategoryDialog(), EditMenuItemDialog(), EditVariantDialog() (+6 more)
 
 ### Community 43 - "Contexto del proyecto — Plataforma Web para Restaurante"
 Cohesion: 0.20
@@ -238,29 +245,57 @@ Nodes (7): Dinero, Estado de mesa: derivado, no almacenado, Impresión por líne
 Cohesion: 0.40
 Nodes (5): Desarrollo, Migraciones y tipos, Pruebas, Puesta en marcha, Supabase local
 
-### Community 48 - "action-result.ts"
-Cohesion: 0.50
-Nodes (3): ActionResult, IDLE, ToggleActive()
+### Community 48 - "offline-provider.tsx"
+Cohesion: 0.29
+Nodes (8): SyncBadge(), ConnectionStatus, getConnectionStatus(), subscribeConnection(), OfflineContext, OfflineContextValue, OfflineProvider(), useOffline()
+
+### Community 49 - "getBrowserClient"
+Cohesion: 0.21
+Nodes (13): metadata, getBrowserClient(), closeCheck(), getReceipt(), messageFor(), PagosResult, PaymentEntry, Receipt (+5 more)
+
+### Community 50 - "chart.tsx"
+Cohesion: 0.16
+Nodes (14): ChartConfig, ChartContainer(), ChartContext, ChartContextProps, ChartLegendContent(), ChartTooltipContent(), getPayloadConfigFromPayload(), INITIAL_DIMENSION (+6 more)
+
+### Community 51 - "formatMoney"
+Cohesion: 0.17
+Nodes (12): metadata, formatMoney(), closeCashSession(), CajaAbierta(), CerrarCaja(), PortionOption(), Checkout(), PaymentForm() (+4 more)
+
+### Community 52 - "arqueo/actions.ts"
+Cohesion: 0.22
+Nodes (8): RPC_ERROR_MESSAGES, RpcError, RpcResult, amendCashSession(), CashMovement, CashSession, CashSessionDetail, Fail
+
+### Community 53 - "offline.test.ts"
+Cohesion: 0.25
+Nodes (3): BANDEJA, rpc, TABLE
+
+### Community 54 - "OrderDetail"
+Cohesion: 0.33
+Nodes (5): metadata, changeItemNote(), changeItemQty(), deleteItem(), OrderDetail()
+
+### Community 55 - "arqueo/page.tsx"
+Cohesion: 0.40
+Nodes (3): metadata, getCashSession(), ArqueoPanel()
 
 ## Knowledge Gaps
-- **244 isolated node(s):** `[email, password]`, `jar`, `supabase`, `metadata`, `metadata` (+239 more)
+- **252 isolated node(s):** `[email, password]`, `jar`, `supabase`, `metadata`, `metadata` (+247 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `getBrowserClient`, `checkout.tsx`, `usuarios/page.tsx`, `formatMoney`, `menu-picker-view.tsx`, `app-header.tsx`, `pagos/actions.ts`, `tables-screen.tsx`, `order-detail.tsx`, `arqueo-panel.tsx`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
-- **Why does `Button()` connect `getBrowserClient` to `auth/actions.ts`, `checkout.tsx`, `menu-picker-view.tsx`, `salones/page.tsx`, `pagos/actions.ts`, `app-header.tsx`, `cn`, `tables-screen.tsx`, `menu/components/dialogs.tsx`, `order-detail.tsx`, `arqueo-panel.tsx`, `action-result.ts`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
-- **Why does `getBrowserClient()` connect `getBrowserClient` to `menu-picker-view.tsx`, `pagos/actions.ts`, `app-header.tsx`, `tables-screen.tsx`, `order-detail.tsx`, `arqueo-panel.tsx`?**
+- **Why does `cn()` connect `cn` to `getServerClient`, `card.tsx`, `menu-picker-view.tsx`, `ventas/page.tsx`, `usuarios/page.tsx`, `tables-screen.tsx`, `order-screen.tsx`, `arqueo-panel.tsx`, `offline-provider.tsx`, `chart.tsx`, `formatMoney`, `OrderDetail`?**
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+- **Why does `Button()` connect `menu-picker-view.tsx` to `db.ts`, `getServerClient`, `drafts.ts`, `mesero-app.tsx`, `ventas/page.tsx`, `tables-screen.tsx`, `menu/page.tsx`, `cn`, `order-screen.tsx`, `caja-actions.ts`, `arqueo-panel.tsx`, `offline-provider.tsx`, `getBrowserClient`, `formatMoney`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `formatMoney()` connect `formatMoney` to `drafts.ts`, `menu-picker-view.tsx`, `ventas/page.tsx`, `tables-screen.tsx`, `menu/page.tsx`, `order-screen.tsx`, `arqueo-panel.tsx`, `getBrowserClient`, `chart.tsx`, `OrderDetail`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **What connects `[email, password]`, `jar`, `supabase` to the rest of the system?**
-  _244 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _252 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
-- **Should `getBrowserClient` be split into smaller, more focused modules?**
-  _Cohesion score 0.05022488755622189 - nodes in this community are weakly interconnected._
+- **Should `getServerClient` be split into smaller, more focused modules?**
+  _Cohesion score 0.060917343526039176 - nodes in this community are weakly interconnected._

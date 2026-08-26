@@ -10,6 +10,7 @@ import {
   EditTableDialog,
 } from "@/modules/salones-mesas/components/dialogs";
 import { ToggleActive } from "@/modules/salones-mesas/components/toggle-active";
+import { AdminNote, AdminPageHeader } from "@/modules/admin/components/page-header";
 import { listRoomsWithTables } from "@/modules/salones-mesas/queries";
 
 export const metadata = { title: "Salones y mesas · Xeiva" };
@@ -19,16 +20,7 @@ export default async function SalonesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold">Salones y mesas</h1>
-          <p className="text-muted-foreground text-sm">
-            Nada se borra: dar de baja oculta el salón o la mesa sin afectar los pedidos
-            ya cobrados.
-          </p>
-        </div>
-        <CreateRoomDialog />
-      </div>
+      <AdminPageHeader href="/admin/salones" action={<CreateRoomDialog />} />
 
       {rooms.length === 0 ? (
         <Card>
@@ -134,6 +126,11 @@ export default async function SalonesPage() {
           </Card>
         );
       })}
+
+      <AdminNote>
+        Nada se borra: dar de baja oculta el salón o la mesa sin afectar los pedidos ya
+        cobrados.
+      </AdminNote>
     </div>
   );
 }

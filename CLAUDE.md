@@ -176,6 +176,16 @@ significado, y el resultado era que ninguno se leía. Ahora:
 - **Verde en un control solo donde confirmar es literalmente "salió bien"**: hoy únicamente
   el botón que sella la comanda como impresa (`variant="success"`).
 
+**La excepción: el panel de Admin.** La regla de arriba se escribió para mesero y Caja,
+donde leer mal un color cuesta comida. El admin es otro contexto —nadie lee estados de mesa
+ahí— y el color hace un trabajo distinto y legítimo: **decir en qué sección estás**. Cada
+sección tiene su acento (`modules/admin/sections.ts`), verificado para no confundirse con
+los tonos de estado: el más cercano queda a 48° del verde de "libre", y cada uno da ≥5:1
+sobre su propio tinte.
+El acento aparece en **dos sitios y nada más**: el recuadro del ícono y la sección activa de
+la navegación. Si se empieza a pintar tarjetas y botones con él, vuelve la colcha de retazos.
+Y no viaja solo: la sección activa lleva además subrayado y `aria-current`.
+
 **El color nunca es el único canal.** Los tres estados quedan casi a la misma luminosidad
 (1.02–1.16:1 entre sí), así que para alguien con daltonismo son el mismo gris. Por eso toda
 mesa pinta **siempre** `TABLE_STATE_LABEL` con letras. Si alguien quita esas etiquetas, la
@@ -201,8 +211,32 @@ pantalla deja de ser accesible — no es decoración.
   se lee como un hueco. Por lo mismo, **un botón deshabilitado dice por qué lo está** en su
   etiqueta ("Nada por enviar"), no se queda con el texto de la acción en gris.
 
-**Gráficos** (`modules/ventas/components/charts.tsx`): HTML plano, sin librería — son
-barras, y ~100 KB para dibujar rectángulos no se pagan solos. Reglas que no son de gusto:
+**Navegación del admin**: debajo de `md` es un desplegable de ancho fijo, no una fila con
+scroll. La fila comprimida perdía "Ventas" al angostar la pantalla y no daba ninguna señal
+de que hubiera más — un scroll horizontal que no se ve es un menú roto.
+
+**Páginas del admin**: todas usan `AdminPageHeader` (ícono de la sección, título, una
+línea, acción principal a la derecha). El título y la descripción salen de
+`ADMIN_SECTIONS`, no se escriben en cada página — antes el mismo sitio se llamaba "Meseros"
+en la portada y "Personal" en su propia página.
+Las reglas de negocio largas van en `AdminNote` **al pie**, no bajo el `<h1>`. "Nada se
+borra: dar de baja oculta el salón…" es información valiosa pero no es el titular de la
+pantalla; puesta arriba, era lo primero que se leía cada vez aunque solo importe la primera.
+
+**Gráficos** (`modules/ventas/components/charts.tsx`): **Recharts 3**, envuelto en
+`components/ui/chart.tsx` (el `chart` de shadcn). Se hicieron a mano primero y se cambiaron
+por decisión del dueño: a mano funcionaban, pero se les notaba —sin escala real, sin ejes de
+verdad y con las etiquetas peleándose el espacio—, que es justo la parte que sale mal sin
+librería. `ChartContainer` traduce un `ChartConfig` a variables CSS `--color-<clave>`, así
+que los colores siguen saliendo de la paleta validada y no quedan sueltos en cada gráfico.
+
+**Lo que NO usa Recharts vive en `figures.tsx`** (`StatTile`, `PaymentSplit`), y es a
+propósito: `charts.tsx` es `"use client"` desde que usa la librería, y la portada del admin
+solo pinta tres números — importarlos de ahí le traería ~100 KB al navegador sin dibujar un
+solo gráfico. `PaymentSplit` además seguiría siendo un error con librería: dos valores que
+suman 100% no son un gráfico, son una barra y dos cifras.
+
+Reglas que no son de gusto:
 - **La paleta de series está SEPARADA de la de estado.** Verde/ámbar/rojo significan
   "mesa libre / por imprimir / ocupada"; una barra verde se leería como estado y no como
   dato. Las series son azul (`#2d6a9f`) y naranja (`#d97b2b`), que no dicen nada en el
@@ -261,9 +295,20 @@ hoy un placeholder: una "X" blanca sobre negro).
   JS viejo desde el worker = desajuste de hidratación).
   Además el `scope` es `"/"`: aunque solo se monte en `/mesero`, una vez instalado controla
   **todo el sitio**, incluidos `/login`, `/caja` y `/admin`.
-  `ServiceWorkerRegistrar` desinstala el worker y borra sus cachés al arrancar en desarrollo,
-  porque dejar de registrarlo no basta: un worker ya instalado sobrevive a que el código deje
-  de registrarlo.
+  Dejar de registrarlo NO basta: un worker ya instalado sobrevive a que el código deje de
+  registrarlo. Y desinstalarlo desde un componente tampoco basta, por un **círculo vicioso**
+  que costó una sesión entera de depuración:
+
+  1. hay un worker instalado (basta con haber abierto una vez un build de producción),
+  2. sirve JS y CSS viejos desde su caché, ignorando el `no-cache` del servidor,
+  3. el código que desinstala el worker vive en un chunk de JS…
+  4. …que el propio worker sirve desde su caché vieja, así que **nunca se ejecuta**.
+
+  Por eso el desinstalador va **inline en el HTML** (`app/layout.tsx`), que el worker sirve
+  con `networkFirst` y por tanto siempre llega fresco. `process.env.NODE_ENV` se sustituye
+  en build, así que en producción no se emite ni un byte — verificado: 0 archivos `.js` de
+  producción lo contienen. `ServiceWorkerRegistrar` conserva su propia limpieza como segunda
+  red, pero la que rompe el círculo es la del HTML.
 - **`<Button render={<Link />}>` necesita `nativeButton: false`.** Base UI asume que el
   `render` produce un `<button>` de verdad; si sale un `<a>`, pierde la semántica nativa —no
   envía formularios, no responde a la barra espaciadora, y **`disabled` no lo deshabilita**.

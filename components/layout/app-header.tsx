@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { Wordmark } from "@/components/layout/wordmark";
@@ -13,9 +14,18 @@ type NavItem = { href: string; label: string };
 export function AppHeader({
   profile,
   nav = [],
+  navSlot,
 }: {
   profile: Profile;
   nav?: NavItem[];
+  /**
+   * Navegación propia, para quien necesite más que una lista de enlaces.
+   *
+   * El admin la usa porque marca la sección activa y eso pide `usePathname`, o sea un
+   * componente de cliente. Con este hueco, este encabezado sigue siendo Server Component
+   * y solo se hidrata el trozo que de verdad lo necesita.
+   */
+  navSlot?: ReactNode;
 }) {
   // z-30: por encima de las barras `sticky top-14` de la carta y de los salones.
   return (
@@ -25,7 +35,9 @@ export function AppHeader({
           <Wordmark />
         </Link>
 
-        {nav.length > 0 ? (
+        {navSlot}
+
+        {!navSlot && nav.length > 0 ? (
           <nav className="flex items-center gap-1 overflow-x-auto">
             {nav.map((item) => (
               <Link

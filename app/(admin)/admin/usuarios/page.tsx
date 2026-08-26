@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AdminNote, AdminPageHeader } from "@/modules/admin/components/page-header";
 import { setStaffActive } from "@/modules/auth/actions";
 import {
   CreateStaffDialog,
@@ -26,17 +27,7 @@ export default async function UsuariosPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold">Personal</h1>
-          <p className="text-muted-foreground text-sm">
-            Dar de baja bloquea el acceso al instante, aunque la persona tenga la sesión
-            abierta. Las cuentas no se borran: los pedidos que atendieron siguen
-            necesitando su nombre.
-          </p>
-        </div>
-        <CreateStaffDialog />
-      </div>
+      <AdminPageHeader href="/admin/usuarios" action={<CreateStaffDialog />} />
 
       <Card>
         <CardContent className="p-0">
@@ -91,6 +82,12 @@ export default async function UsuariosPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <AdminNote>
+        Dar de baja bloquea el acceso al instante, aunque la persona tenga la sesión
+        abierta. Las cuentas no se borran: los pedidos que atendieron siguen necesitando
+        su nombre.
+      </AdminNote>
     </div>
   );
 }

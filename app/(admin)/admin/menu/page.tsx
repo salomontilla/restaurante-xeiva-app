@@ -11,6 +11,7 @@ import {
   EditMenuItemDialog,
   EditVariantDialog,
 } from "@/modules/menu/components/dialogs";
+import { AdminNote, AdminPageHeader } from "@/modules/admin/components/page-header";
 import { listCategories, listMenuItems, type MenuItemWithVariants } from "@/modules/menu/queries";
 import { ToggleActive } from "@/modules/salones-mesas/components/toggle-active";
 
@@ -35,19 +36,15 @@ export default async function MenuPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold">Carta</h1>
-          <p className="text-muted-foreground text-sm">
-            El precio del plato es el de la porción normal. Las porciones más pequeñas se
-            agregan como variantes, y el mesero solo las selecciona.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <CreateCategoryDialog />
-          <CreateMenuItemDialog categories={categories} />
-        </div>
-      </div>
+      <AdminPageHeader
+        href="/admin/menu"
+        action={
+          <>
+            <CreateCategoryDialog />
+            <CreateMenuItemDialog categories={categories} />
+          </>
+        }
+      />
 
       {items.length === 0 ? (
         <Card>
@@ -177,6 +174,11 @@ export default async function MenuPage() {
           </section>
         );
       })}
+
+      <AdminNote>
+        El precio del plato es el de la porción normal. Las porciones más pequeñas se
+        agregan como variantes, y el mesero solo las selecciona.
+      </AdminNote>
     </div>
   );
 }

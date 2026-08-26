@@ -177,7 +177,7 @@ export function OrderScreen({
               {pending.map((item) => (
                 <li
                   key={item.id}
-                  className="border-primary/40 flex items-center gap-2 rounded-lg border-2 border-dashed p-2"
+                  className="border-border flex items-center gap-2 rounded-lg border border-dashed p-2"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{item.itemName}</p>
@@ -295,7 +295,8 @@ export function OrderScreen({
             disabled={pending.length === 0}
             onClick={() => void onSend()}
           >
-            Enviar {pending.length > 0 ? `(${pending.length})` : ""}
+            {/* La etiqueta explica por qué está apagado: "Enviar" en gris no dice nada. */}
+            {pending.length > 0 ? `Enviar (${pending.length})` : "Nada por enviar"}
           </Button>
         </div>
       </div>

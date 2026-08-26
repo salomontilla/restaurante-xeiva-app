@@ -118,7 +118,7 @@ export function PrintComanda({ orderId, onlyUnprinted }: { orderId: string; only
        * puede ser largo: si la pregunta queda al final, el cajero imprime y se va sin
        * responderla, y esas líneas siguen contando como pendientes para siempre.
        */}
-      <div className="bg-background fixed inset-x-0 bottom-0 border-t-2 p-4 print:hidden">
+      <div className="bg-background fixed inset-x-0 bottom-0 border-t p-4 print:hidden">
         <div className="mx-auto flex max-w-lg flex-col gap-3">
           {sealed === null ? (
             <>
@@ -127,12 +127,17 @@ export function PrintComanda({ orderId, onlyUnprinted }: { orderId: string; only
               </p>
 
               <Button
+                variant="success"
                 className="h-14 text-base"
                 disabled={sealing || ticket.items.length === 0}
                 onClick={() => void seal()}
               >
                 <Check className="size-5" />
-                {sealing ? "Marcando…" : "Sí, ya va para Cocina"}
+                {sealing
+                  ? "Marcando…"
+                  : ticket.items.length === 0
+                    ? "No hay nada nuevo que marcar"
+                    : "Sí, ya va para Cocina"}
               </Button>
 
               <div className="flex gap-2">

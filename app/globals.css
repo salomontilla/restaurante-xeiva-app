@@ -14,8 +14,13 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-surface: var(--success-surface);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-surface: var(--warning-surface);
+  --color-occupied: var(--occupied);
+  --color-occupied-foreground: var(--occupied-foreground);
+  --color-occupied-surface: var(--occupied-surface);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -55,125 +60,148 @@
 }
 
 /*
- * Paleta de marca — derivada del logo de Xeiva (public/xeiva logo v1.ico).
+ * Paleta.
  *
- * Colores medidos sobre el logo, no elegidos a ojo:
- *   rojo del wordmark  #ff5555  -> oklch(0.682 0.206  24.4)
- *   verde del arbol    #33b04d  -> oklch(0.668 0.176 146.7)
- *   cafe del tronco    #612c04  -> oklch(0.360 0.091  50.8)
- *   gris del techo     #4d4d4d  -> oklch(0.420 0.000  89.9)
+ * LA REGLA QUE ORDENA TODO: si un color no significa un estado, no va.
  *
- * Los tres primeros son demasiado claros para llevar texto blanco encima (3.1:1,
- * 2.8:1), asi que se bajo la luminosidad conservando tono y croma. Todos los pares
- * fondo/texto se verificaron contra WCAG AA (>=4.5:1); si se tocan, hay que volver
- * a verificarlos.
+ * Hasta aquí el rojo del logo hacía tres trabajos —marca, acción principal y peligro— y
+ * encima convivía con verde en los botones, ámbar de aviso y seis acentos de salón.
+ * Nueve tonos, ninguno con un solo significado: por eso "se confundía". Ahora:
  *
- * LOS DOS ROJOS. --primary es el rojo del logo, por decision del dueño: es el color
- * de la marca y manda en la interfaz. Eso obliga a separar --destructive a mano,
- * porque Caja anula lineas ya impresas y eso es plata:
- *   --primary      oklch(0.520 0.18  24.4)  #ba2a30  rojo de marca, relleno solido
- *   --destructive  oklch(0.455 0.19   8.0)  #a40042  mas oscuro y hacia el carmin
- * Son 16.4 grados de tono y un escalon de luminosidad. La otra mitad de la
- * separacion NO es color sino tratamiento: el principal va en relleno solido y el
- * destructivo siempre en tinte con borde (ver components/ui/button.tsx). Si algun
- * dia se pinta un boton destructivo en solido, los dos se vuelven el mismo boton.
+ *   · La interfaz es NEUTRA. Botones, encabezados y controles no gastan color.
+ *   · El color aparece SOLO para decir en qué estado está una mesa o una acción.
+ *   · El rojo de la marca vive únicamente en el wordmark, que es donde va un logo.
  *
- * --success y --warning no son decoracion: son el estado de la mesa (libre / lista
- * para imprimir). Ver modules/salones-mesas/table-state.ts.
+ * Y el color nunca viaja solo: cada mesa lleva SIEMPRE su etiqueta de texto. Los tres
+ * estados quedan a luminosidad parecida (1.02–1.16:1 entre sí), así que para alguien con
+ * daltonismo son el mismo gris. Con la etiqueta, el color refuerza en vez de informar
+ * solo. Si alguien quita esas etiquetas, la pantalla deja de ser accesible.
+ *
+ * Todos los pares están verificados contra WCAG AA. Si se toca un token, revalidar.
  */
 :root {
   --background: oklch(0.995 0.002 60);
-  --foreground: oklch(0.225 0.012 45);
+  --foreground: oklch(0.205 0.01 50);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.225 0.012 45);
+  --card-foreground: oklch(0.205 0.01 50);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.225 0.012 45);
-  --primary: oklch(0.52 0.18 24.4);
-  --primary-foreground: oklch(0.99 0.004 60);
-  --secondary: oklch(0.962 0.008 60);
-  --secondary-foreground: oklch(0.3 0.02 45);
-  --muted: oklch(0.966 0.006 60);
-  --muted-foreground: oklch(0.505 0.016 50);
-  --accent: oklch(0.945 0.012 55);
-  --accent-foreground: oklch(0.3 0.02 45);
-  --destructive: oklch(0.455 0.19 8);
-  --destructive-foreground: oklch(0.99 0.004 60);
-  --border: oklch(0.878 0.01 60);
-  --input: oklch(0.878 0.01 60);
-  --ring: oklch(0.52 0.18 24.4);
+  --popover-foreground: oklch(0.205 0.01 50);
 
-  /* Marca y estados. `brand` = rojo del logo, solo texto/trazo. */
-  --brand: oklch(0.52 0.18 24.4);
-  --brand-foreground: oklch(0.99 0.004 60);
+  /*
+   * Primario NEUTRO, no rojo. Un botón oscuro se lee como "la acción" sin gastar un
+   * color que hace falta para el estado, y deja de competir con el rojo de anular.
+   */
+  --primary: oklch(0.255 0.012 45);
+  --primary-foreground: oklch(0.99 0.003 60);
+
+  --secondary: oklch(0.965 0.004 60);
+  --secondary-foreground: oklch(0.28 0.012 45);
+  --muted: oklch(0.968 0.003 60);
+  --muted-foreground: oklch(0.52 0.014 50);
+  --accent: oklch(0.955 0.005 55);
+  --accent-foreground: oklch(0.28 0.012 45);
+
+  /* Peligro: rojo desplazado al carmín, para no confundirse con "mesa ocupada". */
+  --destructive: oklch(0.47 0.19 12);
+  --destructive-foreground: oklch(0.99 0.003 60);
+
+  /* Bordes de un solo píxel y muy tenues: la separación la hace el espacio, no la línea. */
+  --border: oklch(0.905 0.006 60);
+  --input: oklch(0.885 0.008 60);
+  --ring: oklch(0.255 0.012 45);
+
+  /*
+   * ESTADO. Los únicos tres tonos con croma de la interfaz.
+   *   success  → mesa libre
+   *   warning  → hay algo por imprimir (la única que exige actuar)
+   *   occupied → mesa ocupada
+   * `-surface` es el lavado al 8% para el fondo del recuadro; el tono a secas es para
+   * el texto y el borde.
+   */
   --success: oklch(0.52 0.14 146.7);
-  --success-foreground: oklch(0.99 0.004 60);
-  --warning: oklch(0.62 0.14 70);
-  --warning-foreground: oklch(0.2 0.03 60);
+  --success-foreground: oklch(0.99 0.003 60);
+  --success-surface: oklch(0.962 0.017 146.7);
+  --warning: oklch(0.51 0.13 68);
+  --warning-foreground: oklch(0.99 0.003 60);
+  --warning-surface: oklch(0.963 0.019 68);
+  --occupied: oklch(0.52 0.17 24.4);
+  --occupied-foreground: oklch(0.99 0.003 60);
+  --occupied-surface: oklch(0.961 0.017 24.4);
 
-  --chart-1: oklch(0.52 0.18 24.4);
-  --chart-2: oklch(0.52 0.14 146.7);
-  --chart-3: oklch(0.62 0.14 70);
-  --chart-4: oklch(0.44 0.06 45);
-  --chart-5: oklch(0.66 0.02 55);
+  /* Marca: SOLO el wordmark. Nunca un relleno, nunca un estado. */
+  --brand: oklch(0.52 0.18 24.4);
+  --brand-foreground: oklch(0.99 0.003 60);
+
+  --chart-1: oklch(0.52 0.14 146.7);
+  --chart-2: oklch(0.51 0.13 68);
+  --chart-3: oklch(0.52 0.17 24.4);
+  --chart-4: oklch(0.42 0.03 45);
+  --chart-5: oklch(0.66 0.014 55);
   --radius: 0.625rem;
 
-  --sidebar: oklch(0.975 0.006 60);
-  --sidebar-foreground: oklch(0.225 0.012 45);
-  --sidebar-primary: oklch(0.52 0.18 24.4);
-  --sidebar-primary-foreground: oklch(0.99 0.004 60);
-  --sidebar-accent: oklch(0.945 0.012 55);
-  --sidebar-accent-foreground: oklch(0.3 0.02 45);
-  --sidebar-border: oklch(0.878 0.01 60);
-  --sidebar-ring: oklch(0.52 0.18 24.4);
+  --sidebar: oklch(0.98 0.003 60);
+  --sidebar-foreground: oklch(0.205 0.01 50);
+  --sidebar-primary: oklch(0.255 0.012 45);
+  --sidebar-primary-foreground: oklch(0.99 0.003 60);
+  --sidebar-accent: oklch(0.955 0.005 55);
+  --sidebar-accent-foreground: oklch(0.28 0.012 45);
+  --sidebar-border: oklch(0.905 0.006 60);
+  --sidebar-ring: oklch(0.255 0.012 45);
 }
 
 /*
- * La app es de tema claro fijo (celular al sol y estacion de caja), asi que este
- * bloque no se activa hoy. Se mantiene alineado con la paleta calida para que, si
- * algun dia se enciende, no aparezca la escala gris vieja de shadcn.
+ * La app es de tema claro fijo (celular al sol y estación de caja), así que este bloque
+ * no se activa hoy. Se mantiene alineado para que, si algún día se enciende, no aparezca
+ * la escala gris vieja de shadcn.
  */
 .dark {
-  --background: oklch(0.185 0.008 50);
-  --foreground: oklch(0.975 0.004 60);
-  --card: oklch(0.235 0.01 48);
-  --card-foreground: oklch(0.975 0.004 60);
-  --popover: oklch(0.235 0.01 48);
-  --popover-foreground: oklch(0.975 0.004 60);
-  --primary: oklch(0.9 0.02 55);
-  --primary-foreground: oklch(0.26 0.02 45);
-  --secondary: oklch(0.3 0.012 50);
-  --secondary-foreground: oklch(0.975 0.004 60);
-  --muted: oklch(0.3 0.012 50);
-  --muted-foreground: oklch(0.715 0.014 55);
-  --accent: oklch(0.3 0.012 50);
-  --accent-foreground: oklch(0.975 0.004 60);
-  --destructive: oklch(0.66 0.19 8);
-  --destructive-foreground: oklch(0.18 0.01 40);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.68 0.16 24.4);
+  --background: oklch(0.18 0.006 50);
+  --foreground: oklch(0.975 0.003 60);
+  --card: oklch(0.225 0.008 48);
+  --card-foreground: oklch(0.975 0.003 60);
+  --popover: oklch(0.225 0.008 48);
+  --popover-foreground: oklch(0.975 0.003 60);
+  --primary: oklch(0.93 0.01 55);
+  --primary-foreground: oklch(0.24 0.012 45);
+  --secondary: oklch(0.29 0.008 50);
+  --secondary-foreground: oklch(0.975 0.003 60);
+  --muted: oklch(0.29 0.008 50);
+  --muted-foreground: oklch(0.72 0.012 55);
+  --accent: oklch(0.29 0.008 50);
+  --accent-foreground: oklch(0.975 0.003 60);
+  --destructive: oklch(0.68 0.19 12);
+  --destructive-foreground: oklch(0.18 0.008 40);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.72 0.01 55);
+
+  --success: oklch(0.72 0.15 146.7);
+  --success-foreground: oklch(0.18 0.008 40);
+  --success-surface: oklch(0.26 0.045 146.7);
+  --warning: oklch(0.76 0.14 68);
+  --warning-foreground: oklch(0.18 0.008 40);
+  --warning-surface: oklch(0.27 0.045 68);
+  --occupied: oklch(0.7 0.17 24.4);
+  --occupied-foreground: oklch(0.18 0.008 40);
+  --occupied-surface: oklch(0.27 0.05 24.4);
 
   --brand: oklch(0.7 0.17 24.4);
-  --brand-foreground: oklch(0.18 0.01 40);
-  --success: oklch(0.68 0.15 146.7);
-  --success-foreground: oklch(0.18 0.01 40);
-  --warning: oklch(0.76 0.14 70);
-  --warning-foreground: oklch(0.2 0.03 60);
+  --brand-foreground: oklch(0.18 0.008 40);
 
-  --chart-1: oklch(0.7 0.17 24.4);
-  --chart-2: oklch(0.68 0.15 146.7);
-  --chart-3: oklch(0.76 0.14 70);
-  --chart-4: oklch(0.6 0.05 45);
-  --chart-5: oklch(0.72 0.02 55);
+  --chart-1: oklch(0.72 0.15 146.7);
+  --chart-2: oklch(0.76 0.14 68);
+  --chart-3: oklch(0.7 0.17 24.4);
+  --chart-4: oklch(0.6 0.03 45);
+  --chart-5: oklch(0.72 0.014 55);
 
-  --sidebar: oklch(0.235 0.01 48);
-  --sidebar-foreground: oklch(0.975 0.004 60);
-  --sidebar-primary: oklch(0.7 0.17 24.4);
-  --sidebar-primary-foreground: oklch(0.18 0.01 40);
-  --sidebar-accent: oklch(0.3 0.012 50);
-  --sidebar-accent-foreground: oklch(0.975 0.004 60);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.68 0.16 24.4);
+  --sidebar: oklch(0.225 0.008 48);
+  --sidebar-foreground: oklch(0.975 0.003 60);
+  --sidebar-primary: oklch(0.93 0.01 55);
+  --sidebar-primary-foreground: oklch(0.24 0.012 45);
+  --sidebar-accent: oklch(0.29 0.008 50);
+  --sidebar-accent-foreground: oklch(0.975 0.003 60);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.72 0.01 55);
 }
 
 @layer base {

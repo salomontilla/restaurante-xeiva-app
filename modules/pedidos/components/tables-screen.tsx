@@ -12,7 +12,12 @@ import { db, type CachedTable, type Draft } from "@/modules/offline/db";
 import { useOffline } from "@/modules/offline/offline-provider";
 import { claimTable } from "@/modules/salones-mesas/claim";
 import { RoomSection, RoomTag } from "@/modules/salones-mesas/components/room-section";
-import { tableCardClasses, type MeseroTableState } from "@/modules/salones-mesas/table-state";
+import {
+  tableCardClasses,
+  tableStateTextClass,
+  TABLE_STATE_LABEL,
+  type MeseroTableState,
+} from "@/modules/salones-mesas/table-state";
 
 function stateOf(table: CachedTable, waiterId: string): MeseroTableState {
   if (table.assignedWaiterId === waiterId) return "mia";
@@ -113,20 +118,17 @@ export function TablesScreen({
 
   return (
     <div className="flex flex-col gap-6 p-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-        <span className="text-muted-foreground">
-          {misMesas === 0
-            ? "No tienes mesas abiertas"
-            : misMesas === 1
-              ? "Tienes 1 mesa abierta"
-              : `Tienes ${misMesas} mesas abiertas`}
-        </span>
-        <span className="text-muted-foreground ml-auto flex items-center gap-3">
-          <LegendDot className="border-success/50 bg-success/20">Libre</LegendDot>
-          <LegendDot className="border-primary bg-primary/20">Mía</LegendDot>
-          <LegendDot className="border-primary/25 bg-primary/[0.04]">Ocupada</LegendDot>
-        </span>
-      </div>
+      {/*
+       * Sin leyenda de colores: cada mesa ya dice su estado con todas las letras, así
+       * que una tabla de equivalencias arriba solo ocupa espacio y repite.
+       */}
+      <p className="text-muted-foreground text-xs">
+        {misMesas === 0
+          ? "No tienes mesas abiertas"
+          : misMesas === 1
+            ? "Tienes 1 mesa abierta"
+            : `Tienes ${misMesas} mesas abiertas`}
+      </p>
 
       {rooms.map((room) => {
         const roomTables = tables
@@ -134,8 +136,8 @@ export function TablesScreen({
           .sort((a, b) => a.sortOrder - b.sortOrder || a.tableLabel.localeCompare(b.tableLabel));
 
         return (
-          <RoomSection key={room.roomId} roomId={room.roomId} name={room.roomName}>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <RoomSection key={room.roomId} name={room.roomName}>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {roomTables.map((table) => {
                 const state = stateOf(table, waiterId);
                 const draft = drafts?.find((d) => d.tableId === table.tableId && !d.closed);
@@ -148,43 +150,53 @@ export function TablesScreen({
                       disabled={claiming === table.tableId}
                       /* min-h-24: objetivo táctil grande, para usar de pie y con prisa. */
                       className={cn(
-                        "flex min-h-24 w-full flex-col items-start justify-between gap-1 rounded-lg border-2 p-3 text-left transition-colors disabled:opacity-60",
+                        "flex min-h-24 w-full flex-col items-start justify-between gap-2 rounded-lg border p-3 text-left transition-colors disabled:opacity-60",
                         tableCardClasses(state, state !== "ajena"),
                       )}
                     >
-                      <span className="flex w-full flex-col gap-0.5">
+                      <span className="w-full">
                         {/* El salón va ARRIBA del número: se lee antes de tocar. */}
                         <span className="flex items-start justify-between gap-1">
-                          <RoomTag roomId={table.roomId} name={table.roomName} />
+                          <RoomTag name={table.roomName} />
                           {state === "ajena" ? (
-                            <Lock className="size-3.5 shrink-0 opacity-60" />
+                            <Lock className="text-muted-foreground size-3.5 shrink-0" />
                           ) : null}
                         </span>
-                        <span className="text-lg font-semibold">{table.tableLabel}</span>
+                        <span className="mt-0.5 block text-lg font-semibold">
+                          {table.tableLabel}
+                        </span>
                       </span>
 
-                      {state === "mia" ? (
-                        <span className="flex flex-col items-start gap-1">
-                          <OrderProgress draft={draft} />
-                          {table.openOrderTotal ? (
-                            <span className="cifra text-sm">
-                              {formatMoney(table.openOrderTotal)}
-                            </span>
-                          ) : null}
+                      <span className="flex w-full flex-col items-start gap-1">
+                        {/*
+                         * El estado SIEMPRE con letras. Los tres colores están casi a la
+                         * misma luminosidad: sin texto, para quien no distingue verde de
+                         * rojo son el mismo gris.
+                         */}
+                        <span
+                          className={cn(
+                            "text-xs font-semibold",
+                            tableStateTextClass(state),
+                          )}
+                        >
+                          {claiming === table.tableId
+                            ? "Tomando…"
+                            : state === "ajena"
+                              ? (table.assignedWaiterName ?? TABLE_STATE_LABEL[state])
+                              : TABLE_STATE_LABEL[state]}
                         </span>
-                      ) : null}
 
-                      {state === "ajena" ? (
-                        <span className="truncate text-xs">
-                          {table.assignedWaiterName ?? "Ocupada"}
-                        </span>
-                      ) : null}
-
-                      {state === "libre" ? (
-                        <span className="text-success text-xs font-medium">
-                          {claiming === table.tableId ? "Tomando…" : "Libre"}
-                        </span>
-                      ) : null}
+                        {state === "mia" ? (
+                          <>
+                            <OrderProgress draft={draft} />
+                            {table.openOrderTotal ? (
+                              <span className="cifra text-sm">
+                                {formatMoney(table.openOrderTotal)}
+                              </span>
+                            ) : null}
+                          </>
+                        ) : null}
+                      </span>
                     </button>
                   </li>
                 );
@@ -197,15 +209,6 @@ export function TablesScreen({
   );
 }
 
-function LegendDot({ className, children }: { className: string; children: string }) {
-  return (
-    <span className="flex items-center gap-1">
-      <span aria-hidden className={cn("size-2.5 rounded border-2", className)} />
-      {children}
-    </span>
-  );
-}
-
 /**
  * En qué punto va el pedido de esta mesa.
  *
@@ -213,11 +216,15 @@ function LegendDot({ className, children }: { className: string; children: strin
  *   · por enviar → lo escribió pero todavía no salió del celular
  *   · en Caja    → llegó, pero Caja aún no lo imprimió (Cocina NO lo sabe)
  *   · en cocina  → Caja imprimió y el papel ya está allá
+ *
+ * Los chips van en blanco con borde de un píxel. El único que lleva color es "por
+ * enviar", porque es el que le pide algo al mesero; los otros dos informan y no deben
+ * gritar. El recuadro de la mesa ya dice su estado con color arriba.
  */
 function OrderProgress({ draft }: { draft: Draft | undefined }) {
   if (!draft || draft.items.length === 0) {
     return (
-      <Badge variant="secondary" className="gap-1 text-xs">
+      <Badge className="bg-background text-muted-foreground gap-1 border text-xs font-medium">
         Vacía
       </Badge>
     );
@@ -231,7 +238,7 @@ function OrderProgress({ draft }: { draft: Draft | undefined }) {
   // requerir algo del mesero.
   if (porEnviar > 0) {
     return (
-      <Badge className="gap-1 text-xs">
+      <Badge className="bg-background text-occupied border-occupied/40 gap-1 border text-xs font-semibold">
         <Send className="size-3" />
         {porEnviar} por enviar
       </Badge>
@@ -240,7 +247,7 @@ function OrderProgress({ draft }: { draft: Draft | undefined }) {
 
   if (enCaja > 0) {
     return (
-      <Badge className="bg-warning text-warning-foreground gap-1 text-xs">
+      <Badge className="bg-background text-muted-foreground gap-1 border text-xs font-medium">
         <Clock className="size-3" />
         En Caja
       </Badge>
@@ -248,7 +255,7 @@ function OrderProgress({ draft }: { draft: Draft | undefined }) {
   }
 
   return (
-    <Badge className="bg-success text-success-foreground gap-1 text-xs">
+    <Badge className="bg-background text-muted-foreground gap-1 border text-xs font-medium">
       <Printer className="size-3" />
       {enCocina} en cocina
     </Badge>

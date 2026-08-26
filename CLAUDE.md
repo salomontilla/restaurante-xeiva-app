@@ -158,49 +158,102 @@ llegan a Caja para imprimirse y enviarse a Cocina, y da a Caja y Admin control s
 
 ## Diseño y marca
 
-- **Tipografía**: Montserrat (`next/font/google`, variable `--font-montserrat`), aplicada a
-  `--font-sans` y `--font-heading` en `app/globals.css`. Cifras en `tabular-nums` para que los
-  totales no bailen. Las vistas de impresión fuerzan una estrecha del sistema: Montserrat es
-  ancha y en la comanda gasta papel.
-- **Paleta**: derivada del logo (`public/xeiva logo v1.ico`) — rojo del wordmark, verde del
-  árbol, café del tronco. Los valores crudos no pasan contraste con texto blanco, así que se
-  bajó la luminosidad conservando tono y croma. **Todo par fondo/texto está verificado contra
-  WCAG AA (≥4.5:1); si se toca un token hay que volver a verificarlo**, igual que la paleta de
-  visualización de datos.
-- **El rojo del logo es `--primary`**, por decisión del dueño: es el color de la marca y manda
-  en la interfaz — encabezado, mesas ocupadas, estados de selección.
-- **Los botones de confirmar son VERDES, no rojos.** El rojo ya tiene dos trabajos (identidad
-  y peligro) y un tercero lo rompe: si "Enviar el pedido" y "Anular el plato" son los dos
-  rojos, el mesero que trabaja de pie y con prisa aprende a tocar el rojo sin leerlo. Verde =
-  avanzar, rojo = detenerse es el reparto que la gente ya trae del semáforo. En la práctica:
-  - `variant="default"` → verde. Enviar, Guardar, Cobrar, Entrar, Imprimir.
-  - `variant="destructive"` → rojo (`#a40042`), **siempre en tinte con borde**, nunca sólido.
-  - `variant="brand"` → rojo sólido, solo para identidad. No para confirmar ni destruir.
-- **Estados de mesa**: viven en `modules/salones-mesas/table-state.ts`, no en cada componente.
-  `libre` → verde (`--success`), `ocupada` → rojo (`--primary`), `por-imprimir` → ámbar
-  (`--warning`) con anillo. El orden de prioridad importa: una mesa con líneas sin imprimir se
-  pinta ámbar aunque también esté ocupada, porque es la única que le pide una acción a alguien.
-- **Salones**: cada salón recibe un color estable derivado de su id (`roomAccent`) aplicado en
-  cuatro puntos —barra sólida de encabezado (pegada al hacer scroll), fondo tenue de la
-  sección, borde del contenedor y **etiqueta dentro de cada mesa**. El problema que resuelve
-  no es estético: "Mesa 3" existe en Mango y en Frente, y con encabezados iguales la gente
-  marcaba la del salón equivocado. La etiqueta en la mesa es la pieza que de verdad lo evita,
-  porque está donde se toma la decisión. El color del salón **nunca** toca el estado de la
-  mesa: los tonos evitan a propósito el verde, el rojo y el ámbar.
-  El encabezado del salón **no es `sticky`**: lo fue y se veía mal, porque `overflow-hidden` en
-  la sección lo convierte en su propio contenedor de recorte y el título se deslizaba por encima
-  de las mesas. Los encabezados de app van en `z-30`, por encima de las barras `sticky top-14`
-  de la carta.
-- **Campos de dinero**: `components/ui/money-input.tsx`, nunca `<input type="number">`. Muestra
-  `1.250.000` y envía `1250000` por un input oculto. Un cero de más en un arqueo es un
-  descuadre inventado, y sin separadores nadie lo ve.
-- **Objetivo táctil**: la vista de mesero lleva la clase `toque-comodo` en su layout, que sube
-  todo control a 44px de alto. El mesero toma pedidos de pie y con una mano; Caja y Admin usan
-  mouse en estación fija y no la necesitan.
-- **Marca**: `components/layout/wordmark.tsx` es tipografía, no el logo. El único archivo de marca
-  que existe es un `.ico` de 32×32, que sirve para la pestaña pero se deshace a mayor tamaño.
-  **Pendiente**: un SVG o PNG grande del logo para el login, el encabezado y los íconos de la PWA
-  (`public/icons/*` son hoy un placeholder: una "X" blanca sobre negro, no el logo).
+**La regla que ordena todo: si un color no significa un estado, no va.**
+
+Se llegó aquí después de probar lo contrario. El rojo del logo fue color principal y hacía
+tres trabajos a la vez —marca, acción principal y peligro—; encima convivía con verde en los
+botones, ámbar de aviso y seis acentos de salón. Nueve tonos, ninguno con un solo
+significado, y el resultado era que ninguno se leía. Ahora:
+
+- **La interfaz es NEUTRA.** `--primary` es un neutro profundo (`#28211e`), no un color.
+  Botones, encabezados, chips de selección y controles no gastan color. Un relleno oscuro se
+  lee como "esta es la acción" sin ambigüedad.
+- **El color aparece solo para decir un estado**, y son tres: `--success` (mesa libre),
+  `--warning` (algo por imprimir), `--occupied` (mesa ocupada). Más `--destructive` para
+  anular, desplazado al carmín para no confundirse con "ocupada".
+- **El rojo de la marca vive solo en el wordmark**, que es donde va el color de un logo. La
+  variante `brand` de botón se eliminó a propósito.
+- **Verde en un control solo donde confirmar es literalmente "salió bien"**: hoy únicamente
+  el botón que sella la comanda como impresa (`variant="success"`).
+
+**El color nunca es el único canal.** Los tres estados quedan casi a la misma luminosidad
+(1.02–1.16:1 entre sí), así que para alguien con daltonismo son el mismo gris. Por eso toda
+mesa pinta **siempre** `TABLE_STATE_LABEL` con letras. Si alguien quita esas etiquetas, la
+pantalla deja de ser accesible — no es decoración.
+
+**Minimalismo:**
+- Bordes de **un píxel** y muy tenues. Nada de `border-2`, anillos ni sombras en la interfaz.
+  La jerarquía la hacen el espacio y la tipografía. **Excepción: las plantillas de impresión**
+  (`kitchen-ticket.tsx`, `receipt.tsx`) sí llevan trazo grueso — en papel térmico es lo que
+  las hace legibles.
+- Las mesas usan un lavado al 8% (`--*-surface`) en vez de color pleno o pastel. Se probaron
+  los dos: el pleno cansa en una pantalla que se mira toda la jornada, y el pastel seguía
+  siendo mucho color junto a los botones de color. Con la interfaz neutra el lavado basta,
+  porque no compite con nada.
+- Los salones **ya no llevan color propio**. Tuvieron seis acentos y eso resolvió el problema
+  real —marcar la mesa del salón equivocado— pero a costa de seis tonos más. Lo que de verdad
+  evita el error es el **nombre del salón dentro de cada mesa**, donde se toma la decisión, y
+  eso se conserva. La separación entre salones la hacen el encabezado, una línea de un píxel
+  y el espacio. Si no bastara, la vuelta barata es un punto de color junto al nombre en el
+  encabezado —una señal, no cuatro—, no repintar las mesas.
+- **El botón relleno lleva borde propio**, y no es decoración: varios se ven deshabilitados en
+  su estado normal ("Enviar" sin nada pendiente) y un relleno atenuado sin borde sobre blanco
+  se lee como un hueco. Por lo mismo, **un botón deshabilitado dice por qué lo está** en su
+  etiqueta ("Nada por enviar"), no se queda con el texto de la acción en gris.
+
+**Tipografía**: Montserrat (`next/font/google`, variable `--font-montserrat`), aplicada a
+`--font-sans` y `--font-heading`. Cifras en `tabular-nums` para que los totales no bailen. Las
+vistas de impresión fuerzan una estrecha del sistema: Montserrat es ancha y en la comanda
+gasta papel.
+
+**Campos de dinero**: `components/ui/money-input.tsx`, nunca `<input type="number">`. Muestra
+`1.250.000` y envía `1250000` por un input oculto. Un cero de más en un arqueo es un descuadre
+inventado, y sin separadores nadie lo ve.
+
+**Objetivo táctil**: la vista de mesero lleva `toque-comodo` en su layout, que sube todo
+control a 44px. El mesero toma pedidos de pie y con una mano; Caja y Admin usan mouse.
+
+**Contraste**: todo par fondo/texto está verificado contra WCAG AA (≥4.5:1). **Si se toca un
+token hay que volver a verificarlo**, igual que la paleta de visualización de datos.
+
+**Pendiente**: `components/layout/wordmark.tsx` es tipografía, no el logo. El único archivo de
+marca es un `.ico` de 32×32, que sirve para la pestaña pero se deshace a mayor tamaño. Falta
+un SVG o PNG grande para el login, el encabezado y los íconos de la PWA (`public/icons/*` son
+hoy un placeholder: una "X" blanca sobre negro).
+
+## Trampas conocidas
+
+- **El service worker NO se registra en desarrollo**, y hay que dejarlo así.
+  `lib/service-worker.ts` cachea `/_next/static/` con estrategia **cache-first**, apoyado en
+  que esos nombres llevan hash de contenido. Eso es cierto en el build de producción y
+  **falso en Turbopack dev**, donde el nombre sale de la ruta del módulo
+  (`[root-of-the-server]__1v8k1jc._.css`) y **no cambia al editar**. Registrado en desarrollo,
+  el worker congela el CSS y el JS de la primera visita y los sirve indefinidamente,
+  ignorando el `Cache-Control: no-cache` del servidor.
+  Los síntomas no se parecen a un problema de caché, que es lo que lo hace difícil de
+  diagnosticar: colores del tema que no aparecen, botones sin fondo, cambios de layout que
+  «vuelven» solos, y elementos interactivos que no se pintan (HTML nuevo desde la red contra
+  JS viejo desde el worker = desajuste de hidratación).
+  Además el `scope` es `"/"`: aunque solo se monte en `/mesero`, una vez instalado controla
+  **todo el sitio**, incluidos `/login`, `/caja` y `/admin`.
+  `ServiceWorkerRegistrar` desinstala el worker y borra sus cachés al arrancar en desarrollo,
+  porque dejar de registrarlo no basta: un worker ya instalado sobrevive a que el código deje
+  de registrarlo.
+- **`<Button render={<Link />}>` necesita `nativeButton: false`.** Base UI asume que el
+  `render` produce un `<button>` de verdad; si sale un `<a>`, pierde la semántica nativa —no
+  envía formularios, no responde a la barra espaciadora, y **`disabled` no lo deshabilita**.
+  El síntoma peligroso no es el aviso en consola sino el silencioso: un botón "Cobrar"
+  deshabilitado que igual navega, porque Base UI solo bloquea el clic con `preventDefault`
+  cuando sabe que está tratando con un no-botón.
+  Se resuelve **una sola vez** en `components/ui/button.tsx`, que deduce el valor a partir
+  del `render` (hay nueve usos con `Link`; nueve `nativeButton={false}` repetidos serían uno
+  olvidado en el décimo). Lo que venga por props siempre manda sobre la deducción: si algún
+  día se pasa un componente propio que sí pinta un `<button>`, hay que declararlo explícito.
+
+- **Antes de perseguir un bug visual, comprobar qué llega de verdad al navegador.** El orden
+  que funcionó: `pnpm build` y revisar el CSS emitido → `curl` a la página y mirar las clases
+  del HTML → `curl` al `.css` enlazado y buscar el token. Si el servidor manda lo correcto y
+  la pantalla no lo muestra, el problema está entre los dos: service worker o caché.
 
 ## Convenciones del proyecto
 

@@ -226,7 +226,7 @@ function ReceiptOffer({
   onSkip: () => void;
 }) {
   return (
-    <Card className="border-success/50 bg-success/5 border-2">
+    <Card className="border-success/40 bg-success-surface">
       <CardHeader>
         <CardTitle className="text-success flex items-center gap-2 text-base">
           <Check className="size-5" />

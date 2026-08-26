@@ -106,7 +106,7 @@ export function OrderDetail({ tableId }: { tableId: string }) {
         <>
           {/* Lo pendiente de imprimir va primero: es lo que Cocina está esperando. */}
           {unprinted.length > 0 ? (
-            <Card className="border-primary border-2">
+            <Card className="border-warning">
               <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <span className="text-sm font-medium">
                   {unprinted.length} línea(s) sin llevar a Cocina

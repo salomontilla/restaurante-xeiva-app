@@ -338,8 +338,10 @@ function PortionOption({
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        "flex h-14 items-center justify-between rounded-lg border-2 px-4 text-base",
-        selected ? "border-primary bg-primary/10 font-semibold" : "hover:bg-accent",
+        "flex h-14 items-center justify-between rounded-lg border px-4 text-base",
+        selected
+          ? "border-foreground bg-accent font-semibold"
+          : "hover:bg-accent",
       )}
     >
       <span>{label}</span>

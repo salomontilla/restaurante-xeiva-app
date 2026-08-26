@@ -111,7 +111,7 @@ export function PaymentForm({
             type="button"
             onClick={() => setMethod(option)}
             className={cn(
-              "h-12 rounded-lg border-2 text-sm font-medium capitalize",
+              "h-12 rounded-lg border text-sm font-medium capitalize",
               method === option ? "border-primary bg-primary/10" : "hover:bg-accent",
             )}
           >

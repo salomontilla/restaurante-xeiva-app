@@ -10,11 +10,17 @@
  * webpack y Next 16 compila con Turbopack. Next documenta este camino —registrar un
  * worker propio con `new URL(..., import.meta.url)`— y de paso nos deja control exacto
  * sobre lo único que de verdad importa: qué NO se cachea.
+ *
+ * SOLO SE REGISTRA EN PRODUCCIÓN (ver service-worker-registrar.tsx). La estrategia
+ * cache-first de más abajo se apoya en que los nombres de `/_next/static/` llevan hash
+ * de contenido, lo cual es cierto en el build de producción y falso en Turbopack dev,
+ * donde el nombre sale de la ruta del módulo y no cambia al editar. Registrarlo en
+ * desarrollo congela el CSS y el JS de la primera visita.
  */
 
 declare const self: ServiceWorkerGlobalScope;
 
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `xeiva-shell-${VERSION}`;
 const ASSET_CACHE = `xeiva-assets-${VERSION}`;
 
@@ -69,8 +75,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Assets del build: llevan hash en el nombre, así que son inmutables. Caché primero,
-  // que además ahorra batería y datos en un celular con WiFi malo.
+  // Assets del build: llevan hash de CONTENIDO en el nombre, así que son inmutables y
+  // caché primero es seguro — además ahorra batería y datos en un celular con WiFi malo.
+  //
+  // Esa inmutabilidad es la única razón por la que esto funciona, y solo se cumple en el
+  // build de producción. Si algún día se registra el worker en desarrollo, esta línea
+  // congela la aplicación en la primera versión que se haya cargado.
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
     event.respondWith(cacheFirst(request, ASSET_CACHE));
     return;

@@ -2,9 +2,8 @@
  * El estado visual de una mesa, en un solo lugar.
  *
  * Caja y el mesero pintan la misma mesa desde fuentes distintas —Caja desde una vista
- * de Postgres en vivo, el mesero desde IndexedDB— y antes cada pantalla elegía sus
- * clases por su cuenta. Cuando el dueño dice "las libres en verde y las ocupadas en
- * rojo", eso tiene que cambiar en un archivo, no en dos componentes.
+ * de Postgres en vivo, el mesero desde IndexedDB— así que las clases viven aquí y no en
+ * cada componente.
  *
  * El orden de prioridad importa y no es alfabético: una mesa con comida sin imprimir se
  * pinta como `por-imprimir` aunque también esté ocupada, porque esa es la única de las
@@ -12,54 +11,76 @@
  */
 
 export type TableState =
-  /** Nadie la ha tomado. Verde: el mesero puede tomarla. */
+  /** Nadie la ha tomado. */
   | "libre"
-  /** Ocupada y al día. Rojo: hay gente comiendo, no hay nada pendiente. */
+  /** Ocupada y al día: hay gente comiendo, no hay nada pendiente. */
   | "ocupada"
-  /** Ocupada y con líneas sin imprimir. Ámbar: Cocina todavía no sabe de esa comida. */
+  /** Ocupada y con líneas sin imprimir: Cocina todavía no sabe de esa comida. */
   | "por-imprimir";
 
 export type MeseroTableState = TableState | "mia" | "ajena";
 
-/** Clases del recuadro de la mesa. `interactive` agrega el hover; las ajenas no lo llevan. */
+/**
+ * Clases del recuadro de la mesa.
+ *
+ * MINIMALISTA: fondo lavado al 8%, borde de UN píxel, sin anillos ni sombras. La
+ * jerarquía la hacen el espacio y la tipografía; el color solo matiza.
+ *
+ * Antes se probó el color pleno (demasiado duro en una pantalla llena de mesas que se
+ * mira toda la jornada) y el pastel (mejor, pero seguía siendo mucho color junto a los
+ * botones verdes y los seis acentos de salón). Con la interfaz ya neutra, el lavado
+ * basta: no compite con nada, porque no hay nada más con color en pantalla.
+ *
+ * El color NO viaja solo. Los tres estados están casi a la misma luminosidad, así que
+ * para alguien con daltonismo son el mismo gris — por eso `TABLE_STATE_LABEL` se pinta
+ * SIEMPRE. Si alguien quita esa etiqueta, la pantalla deja de ser accesible.
+ */
 export function tableCardClasses(state: MeseroTableState, interactive = true): string {
+  const hover = interactive ? " hover:border-foreground/25" : "";
+
   switch (state) {
     case "libre":
-      return [
-        "border-success/50 bg-success/5 text-success-foreground",
-        interactive && "hover:border-success hover:bg-success/10",
-      ]
-        .filter(Boolean)
-        .join(" ");
+      return `border-success/30 bg-success-surface${hover}`;
 
     case "por-imprimir":
-      // Ámbar y con anillo: es lo único de esta pantalla que exige que alguien actúe.
-      return [
-        "border-warning bg-warning/10 ring-warning/40 ring-2",
-        interactive && "hover:bg-warning/20",
-      ]
-        .filter(Boolean)
-        .join(" ");
+      // Único caso con borde a tono pleno: es lo que exige actuar, y con todo lo demás
+      // en un píxel tenue, ese borde ya destaca sin necesidad de anillo.
+      return `border-warning bg-warning-surface${hover}`;
 
     case "mia":
-      // La mesa propia del mesero: rojo lleno, es donde va a trabajar.
-      return ["border-primary bg-primary/10", interactive && "hover:bg-primary/15"]
-        .filter(Boolean)
-        .join(" ");
+    case "ocupada":
+      return `border-occupied/30 bg-occupied-surface${hover}`;
 
     case "ajena":
-      // Ocupada pero de otro mesero: se lee "ocupada" (rojo) sin invitar a tocarla.
-      return "border-primary/25 bg-primary/[0.04] text-muted-foreground";
+      // Ocupada por otro mesero: sin color, porque no hay nada que hacer con ella.
+      return "border-border bg-muted/60";
 
-    case "ocupada":
     default:
-      return ["border-primary bg-primary/10", interactive && "hover:bg-primary/15"]
-        .filter(Boolean)
-        .join(" ");
+      return `border-border bg-card${hover}`;
   }
 }
 
-/** Etiqueta corta para el chip de estado. */
+/** Color del texto que nombra el estado. Es lo que hace legible el código de color. */
+export function tableStateTextClass(state: MeseroTableState): string {
+  switch (state) {
+    case "libre":
+      return "text-success";
+    case "por-imprimir":
+      return "text-warning";
+    case "mia":
+    case "ocupada":
+      return "text-occupied";
+    default:
+      return "text-muted-foreground";
+  }
+}
+
+/**
+ * Etiqueta del estado. Obligatoria en toda mesa: es el canal que no depende del color.
+ *
+ * "mia" y "ajena" dicen cosas distintas al mesero aunque las dos sean mesas ocupadas —
+ * una la trabaja él y la otra no la puede tocar.
+ */
 export const TABLE_STATE_LABEL: Record<MeseroTableState, string> = {
   libre: "Libre",
   ocupada: "Ocupada",
@@ -69,77 +90,20 @@ export const TABLE_STATE_LABEL: Record<MeseroTableState, string> = {
 };
 
 /**
- * Acento por salón.
+ * Salones.
  *
- * El problema que resuelve NO es estético: los salones se veían iguales y la gente
- * marcaba mesas del salón equivocado. "Mesa 3" existe en Mango y en Frente, y con dos
- * encabezados grises idénticos el ojo se salta la frontera al hacer scroll.
+ * Ya NO llevan color propio, y es un cambio a conciencia.
  *
- * Por eso el color del salón se aplica en cuatro puntos a la vez —barra sólida de
- * encabezado, fondo tenue de la sección, borde del contenedor y etiqueta en CADA mesa—
- * y no solo en el título. La etiqueta en la mesa es la que de verdad evita el error,
- * porque está donde se toma la decisión: en el momento de tocar, no al leer el título
- * que quedó tres dedos más arriba.
+ * Tuvieron seis acentos (azul, morado, cian…) para que no se confundieran entre sí. Eso
+ * resolvió el problema real —marcar la mesa del salón equivocado— pero metió seis tonos
+ * más en una pantalla que ya tenía verde, ámbar y rojo de estado: nueve colores, ninguno
+ * con un solo significado.
  *
- * Los tonos evitan a propósito el verde, el rojo y el ámbar de los estados: el color
- * del salón nunca debe leerse como si fuera el estado de la mesa.
+ * Lo que de verdad evita el error no era el color sino el NOMBRE del salón dentro de
+ * cada mesa, que está donde se toma la decisión. Eso se queda. La separación entre
+ * salones ahora la hacen el encabezado, una línea de un píxel y el espacio en blanco,
+ * que es lo que pide un diseño minimalista y no gasta color.
+ *
+ * Si en el salón resultara que no basta, la vuelta más barata es un punto de color junto
+ * al nombre en el encabezado —una sola señal, no cuatro—, no repintar las mesas.
  */
-type RoomAccent = {
-  /** Barra sólida del encabezado: color de fondo + color de texto encima. */
-  header: string;
-  /** Fondo muy tenue de la sección completa. */
-  surface: string;
-  /** Borde del contenedor de la sección. */
-  border: string;
-  /** Etiqueta pequeña que va dentro de cada mesa. */
-  tag: string;
-};
-
-const ROOM_ACCENTS: RoomAccent[] = [
-  {
-    header: "bg-[oklch(0.45_0.13_255)] text-white",
-    surface: "bg-[oklch(0.975_0.012_255)]",
-    border: "border-[oklch(0.88_0.04_255)]",
-    tag: "text-[oklch(0.45_0.13_255)]",
-  },
-  {
-    header: "bg-[oklch(0.45_0.12_310)] text-white",
-    surface: "bg-[oklch(0.975_0.012_310)]",
-    border: "border-[oklch(0.88_0.04_310)]",
-    tag: "text-[oklch(0.45_0.12_310)]",
-  },
-  {
-    header: "bg-[oklch(0.45_0.10_200)] text-white",
-    surface: "bg-[oklch(0.975_0.012_200)]",
-    border: "border-[oklch(0.88_0.04_200)]",
-    tag: "text-[oklch(0.45_0.10_200)]",
-  },
-  {
-    header: "bg-[oklch(0.45_0.11_285)] text-white",
-    surface: "bg-[oklch(0.975_0.012_285)]",
-    border: "border-[oklch(0.88_0.04_285)]",
-    tag: "text-[oklch(0.45_0.11_285)]",
-  },
-  {
-    header: "bg-[oklch(0.42_0.08_170)] text-white",
-    surface: "bg-[oklch(0.975_0.010_170)]",
-    border: "border-[oklch(0.88_0.03_170)]",
-    tag: "text-[oklch(0.42_0.08_170)]",
-  },
-  {
-    header: "bg-[oklch(0.40_0.05_60)] text-white",
-    surface: "bg-[oklch(0.975_0.008_60)]",
-    border: "border-[oklch(0.88_0.02_60)]",
-    tag: "text-[oklch(0.40_0.05_60)]",
-  },
-];
-
-export function roomAccent(roomId: string): RoomAccent {
-  // Hash estable: el mismo salón conserva su color entre sesiones y entre dispositivos,
-  // que es lo que permite reconocerlo de un vistazo.
-  let hash = 0;
-  for (let i = 0; i < roomId.length; i += 1) {
-    hash = (hash * 31 + roomId.charCodeAt(i)) >>> 0;
-  }
-  return ROOM_ACCENTS[hash % ROOM_ACCENTS.length];
-}

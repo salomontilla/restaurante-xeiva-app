@@ -136,7 +136,7 @@ export function SplitEditor({
                   type="button"
                   onClick={() => setAssignment((prev) => ({ ...prev, [item.id]: seq }))}
                   className={cn(
-                    "size-10 rounded-md border-2 font-semibold",
+                    "size-10 rounded-md border font-semibold",
                     assignment[item.id] === seq
                       ? "border-primary bg-primary text-primary-foreground"
                       : "hover:bg-accent",

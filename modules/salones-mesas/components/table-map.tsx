@@ -10,7 +10,7 @@ import { formatMoney } from "@/lib/money";
 
 import { usePrintAlert } from "../use-print-alert";
 import { useTableMap, type TableMapRow } from "../use-table-map";
-import { tableCardClasses, type TableState } from "../table-state";
+import { tableCardClasses, tableStateTextClass, TABLE_STATE_LABEL, type TableState } from "../table-state";
 import { RoomSection, RoomTag } from "./room-section";
 
 /**
@@ -42,7 +42,7 @@ export function TableMap() {
   const ocupadas = rows.filter((row) => row.is_occupied).length;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Mesas</h1>
@@ -51,7 +51,7 @@ export function TableMap() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           {status === "sin-conexion" ? (
             <Badge variant="destructive" className="gap-1">
               <WifiOff className="size-3" />
@@ -73,34 +73,33 @@ export function TableMap() {
         </div>
       </div>
 
-      {/* Leyenda: sin ella, "verde/rojo/ámbar" es folclore que cada quien interpreta. */}
-      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-        <LegendDot className="border-success/50 bg-success/20">Libre</LegendDot>
-        <LegendDot className="border-primary bg-primary/20">Ocupada</LegendDot>
-        <LegendDot className="border-warning bg-warning/30">Por imprimir</LegendDot>
-      </div>
-
       {error ? (
         <p role="alert" className="text-destructive text-sm">
           {error}
         </p>
       ) : null}
 
-      {/* Lo que falta llevar a Cocina va arriba: es la única acción urgente de Caja. */}
+      {/*
+       * Lo que falta llevar a Cocina va arriba: es la única acción urgente de Caja.
+       * Es el único bloque de la pantalla con borde a tono pleno — con todo lo demás en
+       * un píxel tenue, eso ya alcanza para que salte a la vista.
+       */}
       {pendientes.length > 0 ? (
         <section
           role="status"
-          className="border-warning bg-warning/10 flex flex-col gap-2 rounded-lg border-2 p-3"
+          className="border-warning bg-warning-surface flex flex-col gap-3 rounded-lg border p-4"
         >
-          <h2 className="flex items-center gap-2 text-base font-semibold">
-            <Printer className="size-5" />
-            {pendientes.length === 1
-              ? "1 mesa esperando ir a Cocina"
-              : `${pendientes.length} mesas esperando ir a Cocina`}
-          </h2>
-          <p className="text-muted-foreground text-xs">
-            Cocina no sabe de esta comida hasta que imprimas. Toca la mesa para ver e imprimir.
-          </p>
+          <div>
+            <h2 className="text-warning flex items-center gap-2 text-base font-semibold">
+              <Printer className="size-5" />
+              {pendientes.length === 1
+                ? "1 mesa esperando ir a Cocina"
+                : `${pendientes.length} mesas esperando ir a Cocina`}
+            </h2>
+            <p className="text-muted-foreground mt-0.5 text-xs">
+              Cocina no sabe de esta comida hasta que imprimas.
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2">
             {pendientes.map((row) => (
               <Button
@@ -129,11 +128,10 @@ export function TableMap() {
         return (
           <RoomSection
             key={room.dining_room_id}
-            roomId={room.dining_room_id ?? ""}
             name={room.dining_room_name ?? "Sin salón"}
             meta={`${roomOcupadas} de ${roomTables.length} ocupadas`}
           >
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
               {roomTables.map((row) => (
                 <li key={row.table_id}>
                   <TableCard row={row} />
@@ -144,15 +142,6 @@ export function TableMap() {
         );
       })}
     </div>
-  );
-}
-
-function LegendDot({ className, children }: { className: string; children: string }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <span aria-hidden className={cn("size-3 rounded border-2", className)} />
-      {children}
-    </span>
   );
 }
 
@@ -168,36 +157,42 @@ function TableCard({ row }: { row: TableMapRow }) {
     <Link
       href={`/caja/mesa/${row.table_id}`}
       className={cn(
-        "flex min-h-28 flex-col justify-between rounded-lg border-2 p-3 transition-colors",
+        "flex min-h-28 flex-col justify-between gap-2 rounded-lg border p-3 transition-colors",
         tableCardClasses(state),
       )}
     >
-      <div className="flex flex-col gap-0.5">
+      <div>
         {/* El salón va ARRIBA del número: "Mesa 3" existe en más de un salón. */}
-        <div className="flex items-start justify-between gap-2">
-          <RoomTag roomId={row.dining_room_id ?? ""} name={row.dining_room_name ?? ""} />
-          {state === "por-imprimir" ? (
-            <Printer className="text-warning size-4 shrink-0" />
-          ) : null}
-        </div>
-        <span className="text-lg font-semibold">{row.table_label}</span>
+        <RoomTag name={row.dining_room_name ?? ""} />
+        <span className="mt-0.5 block text-xl font-semibold">{row.table_label}</span>
       </div>
 
-      {state === "libre" ? (
-        <span className="text-success text-xs font-medium">Libre</span>
-      ) : (
-        <div className="flex flex-col gap-0.5">
-          <span className="cifra">{formatMoney(row.open_order_total)}</span>
-          <span className="text-muted-foreground truncate text-xs">
-            {row.assigned_waiter_name ?? "Sin mesero"}
-          </span>
-          {(row.checks_count ?? 0) > 1 ? (
-            <Badge variant="secondary" className="w-fit text-xs">
-              {row.checks_count} cuentas
-            </Badge>
-          ) : null}
-        </div>
-      )}
+      <div className="flex flex-col gap-0.5">
+        {/*
+         * La etiqueta del estado es obligatoria, no decorativa: los tres colores están
+         * casi a la misma luminosidad y sin texto son el mismo gris para quien no
+         * distingue verde de rojo.
+         */}
+        <span
+          className={cn(
+            "flex items-center gap-1 text-xs font-semibold",
+            tableStateTextClass(state),
+          )}
+        >
+          {state === "por-imprimir" ? <Printer className="size-3" /> : null}
+          {TABLE_STATE_LABEL[state]}
+        </span>
+
+        {state !== "libre" ? (
+          <>
+            <span className="cifra text-sm">{formatMoney(row.open_order_total)}</span>
+            <span className="text-muted-foreground truncate text-xs">
+              {row.assigned_waiter_name ?? "Sin mesero"}
+              {(row.checks_count ?? 0) > 1 ? ` · ${row.checks_count} cuentas` : ""}
+            </span>
+          </>
+        ) : null}
+      </div>
     </Link>
   );
 }

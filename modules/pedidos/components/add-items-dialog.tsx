@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { Icono } from "@/components/ui/icon";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -69,13 +69,13 @@ export function AddItemsDialog({
       <DialogTrigger
         render={
           <Button variant="outline" className="h-12">
-            <Plus className="size-4" />
+            <Icono nombre="mas" />
             Agregar platos
           </Button>
         }
       />
 
-      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-2xl">
+      <DialogContent className="flex max-h-[88vh] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Agregar platos</DialogTitle>
         </DialogHeader>
@@ -87,38 +87,35 @@ export function AddItemsDialog({
         ) : null}
 
         {picks.length > 0 ? (
-          <ul className="flex max-h-32 flex-col gap-1 overflow-y-auto rounded-md border p-2">
+          <div className="hundido flex max-h-28 shrink-0 flex-wrap gap-1.5 overflow-y-auto p-2.5">
             {picks.map((pick, index) => (
-              <li key={index} className="flex items-center justify-between gap-2 text-sm">
-                <span className="min-w-0">
-                  <span className="block truncate">
-                    {pick.item.name}
-                    {pick.variant ? (
-                      <span className="text-muted-foreground"> · {pick.variant.name}</span>
-                    ) : null}
-                  </span>
-                  {/* La observación se muestra aquí o no hay forma de verla antes de enviar. */}
+              <span
+                key={index}
+                className="bg-card border-border flex max-w-full items-center gap-1.5 rounded-full border py-1 pr-1 pl-3 text-xs shadow-[var(--sombra-1)]"
+              >
+                <span className="min-w-0 truncate font-semibold">
+                  {pick.item.name}
+                  {pick.variant ? (
+                    <span className="text-muted-foreground"> · {pick.variant.name}</span>
+                  ) : null}
+                  {/* La observación se ve aquí o no hay forma de revisarla antes de enviar. */}
                   {pick.note ? (
-                    <span className="block truncate text-xs font-medium italic">
-                      “{pick.note}”
-                    </span>
+                    <span className="text-[var(--marca-700)]"> · {pick.note}</span>
                   ) : null}
                 </span>
-                <span className="flex shrink-0 items-center gap-2">
-                  <span className="tabular-nums">{formatMoney(pick.unitPrice)}</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label="Quitar"
-                    onClick={() => setPicks((prev) => prev.filter((_, i) => i !== index))}
-                  >
-                    <X className="size-3" />
-                  </Button>
+                <span className="cifra text-muted-foreground shrink-0">
+                  {formatMoney(pick.unitPrice)}
                 </span>
-              </li>
+                <button
+                  type="button"
+                  onClick={() => setPicks((prev) => prev.filter((_, i) => i !== index))}
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive flex size-6 shrink-0 items-center justify-center rounded-full transition-colors"
+                >
+                  <Icono nombre="cerrar" titulo={`Quitar ${pick.item.name}`} tamano="0.9em" />
+                </button>
+              </span>
             ))}
-          </ul>
+          </div>
         ) : null}
 
         <div className="min-h-0 flex-1 overflow-y-auto">
@@ -129,14 +126,25 @@ export function AddItemsDialog({
               categories={menu?.categories ?? []}
               items={menu?.items ?? []}
               onPick={(pick) => setPicks((prev) => [...prev, pick])}
+              /* Dentro de una hoja no hay barra de aplicación encima: la búsqueda se
+                 pega al borde de la hoja. */
+              contexto="hoja"
             />
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t pt-3">
-          <span className="font-medium tabular-nums">{formatMoney(total)}</span>
-          <Button disabled={picks.length === 0 || sending} onClick={() => void confirm()}>
-            {sending ? "Agregando…" : `Agregar ${picks.length || ""}`}
+        <div className="border-border flex shrink-0 items-center justify-between gap-3 border-t pt-4">
+          <span className="flex flex-col">
+            <span className="rotulo">Total a agregar</span>
+            <span className="cifra-titular text-xl">{formatMoney(total)}</span>
+          </span>
+          <Button
+            size="lg"
+            disabled={picks.length === 0 || sending}
+            onClick={() => void confirm()}
+          >
+            <Icono nombre="mas" />
+            {sending ? "Agregando…" : picks.length > 0 ? `Agregar ${picks.length}` : "Agregar"}
           </Button>
         </div>
       </DialogContent>

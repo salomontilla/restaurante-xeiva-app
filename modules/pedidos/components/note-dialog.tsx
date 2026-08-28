@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquarePlus } from "lucide-react";
+import { Icono } from "@/components/ui/icon";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,7 @@ export function NoteDialog({
       <DialogTrigger
         render={
           <Button variant={note ? "secondary" : "ghost"} size="sm" className="gap-1">
-            <MessageSquarePlus className="size-4" />
+            <Icono nombre="nota" />
             {triggerLabel ?? (note ? "Nota" : "")}
           </Button>
         }

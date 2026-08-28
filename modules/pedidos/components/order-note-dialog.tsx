@@ -1,6 +1,6 @@
 "use client";
 
-import { StickyNote } from "lucide-react";
+import { Icono } from "@/components/ui/icon";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -73,9 +73,9 @@ export function OrderNoteDialog({
     >
       <DialogTrigger
         render={
-          <Button variant="outline" size="sm" className="gap-1.5">
-            <StickyNote className="size-3.5" />
-            {note ? "Ver observación" : "Observación de la mesa"}
+          <Button variant="outline" size="sm" className="h-11 flex-1 gap-1.5 sm:flex-none">
+            <Icono nombre="nota" />
+            {note ? "Ver observación" : "Observación"}
           </Button>
         }
       />

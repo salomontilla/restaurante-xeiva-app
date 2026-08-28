@@ -1,16 +1,15 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight, RefreshCw } from "lucide-react";
+import { Icono } from "@/components/ui/icon";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
+import { Pildora } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
@@ -139,45 +138,54 @@ function CajaAbierta({
           <div>
             <CardTitle className="flex items-center gap-2">
               Caja abierta
-              <Badge variant="secondary">
+              <Pildora tono="exito" icono="reloj">
                 desde las{" "}
                 {new Date(session.opened_at).toLocaleTimeString("es-CO", {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
-              </Badge>
+              </Pildora>
             </CardTitle>
             <CardDescription>
               Abrió {detail.opened_by_name} con {formatMoney(session.opening_float)} de base.
             </CardDescription>
           </div>
           <Button variant="ghost" size="sm" onClick={() => void onDone()} aria-label="Actualizar">
-            <RefreshCw className="size-4" />
+            <Icono nombre="actualizar" titulo="Actualizar" />
           </Button>
         </CardHeader>
 
-        <CardContent className="flex flex-col gap-3">
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
-            <Fila label="Base" value={formatMoney(session.opening_float)} />
-            <Fila label={`Ventas en efectivo (${detail.payments_count} pagos)`} value={formatMoney(detail.sales_cash)} />
+        <CardContent className="flex flex-col gap-4">
+          <div className="tinte-marca flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-[var(--r-md)] px-5 py-4">
+            <span className="rotulo">Debería haber en el cajón</span>
+            <span className="cifra-titular text-[2rem] text-[var(--marca-700)]">
+              {formatMoney(esperado)}
+            </span>
+          </div>
+
+          <dl className="flex flex-col gap-0">
+            <Fila label="Base con la que abrió" value={formatMoney(session.opening_float)} />
+            <Fila
+              label={`Ventas en efectivo · ${detail.payments_count} ${detail.payments_count === 1 ? "pago" : "pagos"}`}
+              value={formatMoney(detail.sales_cash)}
+            />
             {detail.movements_in > 0 ? (
-              <Fila label="Ingresos" value={`+ ${formatMoney(detail.movements_in)}`} />
+              <Fila label="Ingresos al cajón" value={`+ ${formatMoney(detail.movements_in)}`} />
             ) : null}
             {detail.movements_out > 0 ? (
-              <Fila label="Retiros" value={`− ${formatMoney(detail.movements_out)}`} />
+              <Fila
+                label="Retiros del cajón"
+                value={`− ${formatMoney(detail.movements_out)}`}
+                tono="resta"
+              />
             ) : null}
           </dl>
 
-          <Separator />
-
-          <div className="flex items-baseline justify-between">
-            <span className="font-medium">Debería haber en el cajón</span>
-            <span className="text-2xl font-bold tabular-nums">{formatMoney(esperado)}</span>
-          </div>
-
           {detail.sales_transfers > 0 ? (
-            <p className="text-muted-foreground text-sm">
-              Además, {formatMoney(detail.sales_transfers)} en transferencias (no van al cajón).
+            <p className="text-muted-foreground flex items-start gap-2 text-xs leading-relaxed">
+              <Icono nombre="cobrar" className="mt-px shrink-0" tamano="1rem" />
+              Además hay {formatMoney(detail.sales_transfers)} cobrados por transferencia. No
+              van al cajón, así que no cuentan para este arqueo.
             </p>
           ) : null}
         </CardContent>
@@ -189,11 +197,20 @@ function CajaAbierta({
   );
 }
 
-function Fila({ label, value }: { label: string; value: string }) {
+function Fila({
+  label,
+  value,
+  tono,
+}: {
+  label: string;
+  value: string;
+  /** `resta` pinta la cifra en rojo: es plata que SALE del cajón. */
+  tono?: "resta";
+}) {
   return (
-    <div className="flex justify-between gap-2">
+    <div className="border-border/70 flex items-baseline justify-between gap-3 border-b py-2.5 text-sm last:border-b-0">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="tabular-nums">{value}</dd>
+      <dd className={cn("cifra", tono === "resta" && "text-destructive")}>{value}</dd>
     </div>
   );
 }
@@ -248,9 +265,9 @@ function Movimientos({
               <li key={movement.id} className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-2">
                   {movement.kind === "retiro" ? (
-                    <ArrowUpRight className="text-destructive size-4 shrink-0" />
+                    <Icono nombre="arriba" className="text-destructive shrink-0" />
                   ) : (
-                    <ArrowDownLeft className="size-4 shrink-0 text-green-700" />
+                    <Icono nombre="abajo" className="text-success shrink-0" />
                   )}
                   <span className="truncate">{movement.reason}</span>
                 </span>

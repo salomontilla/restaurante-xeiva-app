@@ -1,17 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
+import { Lato, Montserrat } from "next/font/google";
 
 import { Toaster } from "@/components/ui/sonner";
 
 import "./globals.css";
 
-// Montserrat es variable en Google Fonts: un solo archivo cubre 400–700 sin pedir pesos.
+/*
+ * DOS FAMILIAS, TRES TRABAJOS.
+ *
+ *   Montserrat  titulos y controles. Geometrica, de mayusculas anchas: manda.
+ *   Lato        el cuerpo. Humanista, de aperturas amplias, hecha para leerse a
+ *               tamano pequeno, que es todo el texto de un pedido.
+ *
+ * Que los botones vayan en Montserrat y el parrafo en Lato es lo que hace que un
+ * control se distinga de una frase antes incluso de leerlo. No hace falta una tercera
+ * familia para eso: basta con que las dos que hay no se parezcan.
+ *
+ * Las dos van por `next/font/google`, que las descarga EN EL BUILD y las sirve desde el
+ * propio dominio. No hay peticion a `fonts.googleapis.com` en ejecucion: importa mas
+ * aqui que en otro proyecto, porque el mesero abre la app en una zona con WiFi
+ * intermitente y una fuente que no llega deja la pantalla en la de respaldo.
+ */
 const montserrat = Montserrat({
-  variable: "--font-montserrat",
+  variable: "--fuente-titulo",
   subsets: ["latin"],
   display: "swap",
 });
 
+const lato = Lato({
+  variable: "--fuente-cuerpo",
+  subsets: ["latin"],
+  // Lato no es variable: hay que pedir los pesos uno a uno. Cuatro cubren todo lo que
+  // usa la interfaz sin traer archivos que nadie va a pintar.
+  weight: ["400", "700", "900"],
+  display: "swap",
+});
 export const metadata: Metadata = {
   title: "Xeiva",
   description: "Toma de pedidos, caja y administración del restaurante",
@@ -22,7 +45,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#fefdfc",
+  themeColor: "#f4f5f7",
+  // La barra de navegación va abajo y flotando: el navegador debe pintar detrás de ella.
+  viewportFit: "cover",
 };
 
 /*
@@ -62,7 +87,10 @@ const MATA_SERVICE_WORKER_EN_DEV =
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${montserrat.variable} h-full antialiased`}>
+    <html
+      lang="es"
+      className={`${montserrat.variable} ${lato.variable} h-full antialiased`}
+    >
       <head>
         {MATA_SERVICE_WORKER_EN_DEV ? (
           <script dangerouslySetInnerHTML={{ __html: MATA_SERVICE_WORKER_EN_DEV }} />

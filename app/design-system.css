@@ -1,0 +1,565 @@
+/*
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * SISTEMA DE DISEÑO — Xeiva
+ *
+ * Se importa al final de `globals.css`, así que lo de aquí manda sobre lo anterior.
+ *
+ * LA IDEA QUE ORDENA TODO: la pantalla es un fondo gris muy claro y TODO lo que hay
+ * encima vive dentro de una tarjeta blanca redondeada que se levanta con sombra. No hay
+ * contenido suelto sobre el fondo. Esa sola regla es la que hace que una interfaz se lea
+ * ordenada: cada bloque tiene un contenedor con principio y fin, y el espacio entre
+ * contenedores es lo que separa las ideas.
+ *
+ * El fondo es NEUTRO FRÍO, no cálido. El beige que había antes teñía los blancos y hacía
+ * ver la aplicación apagada; sobre gris frío, una tarjeta blanca es de verdad blanca.
+ *
+ * Se conservan el rojo de marca y los tres colores de estado (mesa libre / por imprimir /
+ * ocupada), que son reglas de negocio y no de gusto — un mesero que lee mal un color
+ * sirve un plato en la mesa equivocada.
+ * ═══════════════════════════════════════════════════════════════════════════════
+ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 1 · TOKENS
+ * ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  /*
+   * NEUTROS FRÍOS. Todos comparten el tono 255 (un azul apenas insinuado) con croma
+   * bajísimo. Que compartan tono es lo que hace que la escala se vea como una familia y
+   * no como grises sueltos.
+   */
+  --background: oklch(0.973 0.003 255); /* el suelo: gris muy claro */
+  --foreground: oklch(0.235 0.012 255);
+  --card: oklch(1 0 0); /* blanco puro, y ahora sí se ve blanco */
+  --card-foreground: oklch(0.235 0.012 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.235 0.012 255);
+
+  --muted: oklch(0.968 0.004 255);
+  --muted-foreground: oklch(0.545 0.015 255);
+  --accent: oklch(0.958 0.006 255);
+  --accent-foreground: oklch(0.28 0.014 255);
+  --secondary: oklch(0.965 0.005 255);
+  --secondary-foreground: oklch(0.28 0.014 255);
+
+  --border: oklch(0.925 0.005 255);
+  --input: oklch(0.9 0.007 255);
+  --ring: oklch(0.52 0.18 24.4);
+
+  /* Elemento hundido DENTRO de una tarjeta. */
+  --sunken: oklch(0.968 0.004 255);
+  /* El admin ya no necesita su propio suelo: el fondo general ya lo es. */
+  --workspace: oklch(0.973 0.003 255);
+
+  --primary: oklch(0.255 0.012 255);
+  --primary-foreground: oklch(0.99 0 0);
+
+  /*
+   * RAMPA DE MARCA.
+   *
+   * El rojo de Xeiva como escala y no como un único valor: así se puede teñir un fondo
+   * al 4%, marcar una pestaña activa o rellenar un botón sin cambiar de color, solo de
+   * intensidad. Es lo que hace que una interfaz se vea DE una marca y no solo con un
+   * acento de esa marca. El tono (24.4) es el del rojo que ya existía.
+   */
+  --marca-50: oklch(0.976 0.011 24.4);
+  --marca-100: oklch(0.947 0.028 24.4);
+  --marca-200: oklch(0.898 0.058 24.4);
+  --marca-300: oklch(0.82 0.1 24.4);
+  --marca-400: oklch(0.68 0.15 24.4);
+  --marca-500: oklch(0.58 0.18 24.4);
+  --marca-600: oklch(0.52 0.18 24.4); /* el rojo de la marca */
+  --marca-700: oklch(0.44 0.155 24.4);
+  --marca-900: oklch(0.3 0.1 24.4);
+
+  /*
+   * FORMA. Radios grandes y una escala corta.
+   *
+   * Es lo que más rápido cambia la sensación de una interfaz: 4px se lee "programa de
+   * escritorio", 20px se lee "aplicación".
+   */
+  --r-xs: 0.625rem; /* 10px · chips, insignias */
+  --r-sm: 0.875rem; /* 14px · inputs, botones cuadrados */
+  --r-md: 1.125rem; /* 18px · tarjetas dentro de una lista */
+  --r-lg: 1.375rem; /* 22px · el panel de un apartado */
+  --r-xl: 1.75rem; /* 28px · hojas modales, barra flotante */
+  --r-full: 999px;
+
+  /*
+   * ELEVACIÓN, en dos capas: un contacto corto y muy tenue, y una difusa y amplia. Una
+   * sola capa se ve como un halo pegado y no como algo apoyado sobre una superficie.
+   * La sombra es NEUTRA fría, del mismo tono que los grises.
+   */
+  --sombra-1: 0 1px 2px oklch(0.3 0.02 255 / 0.04), 0 2px 6px oklch(0.3 0.02 255 / 0.05);
+  --sombra-2: 0 2px 4px oklch(0.3 0.02 255 / 0.04), 0 8px 20px oklch(0.3 0.02 255 / 0.07);
+  --sombra-3: 0 6px 12px oklch(0.3 0.02 255 / 0.05), 0 18px 44px oklch(0.3 0.02 255 / 0.12);
+  --sombra-barra: 0 -1px 3px oklch(0.3 0.02 255 / 0.04), 0 -10px 34px oklch(0.3 0.02 255 / 0.12);
+
+  /*
+   * MOVIMIENTO: una sola curva y dos duraciones para toda la app. Sin una curva común,
+   * cada componente se anima distinto y la interfaz se siente ensamblada de piezas
+   * ajenas.
+   */
+  --curva: cubic-bezier(0.2, 0, 0, 1);
+  --rapido: 140ms;
+  --normal: 260ms;
+
+  /* El fondo sobre el que se recortan las muescas del ticket. */
+  --fondo-recorte: var(--background);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 2 · TIPOGRAFÍA — Montserrat + Lato, y nada más
+ *
+ * Dos familias con tres trabajos:
+ *   Montserrat  títulos y controles. Geométrica, de mayúsculas anchas: manda.
+ *   Lato        el cuerpo. Humanista, de aperturas amplias, hecha para leerse a
+ *               tamaño pequeño — que es todo el texto de un pedido.
+ *
+ * Los botones van en Montserrat y el párrafo en Lato: es lo que hace que un control se
+ * distinga de una frase antes incluso de leerlo.
+ * ───────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    font-family: var(--fuente-cuerpo), ui-sans-serif, system-ui, sans-serif;
+    /* Los precios se alinean en columna: ancho fijo para que no bailen los dígitos. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--fuente-titulo), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  /* Montserrat es ancha de fábrica; a tamaño de titular hay que cerrarla. */
+  h1 {
+    letter-spacing: -0.028em;
+    line-height: 1.12;
+  }
+  h2 {
+    letter-spacing: -0.022em;
+    line-height: 1.18;
+  }
+  h3 {
+    letter-spacing: -0.016em;
+  }
+
+  button,
+  [role="button"],
+  label {
+    font-family: var(--fuente-titulo), ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  /* Rótulo de bloque: versalitas espaciadas. Separa sin dibujar una caja. */
+  .rotulo {
+    font-family: var(--fuente-titulo), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    line-height: 1.2;
+  }
+
+  /* Cifra en columna (tablas, ejes, totales): tabular para que alinee en vertical. */
+  .cifra {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  /*
+   * Cifra de titular: PROPORCIONAL.
+   *
+   * A tamaño display el ancho fijo separa los dígitos y un "121" se ve suelto y mal
+   * espaciado. Como el `html` fuerza tabulares, hay que desactivarlo a mano.
+   */
+  .cifra-titular {
+    font-family: var(--fuente-titulo), ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: proportional-nums;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 3 · SUPERFICIES
+ * ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /*
+   * La tarjeta. Es la unidad de toda la interfaz.
+   *
+   * Blanca, muy redondeada y levantada con sombra en vez de encerrada con borde. Lleva
+   * además un borde casi invisible: sobre un fondo claro la sombra sola no basta para
+   * fijar el canto, y sin canto la tarjeta se deshace por los bordes.
+   */
+  .tarjeta {
+    background: var(--card);
+    border-radius: var(--r-lg);
+    border: 1px solid oklch(0.3 0.02 255 / 0.05);
+    box-shadow: var(--sombra-1);
+  }
+
+  /*
+   * EL PANEL: la tarjeta que envuelve un apartado entero.
+   *
+   * Es la regla nueva que ordena la pantalla — NADA va suelto sobre el fondo. Cada
+   * bloque (una lista de mesas, un gráfico, un formulario) vive dentro de uno de estos,
+   * con su propio margen interior. Lo que separa los bloques es el espacio ENTRE
+   * paneles, no una línea.
+   *
+   * El margen interior crece con la pantalla: 20px en celular, 28px de tablet en
+   * adelante. En un teléfono, 28px de padding a cada lado se comen un tercio del ancho
+   * útil.
+   */
+  .panel {
+    background: var(--card);
+    border-radius: var(--r-lg);
+    border: 1px solid oklch(0.3 0.02 255 / 0.05);
+    box-shadow: var(--sombra-1);
+    padding: 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .panel {
+      padding: 1.75rem;
+    }
+  }
+
+  /* Tarjeta que además se puede tocar: se levanta un paso al pasar el mouse. */
+  .tarjeta-tocable {
+    transition:
+      box-shadow var(--normal) var(--curva),
+      transform var(--normal) var(--curva),
+      border-color var(--normal) var(--curva);
+  }
+  .tarjeta-tocable:hover {
+    box-shadow: var(--sombra-2);
+    transform: translateY(-2px);
+  }
+  .tarjeta-tocable:active {
+    transform: translateY(0);
+    box-shadow: var(--sombra-1);
+  }
+
+  /*
+   * Elemento DENTRO de una tarjeta. Hundido y sin borde.
+   *
+   * La regla que hace que los niveles funcionen: un elemento nunca repite el
+   * tratamiento de su bloque. Con el mismo borde y el mismo radio no se lee "dentro",
+   * se lee "al lado".
+   */
+  .hundido {
+    background: var(--sunken);
+    border-radius: var(--r-md);
+  }
+
+  /*
+   * EFECTO DE PILA: una tarjeta con otra asomando por detrás, hacia la derecha.
+   *
+   * Da profundidad de verdad —dos planos— en vez de simularla con una sombra más
+   * grande. Se usa en el bloque de identidad de la barra superior, que es la esquina
+   * que hay que separar del resto sin gastar color.
+   */
+  .apilada {
+    position: relative;
+    /* SIN fondo propio: lo lleva el hijo. Ver la nota de arriba. */
+    background: none;
+  }
+  .apilada > * {
+    position: relative;
+    z-index: 1;
+  }
+  .apilada::before {
+    content: "";
+    position: absolute;
+    /* Asoma por la derecha y por abajo: la luz viene de arriba a la izquierda. */
+    inset: 0.3rem -0.5rem -0.35rem 2rem;
+    border-radius: var(--r-md);
+    background: var(--card);
+    border: 1px solid oklch(0.3 0.02 255 / 0.06);
+    box-shadow: var(--sombra-2);
+    z-index: 0;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 4 · TINTES DE TARJETA
+ *
+ * La paleta de las tarjetas de plato y de sección: pasteles muy lavados sobre los que el
+ * texto negro sigue dando contraste de sobra. Es lo que le da vida a una lista larga sin
+ * meter color pleno.
+ *
+ * IMPORTANTE: estos tintes NO significan nada. Se reparten por posición para que dos
+ * tarjetas vecinas nunca compartan tono. El color con significado sigue siendo solo el
+ * de estado (libre / por imprimir / ocupada) y el rojo de marca.
+ * ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  --tinte-1: oklch(0.955 0.028 350); /* rosa    */
+  --tinte-2: oklch(0.955 0.028 235); /* azul    */
+  --tinte-3: oklch(0.962 0.035 95); /* crema   */
+  --tinte-4: oklch(0.955 0.032 145); /* verde   */
+  --tinte-5: oklch(0.953 0.03 300); /* lila    */
+  --tinte-6: oklch(0.958 0.03 55); /* durazno */
+}
+
+@layer components {
+  .tinte-1 {
+    background: var(--tinte-1);
+  }
+  .tinte-2 {
+    background: var(--tinte-2);
+  }
+  .tinte-3 {
+    background: var(--tinte-3);
+  }
+  .tinte-4 {
+    background: var(--tinte-4);
+  }
+  .tinte-5 {
+    background: var(--tinte-5);
+  }
+  .tinte-6 {
+    background: var(--tinte-6);
+  }
+  .tinte-marca {
+    background: var(--marca-50);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 5 · EL TICKET
+ *
+ * Un pedido ES un ticket, y el diseño lo dice en vez de dejarlo implícito: tarjeta
+ * partida por una línea perforada con las muescas semicirculares a los lados. Separa la
+ * CABECERA (qué mesa, en qué estado) del DETALLE (qué se pidió), que son las dos
+ * preguntas distintas que se le hacen a un pedido.
+ *
+ * Las muescas son dos círculos pintados del color del fondo, no recortes de verdad.
+ * ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .ticket {
+    position: relative;
+    background: var(--card);
+    border-radius: var(--r-lg);
+    border: 1px solid oklch(0.3 0.02 255 / 0.05);
+    box-shadow: var(--sombra-1);
+  }
+
+  .ticket-perforacion {
+    position: relative;
+    height: 0;
+    margin: 0 1rem;
+    border-top: 2px dashed var(--border);
+  }
+  .ticket-perforacion::before,
+  .ticket-perforacion::after {
+    content: "";
+    position: absolute;
+    top: -0.5625rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 9999px;
+    background: var(--fondo-recorte);
+  }
+  .ticket-perforacion::before {
+    left: -1.5625rem;
+  }
+  .ticket-perforacion::after {
+    right: -1.5625rem;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 6 · REJILLAS FLUIDAS — sin breakpoints
+ *
+ * `auto-fill` + `minmax` recalcula la rejilla en CADA píxel de ancho, no en tres o
+ * cuatro tamaños concretos. Es lo que la hace responsiva de verdad: no hay anchos
+ * intermedios donde se vea mal, porque no hay saltos. El `min()` interior evita el
+ * desbordamiento cuando el contenedor es más angosto que la columna mínima — que es la
+ * causa más común de que "en el celular se sale de la pantalla".
+ * ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .rejilla-mesas {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(8.25rem, 100%), 1fr));
+  }
+  .rejilla-platos {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  }
+  .rejilla-tickets {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  }
+  .rejilla-fichas {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  }
+  .rejilla-cifras {
+    display: grid;
+    gap: 0.875rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 100%), 1fr));
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 7 · BARRA DE NAVEGACIÓN FLOTANTE (abajo, en toda pantalla)
+ *
+ * Va abajo también en escritorio, y es una decisión y no un descuido: el mesero trabaja
+ * de pie con el teléfono en una mano y el pulgar llega al tercio inferior; Caja trabaja
+ * de pie frente a una pantalla y baja la mano, no la sube. Que el control esté en el
+ * MISMO sitio en los dos dispositivos permite pasar de uno al otro sin volver a
+ * aprender la interfaz.
+ * ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .barra-flotante {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    /* Se despega del borde y respeta la franja del gesto de los iPhone. */
+    bottom: max(0.875rem, env(safe-area-inset-bottom));
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    border-radius: var(--r-full);
+    /*
+     * Fondo OPACO, no translúcido con desenfoque.
+     *
+     * `backdrop-filter` obliga a mantener una capa compuesta con la pantalla
+     * desenfocada de forma permanente, y a rehacerla cada vez que cambia algo detrás.
+     * Al abrir una hoja modal cambia todo detrás —aparece el velo—, así que hay que
+     * recomponer el desenfoque Y animar la hoja en el mismo cuadro. En un teléfono de
+     * gama baja eso es lo que se siente como <<abre lento>>.
+     *
+     * Lo que la hace flotar es la sombra, no el desenfoque.
+     */
+    background: var(--card);
+    border: 1px solid oklch(0.3 0.02 255 / 0.06);
+    box-shadow: var(--sombra-3);
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  .barra-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    /* 44px de alto: objetivo táctil mínimo para tocar de pie y con prisa. */
+    min-height: 2.75rem;
+    padding: 0 0.9375rem;
+    border-radius: var(--r-full);
+    font-family: var(--fuente-titulo), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    transition:
+      background-color var(--rapido) var(--curva),
+      color var(--rapido) var(--curva);
+  }
+  .barra-item:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  /*
+   * El activo lleva la píldora oscura. Es el único sitio de la navegación con relleno:
+   * si lo llevaran todos, ninguno diría "estás aquí".
+   */
+  .barra-item[aria-current="page"] {
+    background: var(--foreground);
+    color: var(--card);
+  }
+  .barra-item[aria-current="page"]:hover {
+    background: var(--foreground);
+    color: var(--card);
+  }
+
+  /*
+   * En pantallas angostas la etiqueta del ítem INACTIVO se esconde y queda el icono; el
+   * activo conserva su palabra. Así la barra nunca se desborda y aun así siempre hay una
+   * palabra en pantalla diciendo dónde estás — un icono solo no lo dice.
+   */
+  @media (max-width: 30rem) {
+    .barra-item:not([aria-current="page"]) .barra-texto {
+      display: none;
+    }
+    .barra-item {
+      padding: 0 0.75rem;
+    }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 8 · PALETA DE GRÁFICAS
+ *
+ * SEPARADA de los colores de estado a propósito: verde, ámbar y rojo significan "mesa
+ * libre / por imprimir / ocupada" en el resto de la app, y una barra verde se leería
+ * como estado y no como dato.
+ *
+ * Son tonos serenos —índigo y turquesa— del tipo que usan los tableros que se miran
+ * durante horas. La serie se dibuja como área con degradado que se desvanece hacia
+ * abajo: es lo que hace que un gráfico se vea integrado en la tarjeta en vez de pegado
+ * encima.
+ * ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  --graf-1: #5b6cff; /* índigo  · magnitud principal, "efectivo" */
+  --graf-1-suave: rgba(91, 108, 255, 0.16);
+  --graf-2: #14b8a6; /* turquesa · segunda serie, "transferencia" */
+  --graf-2-suave: rgba(20, 184, 166, 0.16);
+  --graf-rejilla: #eef0f4;
+  --graf-eje: #c9cdd6;
+  --graf-texto: #8b90a0;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 9 · UTILIDADES
+ * ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /*
+   * Hueco al pie para que la barra flotante no tape el último elemento de una lista. Va
+   * como clase y no suelto en cada pantalla porque olvidarlo en una sola deja un botón
+   * inalcanzable, y eso no se nota hasta que la lista crece.
+   */
+  .con-barra {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .aparecer {
+    animation: aparecer var(--normal) var(--curva) both;
+  }
+
+  /* Quien pida menos movimiento, no lo recibe. */
+  @media (prefers-reduced-motion: reduce) {
+    .aparecer,
+    .tarjeta-tocable {
+      animation: none !important;
+      transition: none !important;
+    }
+    .tarjeta-tocable:hover {
+      transform: none;
+    }
+  }
+}

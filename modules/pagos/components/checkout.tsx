@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronLeft, Printer, Split } from "lucide-react";
+import { PageHead, Volver } from "@/components/layout/page";
+import { Icono } from "@/components/ui/icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -63,7 +64,7 @@ export function Checkout({ tableId }: { tableId: string }) {
     }
 
     return (
-      <div className="flex flex-col items-start gap-3 p-4">
+      <div className="panel flex flex-col items-start gap-3">
         <p className="text-sm">Esta mesa no tiene un pedido abierto.</p>
         <Button variant="outline" render={<Link href="/caja" />}>
           Volver a las mesas
@@ -76,24 +77,13 @@ export function Checkout({ tableId }: { tableId: string }) {
   const pendientes = checks.filter((check) => check.paid_at === null);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="-ml-2 mb-1 gap-1"
-          render={<Link href={`/caja/mesa/${tableId}`} />}
-        >
-          <ChevronLeft className="size-4" />
-          Volver al pedido
-        </Button>
-        <h1 className="text-xl font-semibold">
-          Cobrar mesa {table?.table_label}
-          <span className="text-muted-foreground ml-2 text-base font-normal">
-            {table?.dining_room_name}
-          </span>
-        </h1>
-      </div>
+    <div className="flex flex-col gap-5">
+      <PageHead
+        back={<Volver href={`/caja/mesa/${tableId}`}>Volver al pedido</Volver>}
+        title={`Cobrar mesa ${table?.table_label ?? ""}`}
+        icono="cobrar"
+        meta={table?.dining_room_name}
+      />
 
       {error ? (
         <p role="alert" className="text-destructive text-sm">
@@ -122,7 +112,7 @@ export function Checkout({ tableId }: { tableId: string }) {
               cuenta, sus líneas quedan selladas y el servidor rechaza moverlas. */}
           {!anyPaid && live.length > 1 ? (
             <Button variant="outline" className="h-12 self-start" onClick={() => setSplitting(true)}>
-              <Split className="size-4" />
+              <Icono nombre="dividir" />
               {checks.length > 1 ? "Ajustar división" : "Dividir cuenta"}
             </Button>
           ) : null}
@@ -164,7 +154,7 @@ export function Checkout({ tableId }: { tableId: string }) {
                       className="self-start"
                       render={<Link href={`/imprimir/recibo/${check.id}`} />}
                     >
-                      <Printer className="size-4" />
+                      <Icono nombre="imprimir" />
                       Imprimir recibo
                     </Button>
                   ) : payingCheckId === check.id ? (
@@ -229,7 +219,7 @@ function ReceiptOffer({
     <Card className="border-success/40 bg-success-surface">
       <CardHeader>
         <CardTitle className="text-success flex items-center gap-2 text-base">
-          <Check className="size-5" />
+          <Icono nombre="listo" tamano="1.35rem" />
           Mesa {tableLabel} cobrada y liberada
         </CardTitle>
       </CardHeader>
@@ -240,7 +230,7 @@ function ReceiptOffer({
         </p>
         <div className="flex flex-wrap gap-2">
           <Button className="h-12" render={<Link href={`/imprimir/recibo/${checkId}`} />}>
-            <Printer className="size-4" />
+            <Icono nombre="imprimir" />
             Imprimir recibo
           </Button>
           <Button variant="outline" className="h-12" onClick={onSkip}>

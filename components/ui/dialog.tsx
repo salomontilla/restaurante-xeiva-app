@@ -5,8 +5,29 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { Icono } from "@/components/ui/icon"
 
+/**
+ * La hoja modal.
+ *
+ * DOS FORMAS SEGÚN EL DISPOSITIVO, y no es un adorno responsive:
+ *
+ *   · En celular es una HOJA que sube desde abajo, pegada al borde inferior y con las
+ *     esquinas superiores redondeadas. Nace donde está el pulgar y sus botones quedan
+ *     ahí mismo. Un cuadro centrado en una pantalla de 6 pulgadas deja las acciones a
+ *     media altura, que es justo donde el pulgar no llega sin recolocar la mano.
+ *
+ *   · En escritorio es un cuadro centrado, porque ahí el puntero llega a todas partes y
+ *     lo que importa es el foco visual.
+ *
+ * El agarradero gris de arriba solo aparece en la versión de celular: es la señal
+ * aprendida de "esto se puede bajar para cerrar".
+ *
+ * EL FONDO SE OSCURECE, PERO YA NO SE DESENFOCA. Desenfocar la pantalla entera es de lo
+ * más caro que se le puede pedir a una GPU modesta, y el coste se paga justo en el primer
+ * cuadro de la animación — que es exactamente cuando se percibe si algo abre rápido o no.
+ * Se compensa con un velo un punto más oscuro, que separa igual de bien.
+ */
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
@@ -23,15 +44,17 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
-function DialogOverlay({
-  className,
-  ...props
-}: DialogPrimitive.Backdrop.Props) {
+function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        [
+          "fixed inset-0 isolate z-50 bg-[oklch(0.22_0.02_255_/_0.45)]",
+          "duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)]",
+          "data-open:animate-in data-open:fade-in-0",
+          "data-closed:animate-out data-closed:fade-out-0",
+        ].join(" "),
         className
       )}
       {...props}
@@ -53,26 +76,49 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          [
+            "fixed z-50 flex flex-col gap-4 bg-popover text-popover-foreground outline-none",
+            "duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)]",
+
+            // ── Celular: hoja anclada abajo, de borde a borde ──────────────────
+            "inset-x-0 bottom-0 max-h-[88vh] w-full",
+            "rounded-t-[var(--r-xl)] px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+            "shadow-[var(--sombra-3)]",
+            "data-open:animate-in data-open:slide-in-from-bottom-4 data-open:fade-in-0",
+            "data-closed:animate-out data-closed:slide-out-to-bottom-4 data-closed:fade-out-0",
+
+            // ── Escritorio: cuadro centrado ────────────────────────────────────
+            "sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2",
+            "sm:max-h-[85vh] sm:w-[calc(100%-3rem)] sm:max-w-md",
+            "sm:-translate-x-1/2 sm:-translate-y-1/2",
+            "sm:rounded-[var(--r-xl)] sm:p-6",
+            "sm:data-open:slide-in-from-bottom-0 sm:data-open:zoom-in-95",
+            "sm:data-closed:slide-out-to-bottom-0 sm:data-closed:zoom-out-95",
+          ].join(" "),
           className
         )}
         {...props}
       >
+        {/* Agarradero: solo en celular, donde la hoja se arrastra. */}
+        <span
+          aria-hidden
+          className="bg-foreground/15 mx-auto h-1 w-9 shrink-0 rounded-full sm:hidden"
+        />
+
         {children}
+
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
                 size="icon-sm"
+                className="text-muted-foreground absolute top-4 right-4 hidden sm:inline-flex"
               />
             }
           >
-            <XIcon
-            />
-            <span className="sr-only">Close</span>
+            <Icono nombre="cerrar" titulo="Cerrar" />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -84,12 +130,19 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex shrink-0 flex-col gap-1.5 pr-8", className)}
       {...props}
     />
   )
 }
 
+/**
+ * El pie de la hoja.
+ *
+ * En celular los botones van APILADOS y a ancho completo, con el principal arriba —el
+ * pulgar llega antes ahí—. En escritorio vuelven a una fila alineada a la derecha, que
+ * es donde el ojo termina de leer.
+ */
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -102,7 +155,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "flex shrink-0 flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
         className
       )}
       {...props}
@@ -110,7 +163,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+          Cerrar
         </DialogPrimitive.Close>
       )}
     </div>
@@ -121,24 +174,18 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn(
-        "font-heading text-base leading-none font-medium",
-        className
-      )}
+      className={cn("font-heading text-xl leading-tight font-bold", className)}
       {...props}
     />
   )
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: DialogPrimitive.Description.Props) {
+function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-muted-foreground text-sm leading-relaxed *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       {...props}

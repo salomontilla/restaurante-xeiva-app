@@ -1,44 +1,69 @@
+import { Icono } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
 /**
- * Wordmark de Xeiva.
+ * La marca.
  *
- * Es tipografía, no el logo: el único archivo de marca que existe hoy es un .ico de
- * 32x32 (`public/xeiva logo v1.ico`), que sirve para la pestaña del navegador pero se
- * deshace a cualquier tamaño mayor. Reproduce lo que dice el logo —"Xeiva" en el rojo
- * de la marca y "Restaurante" debajo— hasta que haya un SVG o un PNG grande.
+ * Es tipografía y forma, no un archivo de imagen — y eso es la decisión, no una
+ * carencia. Un wordmark dibujado con la fuente escala a cualquier tamaño, se ve nítido
+ * en cualquier pantalla, se recolorea solo y cuesta cero bytes. El único archivo de
+ * marca que existe es un `.ico` de 32×32 que sirve para la pestaña y se deshace a
+ * cualquier tamaño mayor.
  *
- * El rojo aquí es texto, nunca relleno: ese color es de --destructive (ver globals.css).
+ * La ficha redonda con el cubierto es lo que le da cara: sin ella "Xeiva" es una
+ * palabra roja, y con ella es un logotipo. El rojo de marca vive AQUÍ y en el botón
+ * principal, en ningún otro sitio — en el resto de la app el color significa estado.
  */
 export function Wordmark({
   size = "sm",
   showTagline = false,
+  tono = "marca",
   className,
 }: {
   size?: "sm" | "lg";
   showTagline?: boolean;
+  /** `claro` es para fondos oscuros: invierte la ficha y pone el texto en blanco. */
+  tono?: "marca" | "claro";
   className?: string;
 }) {
+  const grande = size === "lg";
+  const claro = tono === "claro";
+
   return (
-    <span className={cn("inline-flex flex-col leading-none", className)}>
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
+        aria-hidden
         className={cn(
-          "text-brand font-heading font-bold",
-          size === "lg" ? "text-3xl tracking-[-0.022em]" : "text-lg tracking-[-0.015em]",
+          "flex shrink-0 items-center justify-center rounded-[35%] shadow-[var(--sombra-1)]",
+          claro ? "bg-white text-[var(--marca-600)]" : "bg-[var(--marca-600)] text-white",
+          grande ? "size-12" : "size-8",
         )}
       >
-        Xeiva
+        <Icono nombre="restaurante" tamano={grande ? "1.6rem" : "1.1rem"} />
       </span>
-      {showTagline ? (
+
+      <span className="inline-flex flex-col leading-none">
         <span
           className={cn(
-            "text-muted-foreground font-medium uppercase",
-            size === "lg" ? "mt-1.5 text-[0.7rem] tracking-[0.28em]" : "text-[0.55rem] tracking-[0.22em]",
+            "font-heading font-extrabold",
+            claro ? "text-white" : "text-[var(--marca-700)]",
+            grande ? "text-[2rem] tracking-[-0.04em]" : "text-xl tracking-[-0.03em]",
           )}
         >
-          Restaurante
+          Xeiva
         </span>
-      ) : null}
+        {showTagline ? (
+          <span
+            className={cn(
+              "font-button font-semibold uppercase",
+              claro ? "text-white/65" : "text-muted-foreground",
+              grande ? "mt-1.5 text-[0.7rem] tracking-[0.26em]" : "text-[0.55rem] tracking-[0.2em]",
+            )}
+          >
+            Restaurante
+          </span>
+        ) : null}
+      </span>
     </span>
   );
 }

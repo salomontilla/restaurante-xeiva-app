@@ -1,6 +1,6 @@
 "use client";
 
-import { Scissors } from "lucide-react";
+import { Icono } from "@/components/ui/icon";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -124,7 +124,7 @@ export function SplitEditor({
                 onClick={() => void divideLine(item)}
                 title="Separar una unidad para otra cuenta"
               >
-                <Scissors className="size-4" />
+                <Icono nombre="dividir" />
                 Separar 1
               </Button>
             ) : null}

@@ -2,8 +2,9 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 
+import { Aviso, PageHead, Pildora, Section, Volver } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Icono } from "@/components/ui/icon";
 
 import { db, type OutboxOp } from "../db";
 import { discardOp, retargetOp } from "../outbox";
@@ -53,23 +54,47 @@ export function ConflictsScreen({ onBack }: { onBack: () => void }) {
 
   if (conflicts.length === 0) {
     return (
-      <div className="flex flex-col gap-3 p-4">
-        <p className="text-sm">No hay envíos sin resolver.</p>
-        <Button variant="outline" className="self-start" onClick={onBack}>
-          Volver
-        </Button>
-      </div>
+      <>
+        <PageHead
+          back={<Volver onClick={onBack}>Mis mesas</Volver>}
+          title="Sin resolver"
+          icono="listo"
+          meta="Todo lo que escribiste llegó a Caja"
+        />
+        <Section>
+          <Aviso
+            icono="sincronizado"
+            action={
+              <Button variant="tonal" onClick={onBack}>
+                <Icono nombre="atras" tamano="0.8em" />
+                Volver a las mesas
+              </Button>
+            }
+          >
+            No hay ningún envío sin resolver. Todos tus pedidos salieron del celular.
+          </Aviso>
+        </Section>
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <h1 className="text-xl font-semibold">Envíos sin resolver</h1>
+    <>
+      <PageHead
+        back={<Volver onClick={onBack}>Mis mesas</Volver>}
+        title="Sin resolver"
+        icono="aviso"
+        meta={
+          conflicts.length === 1
+            ? "1 envío que el servidor rechazó y necesita una decisión"
+            : `${conflicts.length} envíos que el servidor rechazó y necesitan una decisión`
+        }
+      />
 
       {conflicts.map((op) => (
         <ConflictCard key={op.opId} op={op} />
       ))}
-    </div>
+    </>
   );
 }
 
@@ -84,57 +109,77 @@ function ConflictCard({ op }: { op: OutboxOp }) {
   // uuid, así que reenviarlas sigue siendo idempotente.
   const mergeTargetId = op.conflictCode === "TABLE_ALREADY_OPEN" ? op.lastError : null;
 
+  const platos = op.payload.items.reduce((n, i) => n + i.qty, 0);
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">
-          Mesa {op.tableLabel} · {explanation.title}
-        </CardTitle>
-      </CardHeader>
+    <Section>
+      <div className="flex items-start gap-3">
+        {/* El recuadro de aviso no es decoración: es lo que separa esto de una
+            tarjeta informativa cualquiera. Aquí hay una decisión que tomar. */}
+        <span
+          aria-hidden
+          className="bg-destructive/10 text-destructive flex size-10 shrink-0 items-center justify-center rounded-[var(--r-sm)]"
+        >
+          <Icono nombre="aviso" tamano="1.3rem" />
+        </span>
 
-      <CardContent className="flex flex-col gap-3">
-        <p className="text-muted-foreground text-sm">{explanation.detail}</p>
-
-        <ul className="text-sm">
-          {op.payload.items.map((item) => (
-            <li key={item.id}>
-              {item.qty} × plato pendiente de enviar
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex flex-wrap gap-2">
-          {mergeTargetId ? (
-            <Button
-              className="h-11"
-              onClick={async () => {
-                await retargetOp(op.opId, mergeTargetId);
-                requestFlush();
-              }}
-            >
-              Pasar al pedido de esa mesa
-            </Button>
-          ) : (
-            <Button
-              className="h-11"
-              onClick={async () => {
-                await db.outbox.update(op.opId, {
-                  status: "pending",
-                  conflictCode: null,
-                  lastError: null,
-                });
-                requestFlush();
-              }}
-            >
-              Reintentar
-            </Button>
-          )}
-
-          <Button variant="outline" className="h-11" onClick={() => void discardOp(op.opId)}>
-            Descartar
-          </Button>
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <h2 className="font-heading text-base leading-tight font-bold">
+              {explanation.title}
+            </h2>
+            <Pildora tono="ocupado">Mesa {op.tableLabel}</Pildora>
+          </span>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {explanation.detail}
+          </p>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Qué hay en juego, en una línea: el mesero quiere saber cuánta comida
+          está esperando una decisión suya, no la lista de identificadores. */}
+      <p className="hundido flex items-center gap-2 px-4 py-3 text-sm">
+        <Icono nombre="plato" className="text-muted-foreground" />
+        <span className="cifra">{platos}</span>
+        {platos === 1 ? "plato pendiente de enviar" : "platos pendientes de enviar"}
+      </p>
+
+      <div className="flex flex-col gap-2 sm:flex-row">
+        {mergeTargetId ? (
+          <Button
+            className="flex-1"
+            onClick={async () => {
+              await retargetOp(op.opId, mergeTargetId);
+              requestFlush();
+            }}
+          >
+            <Icono nombre="enviar" />
+            Pasar al pedido de esa mesa
+          </Button>
+        ) : (
+          <Button
+            className="flex-1"
+            onClick={async () => {
+              await db.outbox.update(op.opId, {
+                status: "pending",
+                conflictCode: null,
+                lastError: null,
+              });
+              requestFlush();
+            }}
+          >
+            <Icono nombre="actualizar" />
+            Reintentar
+          </Button>
+        )}
+
+        {/* Descartar es destructivo —esos platos se pierden— así que va delineado
+            y nunca relleno: se distingue de la salida normal por SILUETA. */}
+        <Button variant="destructive" onClick={() => void discardOp(op.opId)}>
+          <Icono nombre="eliminar" />
+          Descartar
+        </Button>
+      </div>
+    </Section>
   );
 }

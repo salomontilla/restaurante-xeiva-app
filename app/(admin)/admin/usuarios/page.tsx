@@ -1,3 +1,4 @@
+import { Page, Section } from "@/components/layout/page";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -25,12 +26,11 @@ export default async function UsuariosPage() {
   const [staff, me] = await Promise.all([listStaff(), getSessionProfile()]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <Page>
       <AdminPageHeader href="/admin/usuarios" action={<CreateStaffDialog />} />
 
-      {/* Sin `Card`: `Table` ya trae borde y esquinas propias, y envolverla dibujaba
-          un segundo borde alrededor del primero. */}
-      <Table>
+      <Section label="Cuentas" meta={`${staff.length}`} contenidoClassName="overflow-x-auto">
+        <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Nombre</TableHead>
@@ -77,14 +77,15 @@ export default async function UsuariosPage() {
               </TableRow>
             );
           })}
-        </TableBody>
-      </Table>
+          </TableBody>
+        </Table>
+      </Section>
 
       <AdminNote>
         Dar de baja bloquea el acceso al instante, aunque la persona tenga la sesión
         abierta. Las cuentas no se borran: los pedidos que atendieron siguen necesitando
         su nombre.
       </AdminNote>
-    </div>
+    </Page>
   );
 }

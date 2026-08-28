@@ -1,32 +1,30 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { BotonHoy, CalendarioRango } from "@/modules/ventas/components/calendario-rango";
 
 /**
  * Selector de rango, expresado en JORNADAS y no en días.
  *
  * "Últimos 30 días" traería cuatro domingos y veintiséis días vacíos. Lo que el dueño
- * quiere ver es "las últimas 4 jornadas". El rango por fechas queda disponible detrás,
- * para cuando de verdad hace falta un periodo concreto.
+ * quiere ver es "las últimas 4 jornadas". El rango por fechas queda al lado, para cuando
+ * de verdad hace falta un periodo concreto.
  *
- * Es un formulario GET normal: sin JavaScript, el estado vive en la URL y la página se
- * puede compartir o recargar sin perder nada.
+ * DOS BLOQUES, NO UNA FILA SUELTA. Los atajos van en un segmentado hundido —píldoras
+ * dentro de una pista gris, y la activa se levanta en blanco— y el rango a medida en su
+ * propio control. Antes eran seis controles del mismo peso puestos en fila, y no había
+ * forma de ver que unos y otros son dos maneras distintas de hacer lo mismo.
+ *
+ * Los atajos siguen siendo ENLACES: funcionan sin JavaScript y el estado vive en la URL,
+ * así que la pantalla nunca se queda sin forma de cambiar el periodo. El calendario a
+ * medida sí necesita JavaScript — ver `calendario-rango.tsx` para por qué compensa.
  */
 const PRESETS = [
   { count: 1, label: "Última jornada" },
-  { count: 4, label: "Últimas 4" },
-  { count: 12, label: "Últimas 12" },
+  { count: 4, label: "Últimas 4 jornadas" },
+  { count: 12, label: "Últimas 12 jornadas" },
 ];
 
-/**
- * El rango activo usa `selected`, NO el relleno del primario.
- *
- * Antes se pintaba con `bg-primary`, así que "Últimas 4" —un filtro que solo dice qué
- * estás viendo— se veía exactamente igual que "Nuevo salón", que crea algo. Era el
- * error de jerarquía más visible del panel: el mismo peso para informar y para actuar.
- */
 export function RangePicker({
   preset,
   from,
@@ -38,58 +36,77 @@ export function RangePicker({
   to: string;
   totalJornadas: number;
 }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {PRESETS.filter((option) => option.count <= Math.max(totalJornadas, 1)).map((option) => (
-          <Link
-            key={option.count}
-            href={`/admin/ventas?ultimas=${option.count}`}
-            className={cn(
-              buttonVariants({ variant: preset === option.count ? "selected" : "outline" }),
-              "h-9 px-3",
-            )}
-          >
-            {option.label}
-          </Link>
-        ))}
+  const opciones = PRESETS.filter((o) => o.count <= Math.max(totalJornadas, 1));
 
-        {totalJornadas > 0 ? (
-          <Link
-            href={`/admin/ventas?ultimas=${totalJornadas}`}
-            className={cn(
-              buttonVariants({ variant: preset === totalJornadas ? "selected" : "outline" }),
-              "h-9 px-3",
-            )}
-          >
-            Todo ({totalJornadas})
-          </Link>
-        ) : null}
+  return (
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      {/* ── Atajos ──────────────────────────────────────────────────────────── */}
+      <div className="flex min-w-0 flex-col gap-2">
+        <span className="rotulo">Periodo</span>
+
+        <div className="hundido flex w-full gap-1 overflow-x-auto p-1 lg:w-auto">
+          <BotonHoy className="border-transparent bg-transparent" />
+          {opciones.map((option) => (
+            <ChipRango
+              key={option.count}
+              href={`/admin/ventas?ultimas=${option.count}`}
+              activo={preset === option.count}
+            >
+              {option.label}
+            </ChipRango>
+          ))}
+
+          {totalJornadas > 0 ? (
+            <ChipRango
+              href={`/admin/ventas?ultimas=${totalJornadas}`}
+              activo={preset === totalJornadas}
+            >
+              Todas · {totalJornadas}
+            </ChipRango>
+          ) : null}
+        </div>
+
+        <p className="text-muted-foreground max-w-md text-xs leading-relaxed">
+          Una <strong>jornada</strong> es un día con ventas cerradas. El local abre domingos y
+          festivos, así que no son días seguidos.
+        </p>
       </div>
 
-      <form method="get" action="/admin/ventas" className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 text-xs">
-          Desde
-          <input
-            type="date"
-            name="desde"
-            defaultValue={from}
-            className="border-input bg-background h-9 rounded-md border px-2 text-sm"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs">
-          Hasta
-          <input
-            type="date"
-            name="hasta"
-            defaultValue={to}
-            className="border-input bg-background h-9 rounded-md border px-2 text-sm"
-          />
-        </label>
-        <Button type="submit" variant="outline" className="h-9">
-          Aplicar
-        </Button>
-      </form>
+      {/* ── Rango a medida ──────────────────────────────────────────────────── */}
+      <CalendarioRango desde={from} hasta={to} />
     </div>
   );
 }
+
+/**
+ * Un atajo del segmentado.
+ *
+ * El activo NO usa el relleno del botón principal: es un filtro que dice qué estás
+ * viendo, no una acción que crea algo. Se levanta en blanco sobre la pista hundida, que
+ * es la firma de "seleccionado" en todo el resto de la app.
+ */
+function ChipRango({
+  href,
+  activo,
+  children,
+}: {
+  href: string;
+  activo: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={activo ? "true" : undefined}
+      className={cn(
+        "font-button flex h-10 shrink-0 items-center rounded-full px-4 text-[0.8125rem] font-bold whitespace-nowrap transition-all duration-[140ms]",
+        activo
+          ? "bg-card text-foreground shadow-[var(--sombra-1)]"
+          : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+

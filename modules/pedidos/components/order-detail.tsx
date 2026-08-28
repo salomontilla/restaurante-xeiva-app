@@ -1,14 +1,13 @@
 "use client";
 
-import { ChevronLeft, Minus, Plus, Printer, Trash2 } from "lucide-react";
+import { PageHead, Pildora, Section, Volver } from "@/components/layout/page";
+import { Icono } from "@/components/ui/icon";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 
@@ -50,39 +49,32 @@ export function OrderDetail({ tableId }: { tableId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="-ml-2 mb-1 gap-1"
-            render={<Link href="/caja" />}
-          >
-            <ChevronLeft className="size-4" />
-            Mesas
-          </Button>
-          <h1 className="text-xl font-semibold">
-            Mesa {table?.table_label ?? "—"}
-            <span className="text-muted-foreground ml-2 text-base font-normal">
-              {table?.dining_room_name}
+    <div className="flex flex-col gap-5">
+      <PageHead
+        back={<Volver href="/caja">Mesas</Volver>}
+        title={`Mesa ${table?.table_label ?? "—"}`}
+        icono="pedido"
+        meta={
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{table?.dining_room_name}</span>
+            <span aria-hidden className="text-muted-foreground/40">·</span>
+            <span>
+              {table?.assigned_waiter_name
+                ? `Atiende ${table.assigned_waiter_name}`
+                : "Sin mesero"}
             </span>
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {table?.assigned_waiter_name ? `Atiende ${table.assigned_waiter_name}` : "Sin mesero"}
-            {order ? ` · ${order.status}` : ""}
-          </p>
-        </div>
-
-        {order ? (
-          <div className="text-right">
-            <p className="text-2xl font-semibold tabular-nums">{formatMoney(order.total)}</p>
-            {checks.length > 1 ? (
-              <Badge variant="secondary">{checks.length} cuentas</Badge>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+            {checks.length > 1 ? <Pildora>{checks.length} cuentas</Pildora> : null}
+          </span>
+        }
+        action={
+          order ? (
+            <span className="tarjeta flex flex-col items-end px-4 py-2">
+              <span className="rotulo">Total</span>
+              <span className="cifra-titular text-xl">{formatMoney(order.total)}</span>
+            </span>
+          ) : undefined
+        }
+      />
 
       {error ? (
         <p role="alert" className="text-destructive text-sm">
@@ -112,20 +104,25 @@ export function OrderDetail({ tableId }: { tableId: string }) {
                   {unprinted.length} línea(s) sin llevar a Cocina
                 </span>
                 <Button render={<Link href={`/imprimir/comanda/${order.id}`} />}>
-                  <Printer className="size-4" />
+                  <Icono nombre="imprimir" />
                   {order.printed_at ? "Imprimir adición" : "Imprimir comanda"}
                 </Button>
               </CardContent>
             </Card>
           ) : null}
 
+          <Section
+            label="Lo pedido"
+            meta={`${live.length} ${live.length === 1 ? "línea" : "líneas"}`}
+          >
           <ul className="flex flex-col gap-2">
             {live.map((item) => (
               <li
                 key={item.id}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg border p-3",
-                  item.printed_at === null && "border-primary/40 border-dashed",
+                  "hundido flex items-center gap-3 p-3",
+                  item.printed_at === null &&
+                    "border-[var(--marca-300)] border border-dashed bg-transparent",
                 )}
               >
                 <div className="min-w-0 flex-1">
@@ -164,7 +161,7 @@ export function OrderDetail({ tableId }: { tableId: string }) {
                         void run(item.id, () => changeItemQty(item.id, item.qty - 1))
                       }
                     >
-                      {item.qty === 1 ? <Trash2 className="size-4" /> : <Minus className="size-4" />}
+                      <Icono nombre={item.qty === 1 ? "eliminar" : "menos"} />
                     </Button>
                     <span className="w-7 text-center font-semibold">{item.qty}</span>
                     <Button
@@ -177,7 +174,7 @@ export function OrderDetail({ tableId }: { tableId: string }) {
                         void run(item.id, () => changeItemQty(item.id, item.qty + 1))
                       }
                     >
-                      <Plus className="size-4" />
+                      <Icono nombre="mas" />
                     </Button>
                   </div>
                 ) : (
@@ -231,9 +228,9 @@ export function OrderDetail({ tableId }: { tableId: string }) {
             </details>
           ) : null}
 
-          <Separator />
+          </Section>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="panel flex flex-wrap items-center justify-between gap-3">
             <AddItemsDialog
               tableId={tableId}
               orderId={order.id}
@@ -247,7 +244,7 @@ export function OrderDetail({ tableId }: { tableId: string }) {
                   className="h-12"
                   render={<Link href={`/imprimir/comanda/${order.id}?todo=1`} />}
                 >
-                  <Printer className="size-4" />
+                  <Icono nombre="imprimir" />
                   Reimprimir todo
                 </Button>
               ) : null}

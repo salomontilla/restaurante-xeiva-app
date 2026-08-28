@@ -1,3 +1,4 @@
+import { Page, Section } from "@/components/layout/page";
 import { setRoomActive } from "@/modules/salones-mesas/actions";
 import { AdminNote, AdminPageHeader } from "@/modules/admin/components/page-header";
 import { CreateRoomDialog } from "@/modules/salones-mesas/components/dialogs";
@@ -14,7 +15,7 @@ export default async function SalonesPage() {
   const deBaja = rooms.filter((room) => !room.is_active);
 
   return (
-    <div className="flex flex-col gap-10">
+    <Page>
       <AdminPageHeader href="/admin/salones" action={<CreateRoomDialog />} />
 
       {rooms.length === 0 ? <EmptyState /> : null}
@@ -30,14 +31,10 @@ export default async function SalonesPage() {
        * el borde punteado, no apagando los píxeles.
        */}
       {deBaja.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-muted-foreground text-[0.7rem] font-semibold tracking-[0.1em] uppercase">
-            {plural(deBaja.length, "salón de baja", "salones de baja")}
-          </h2>
-
+        <Section label={plural(deBaja.length, "salón de baja", "salones de baja")}>
           {/* UN bloque con filas divididas, no un bloque por fila: son ítems de la
               misma lista, y una caja para cada uno los presenta como temas aparte. */}
-          <ul className="bg-card border-border divide-border flex flex-col divide-y overflow-hidden rounded-xl border">
+          <ul className="divide-border hundido flex flex-col divide-y overflow-hidden">
             {deBaja.map((room) => (
               <li
                 key={room.id}
@@ -53,14 +50,14 @@ export default async function SalonesPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
       ) : null}
 
       <AdminNote>
         Nada se borra: dar de baja oculta el salón o la mesa sin afectar los pedidos ya
         cobrados. Una mesa con un pedido abierto no se puede dar de baja.
       </AdminNote>
-    </div>
+    </Page>
   );
 }
 

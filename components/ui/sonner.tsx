@@ -1,44 +1,39 @@
 "use client"
 
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
-// Se quitó la dependencia de `next-themes` que trae shadcn por defecto: la app es
-// de tema claro fijo (celular al sol y estación de caja), y no vale agregar un
-// paquete solo para leer un tema que nunca cambia.
+import { Icono } from "@/components/ui/icon"
+
+// Se quitó la dependencia de `next-themes` que trae shadcn por defecto: la app es de
+// tema claro fijo (celular al sol y estación de caja), y no vale agregar un paquete solo
+// para leer un tema que nunca cambia.
+//
+// Los iconos son los mismos de toda la app. El de carga gira: es la única animación
+// continua de la interfaz y solo existe mientras algo está de verdad en curso.
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="light"
       className="toaster group"
       icons={{
-        success: (
-          <CircleCheckIcon className="size-4" />
-        ),
-        info: (
-          <InfoIcon className="size-4" />
-        ),
-        warning: (
-          <TriangleAlertIcon className="size-4" />
-        ),
-        error: (
-          <OctagonXIcon className="size-4" />
-        ),
-        loading: (
-          <Loader2Icon className="size-4 animate-spin" />
-        ),
+        success: <Icono nombre="listo" />,
+        info: <Icono nombre="aviso" />,
+        warning: <Icono nombre="aviso" />,
+        error: <Icono nombre="cerrar" />,
+        loading: <Icono nombre="actualizar" className="animate-spin" />,
       }}
       style={
         {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          // Los avisos comparten el radio de las hojas: son la misma familia de formas.
+          "--border-radius": "var(--r-md)",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast font-body shadow-[var(--sombra-3)]",
         },
       }}
       {...props}

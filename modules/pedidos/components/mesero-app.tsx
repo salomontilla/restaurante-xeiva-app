@@ -1,15 +1,16 @@
 "use client";
 
-import { ChevronLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { AppBar, BloqueUsuario } from "@/components/layout/app-bar";
+import { BarraFlotante } from "@/components/layout/bottom-nav";
+import { Page } from "@/components/layout/page";
 import { ConflictsScreen } from "@/modules/offline/components/conflicts-screen";
 import { MeseroLogout } from "@/modules/offline/components/mesero-logout";
 import { ServiceWorkerRegistrar } from "@/modules/offline/components/service-worker-registrar";
 import { SyncBadge } from "@/modules/offline/components/sync-badge";
 import type { CachedTable } from "@/modules/offline/db";
-import { OfflineProvider } from "@/modules/offline/offline-provider";
+import { OfflineProvider, useOffline } from "@/modules/offline/offline-provider";
 import { MenuPicker } from "@/modules/menu/components/menu-picker";
 
 import { openDraft } from "../drafts";
@@ -35,17 +36,18 @@ type View =
  *
  * El guard de rol sigue estando en el servidor, pero corre UNA sola vez: al entrar.
  */
-export function MeseroApp({ waiterId }: { waiterId: string }) {
+export function MeseroApp({ waiterId, waiterName }: { waiterId: string; waiterName: string }) {
   return (
     <OfflineProvider>
       <ServiceWorkerRegistrar />
-      <MeseroShell waiterId={waiterId} />
+      <MeseroShell waiterId={waiterId} waiterName={waiterName} />
     </OfflineProvider>
   );
 }
 
-function MeseroShell({ waiterId }: { waiterId: string }) {
+function MeseroShell({ waiterId, waiterName }: { waiterId: string; waiterName: string }) {
   const [view, setView] = useState<View>({ screen: "tables" });
+  const { conflictCount } = useOffline();
 
   useEffect(() => {
     // Se marca la entrada actual del historial para que el primer "atrás" vuelva a las
@@ -78,56 +80,80 @@ function MeseroShell({ waiterId }: { waiterId: string }) {
     [navigate],
   );
 
-  const title =
-    view.screen === "tables"
-      ? "Mis mesas"
-      : view.screen === "conflicts"
-        ? "Sin resolver"
-        : `Mesa ${view.tableLabel}`;
+  /*
+   * La barra flotante solo se pinta en la pantalla de mesas.
+   *
+   * En el pedido y en la carta, el borde inferior lo ocupa la barra de acción —"Enviar
+   * pedido", "Listo"— y dos barras apiladas en un celular dejan la lista viéndose por
+   * una rendija. Para salir de esas pantallas está la vuelta atrás del encabezado, que
+   * es además lo que espera cualquiera dentro de un flujo.
+   */
+  const enMesas = view.screen === "tables";
 
   return (
-    <div className="flex flex-1 flex-col">
-      {/* z-30: por encima de la barra de búsqueda de la carta, que es `sticky top-14`. */}
-      <div className="bg-background sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-2">
-        {view.screen === "tables" ? (
-          <span className="px-2 font-semibold">{title}</span>
-        ) : (
-          <Button variant="ghost" size="sm" onClick={goBack} className="gap-1">
-            <ChevronLeft className="size-4" />
-            {title}
-          </Button>
-        )}
-
-        <div className="ml-auto flex items-center gap-1">
-          <SyncBadge onShowConflicts={() => navigate({ screen: "conflicts" })} />
+    <>
+      {/*
+       * LA MISMA FRANJA QUE CAJA Y EL ADMIN. Antes el mesero se pintaba una propia —sin
+       * marca, con el botón de atrás y el título dentro— y era la única de las tres
+       * vistas que no se parecía a las otras dos.
+       *
+       * La marca NO es enlace: la navegación de esta vista es de cliente y un `<Link>`
+       * pediría al servidor una carga que puede no llegar sin señal.
+       */}
+      <AppBar hrefInicio={null}>
+        <SyncBadge onShowConflicts={() => navigate({ screen: "conflicts" })} />
+        <BloqueUsuario nombre={waiterName} rol="Mesero">
           <MeseroLogout />
-        </div>
-      </div>
+        </BloqueUsuario>
+      </AppBar>
 
-      {view.screen === "tables" ? (
-        <TablesScreen waiterId={waiterId} onOpenTable={(table) => void onOpenTable(table)} />
-      ) : null}
+      <Page className={enMesas ? undefined : "pb-44"}>
+        {view.screen === "tables" ? (
+          <TablesScreen waiterId={waiterId} onOpenTable={(table) => void onOpenTable(table)} />
+        ) : null}
 
-      {view.screen === "order" ? (
-        <OrderScreen
-          tableId={view.tableId}
-          onBack={goBack}
-          onAddItems={(orderId) =>
-            navigate({
-              screen: "menu",
-              tableId: view.tableId,
-              tableLabel: view.tableLabel,
-              orderId,
-            })
-          }
+        {view.screen === "order" ? (
+          <OrderScreen
+            tableId={view.tableId}
+            tableLabel={view.tableLabel}
+            onBack={goBack}
+            onAddItems={(orderId) =>
+              navigate({
+                screen: "menu",
+                tableId: view.tableId,
+                tableLabel: view.tableLabel,
+                orderId,
+              })
+            }
+          />
+        ) : null}
+
+        {view.screen === "menu" ? (
+          <MenuPicker orderId={view.orderId} tableLabel={view.tableLabel} onDone={goBack} />
+        ) : null}
+
+        {view.screen === "conflicts" ? <ConflictsScreen onBack={goBack} /> : null}
+      </Page>
+
+      {enMesas ? (
+        <BarraFlotante
+          activo="mesas"
+          items={[
+            { clave: "mesas", label: "Mis mesas", icono: "mesas", onClick: () => {} },
+            ...(conflictCount > 0
+              ? [
+                  {
+                    clave: "conflictos",
+                    label: "Sin resolver",
+                    icono: "aviso" as const,
+                    insignia: conflictCount,
+                    onClick: () => navigate({ screen: "conflicts" }),
+                  },
+                ]
+              : []),
+          ]}
         />
       ) : null}
-
-      {view.screen === "menu" ? (
-        <MenuPicker orderId={view.orderId} onDone={goBack} />
-      ) : null}
-
-      {view.screen === "conflicts" ? <ConflictsScreen onBack={goBack} /> : null}
-    </div>
+    </>
   );
 }

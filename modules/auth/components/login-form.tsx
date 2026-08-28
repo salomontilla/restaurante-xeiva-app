@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Icono } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getBrowserClient } from "@/lib/supabase/browser";
@@ -23,6 +24,7 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [verClave, setVerClave] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -54,9 +56,11 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="email">Correo</Label>
+        <Label htmlFor="email" className="rotulo">
+          Correo
+        </Label>
         <Input
           id="email"
           name="email"
@@ -64,35 +68,62 @@ export function LoginForm() {
           autoComplete="username"
           inputMode="email"
           autoCapitalize="none"
+          placeholder="mesero@xeiva.local"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="h-12 text-base"
         />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="password">Contraseña</Label>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="h-12 text-base"
-        />
+        <Label htmlFor="password" className="rotulo">
+          Contraseña
+        </Label>
+
+        <div className="relative">
+          <Input
+            id="password"
+            name="password"
+            type={verClave ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="pr-14"
+          />
+          {/*
+           * Mostrar la contraseña no es un adorno: el personal escribe en un celular,
+           * de pie y con prisa, y sin poder verla el segundo intento fallido lleva a
+           * pedirle la clave al administrador.
+           */}
+          <button
+            type="button"
+            onClick={() => setVerClave((v) => !v)}
+            className="text-muted-foreground hover:bg-muted hover:text-foreground absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors"
+          >
+            <Icono
+              nombre={verClave ? "candado" : "persona"}
+              titulo={verClave ? "Ocultar la contraseña" : "Mostrar la contraseña"}
+            />
+          </button>
+        </div>
       </div>
 
       {error ? (
-        <p role="alert" className="text-destructive text-sm">
+        <p
+          role="alert"
+          className="bg-destructive/8 text-destructive flex items-start gap-2.5 rounded-[var(--r-sm)] px-4 py-3 text-sm"
+        >
+          <span aria-hidden className="mt-0.5 shrink-0">
+            <Icono nombre="aviso" tamano="1.05rem" />
+          </span>
           {error}
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pending} className="h-12 text-base">
+      <Button type="submit" size="lg" disabled={pending} className="mt-1 w-full">
         {pending ? "Entrando…" : "Entrar"}
+        {!pending ? <Icono nombre="adelante" tamano="0.8em" /> : null}
       </Button>
     </form>
   );

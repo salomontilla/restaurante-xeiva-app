@@ -1,23 +1,18 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { Clock, Lock, Printer, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { Aviso, PageHead, Section } from "@/components/layout/page";
+import { Button } from "@/components/ui/button";
+import { Icono } from "@/components/ui/icon";
 import { formatMoney } from "@/lib/money";
 import { db, type CachedTable, type Draft } from "@/modules/offline/db";
 import { useOffline } from "@/modules/offline/offline-provider";
 import { claimTable } from "@/modules/salones-mesas/claim";
-import { RoomSection, RoomTag } from "@/modules/salones-mesas/components/room-section";
-import {
-  tableCardClasses,
-  tableStateTextClass,
-  TABLE_STATE_LABEL,
-  type MeseroTableState,
-} from "@/modules/salones-mesas/table-state";
+import { TableTile } from "@/modules/salones-mesas/components/table-tile";
+import { TABLE_STATE_LABEL, type MeseroTableState } from "@/modules/salones-mesas/table-state";
 
 function stateOf(table: CachedTable, waiterId: string): MeseroTableState {
   if (table.assignedWaiterId === waiterId) return "mia";
@@ -30,13 +25,9 @@ function stateOf(table: CachedTable, waiterId: string): MeseroTableState {
  *
  * Tres estados con lectura distinta a un metro de distancia, porque el mesero mira esto
  * de pie y con prisa:
- *   · mía     → puede pedir      (rojo, el color de la marca)
- *   · libre   → puede tomarla    (verde, necesita señal)
- *   · ajena   → la ve, no la toca (rojo apagado, con candado)
- *
- * Sobre la mesa propia se muestra ADEMÁS en qué punto va el pedido —por enviar, en Caja,
- * en cocina— porque hasta ahora el mesero tenía que abrir la mesa para saberlo, y lo que
- * quiere saber de un vistazo es justamente si su comida ya arrancó.
+ *   · mía     → puede pedir       (rojo)
+ *   · libre   → puede tomarla     (verde, necesita señal)
+ *   · ajena   → la ve, no la toca (gris, con el nombre de quien la atiende)
  *
  * Se lee de IndexedDB, así que funciona sin señal con lo último que se alcanzó a traer.
  */
@@ -57,23 +48,31 @@ export function TablesScreen({
   const drafts = useLiveQuery(() => db.drafts.toArray(), [], undefined);
 
   if (tables === undefined) {
-    return <p className="text-muted-foreground p-4 text-sm">Cargando mesas…</p>;
+    return (
+      <>
+        <PageHead title="Mis mesas" icono="mesas" />
+        <Aviso icono="reloj">Cargando las mesas guardadas en este celular…</Aviso>
+      </>
+    );
   }
 
   if (tables.length === 0) {
     return (
-      <div className="flex flex-col gap-3 p-4">
-        <p className="text-muted-foreground text-sm">
-          No hay mesas guardadas en este celular todavía.
-        </p>
-        <button
-          type="button"
-          onClick={() => void refresh()}
-          className="text-primary self-start text-sm underline"
+      <>
+        <PageHead title="Mis mesas" icono="mesas" />
+        <Aviso
+          icono="sin_senal"
+          action={
+            <Button variant="tonal" onClick={() => void refresh()}>
+              <Icono nombre="actualizar" />
+              Reintentar
+            </Button>
+          }
         >
-          Reintentar
-        </button>
-      </div>
+          No hay mesas guardadas en este celular todavía. Conéctate una vez al WiFi para
+          descargarlas.
+        </Aviso>
+      </>
     );
   }
 
@@ -115,20 +114,50 @@ export function TablesScreen({
   }
 
   const misMesas = tables.filter((t) => t.assignedWaiterId === waiterId).length;
+  const porEnviar = (drafts ?? []).reduce(
+    (n, d) => n + (d.closed ? 0 : d.items.filter((i) => i.syncedAt === null).length),
+    0,
+  );
 
   return (
-    <div className="flex flex-col gap-6 p-4">
+    <>
       {/*
-       * Sin leyenda de colores: cada mesa ya dice su estado con todas las letras, así
-       * que una tabla de equivalencias arriba solo ocupa espacio y repite.
+       * Sin leyenda de colores: cada mesa dice su estado con todas las letras debajo del
+       * mueble, así que una tabla de equivalencias arriba solo ocupa espacio y repite.
        */}
-      <p className="text-muted-foreground text-xs">
-        {misMesas === 0
-          ? "No tienes mesas abiertas"
-          : misMesas === 1
-            ? "Tienes 1 mesa abierta"
-            : `Tienes ${misMesas} mesas abiertas`}
-      </p>
+      <PageHead
+        title="Mis mesas"
+        icono="mesas"
+        meta={
+          misMesas === 0
+            ? "No tienes ninguna abierta"
+            : misMesas === 1
+              ? "1 mesa abierta"
+              : `${misMesas} mesas abiertas`
+        }
+      >
+        {porEnviar > 0 ? (
+          <p
+            role="status"
+            className="flex items-center gap-3 rounded-[var(--r-md)] bg-[var(--marca-50)] px-4 py-3"
+          >
+            <span
+              aria-hidden
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--marca-600)] text-white"
+            >
+              <Icono nombre="enviar" tamano="1.1rem" />
+            </span>
+            <span className="text-sm leading-snug">
+              <strong className="text-[var(--marca-700)]">
+                {porEnviar} {porEnviar === 1 ? "plato" : "platos"} sin enviar
+              </strong>{" "}
+              <span className="text-muted-foreground">
+                · abre la mesa y toca Enviar para que lleguen a Caja.
+              </span>
+            </span>
+          </p>
+        ) : null}
+      </PageHead>
 
       {rooms.map((room) => {
         const roomTables = tables
@@ -136,130 +165,82 @@ export function TablesScreen({
           .sort((a, b) => a.sortOrder - b.sortOrder || a.tableLabel.localeCompare(b.tableLabel));
 
         return (
-          <RoomSection key={room.roomId} name={room.roomName}>
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <Section
+            key={room.roomId}
+            label={room.roomName}
+            meta={`${roomTables.filter((t) => t.assignedWaiterId === waiterId).length} tuyas`}
+          >
+            <ul className="rejilla-mesas">
               {roomTables.map((table) => {
                 const state = stateOf(table, waiterId);
                 const draft = drafts?.find((d) => d.tableId === table.tableId && !d.closed);
+                const mia = state === "mia";
+                const pendientes = mia
+                  ? (draft?.items.filter((i) => i.syncedAt === null).length ?? 0)
+                  : 0;
 
                 return (
                   <li key={table.tableId}>
-                    <button
-                      type="button"
+                    <TableTile
+                      room={table.roomName}
+                      label={table.tableLabel}
+                      puestos={table.seats}
+                      state={state}
+                      stateText={
+                        claiming === table.tableId
+                          ? "Tomando…"
+                          : state === "ajena"
+                            ? (table.assignedWaiterName ?? TABLE_STATE_LABEL[state])
+                            : undefined
+                      }
+                      figure={mia && table.openOrderTotal ? formatMoney(table.openOrderTotal) : null}
+                      /* Si ya lo dice la píldora de arriba, aquí no se repite. */
+                      detail={mia && pendientes === 0 ? progresoDelPedido(draft) : null}
+                      /*
+                       * Lo que exige algo del mesero sube a la píldora sobre el mueble.
+                       * "En cocina" y "En Caja" son informativos y se quedan abajo, en
+                       * gris: si todo llevara píldora, ninguna diría "mira esto".
+                       */
+                      insignia={
+                        pendientes > 0
+                          ? { texto: `${pendientes} sin enviar`, icono: "enviar" }
+                          : undefined
+                      }
                       onClick={() => void onTableClick(table)}
                       disabled={claiming === table.tableId}
-                      /* min-h-24: objetivo táctil grande, para usar de pie y con prisa. */
-                      className={cn(
-                        "flex min-h-24 w-full flex-col items-start justify-between gap-2 rounded-lg border p-3 text-left transition-colors disabled:opacity-60",
-                        // Anillo de foco: sin él, con teclado no se ve en qué mesa estás.
-                        "focus-visible:ring-ring focus-visible:ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
-                        tableCardClasses(state, state !== "ajena"),
-                      )}
-                    >
-                      <span className="w-full">
-                        {/* El salón va ARRIBA del número: se lee antes de tocar. */}
-                        <span className="flex items-start justify-between gap-1">
-                          <RoomTag name={table.roomName} />
-                          {state === "ajena" ? (
-                            <Lock className="text-muted-foreground size-3.5 shrink-0" />
-                          ) : null}
-                        </span>
-                        <span className="mt-0.5 block text-lg font-semibold">
-                          {table.tableLabel}
-                        </span>
-                      </span>
-
-                      <span className="flex w-full flex-col items-start gap-1">
-                        {/*
-                         * El estado SIEMPRE con letras. Los tres colores están casi a la
-                         * misma luminosidad: sin texto, para quien no distingue verde de
-                         * rojo son el mismo gris.
-                         */}
-                        <span
-                          className={cn(
-                            "text-xs font-semibold",
-                            tableStateTextClass(state),
-                          )}
-                        >
-                          {claiming === table.tableId
-                            ? "Tomando…"
-                            : state === "ajena"
-                              ? (table.assignedWaiterName ?? TABLE_STATE_LABEL[state])
-                              : TABLE_STATE_LABEL[state]}
-                        </span>
-
-                        {state === "mia" ? (
-                          <>
-                            <OrderProgress draft={draft} />
-                            {table.openOrderTotal ? (
-                              <span className="cifra text-sm">
-                                {formatMoney(table.openOrderTotal)}
-                              </span>
-                            ) : null}
-                          </>
-                        ) : null}
-                      </span>
-                    </button>
+                    />
                   </li>
                 );
               })}
             </ul>
-          </RoomSection>
+          </Section>
         );
       })}
-    </div>
+
+    </>
   );
 }
 
 /**
- * En qué punto va el pedido de esta mesa.
+ * En qué punto va el pedido de esta mesa, en una línea.
  *
  * Son tres hechos distintos y el mesero los confunde si no se nombran aparte:
  *   · por enviar → lo escribió pero todavía no salió del celular
  *   · en Caja    → llegó, pero Caja aún no lo imprimió (Cocina NO lo sabe)
  *   · en cocina  → Caja imprimió y el papel ya está allá
  *
- * Los chips van en blanco con borde de un píxel. El único que lleva color es "por
- * enviar", porque es el que le pide algo al mesero; los otros dos informan y no deben
- * gritar. El recuadro de la mesa ya dice su estado con color arriba.
+ * Se muestra el estado MENOS avanzado que quede pendiente: es el que todavía puede
+ * requerir algo del mesero.
  */
-function OrderProgress({ draft }: { draft: Draft | undefined }) {
-  if (!draft || draft.items.length === 0) {
-    return (
-      <Badge className="bg-background text-muted-foreground gap-1 border text-xs font-medium">
-        Vacía
-      </Badge>
-    );
-  }
+function progresoDelPedido(draft: Draft | undefined): string {
+  if (!draft || draft.items.length === 0) return "Vacía";
 
   const porEnviar = draft.items.filter((i) => i.syncedAt === null).length;
+  if (porEnviar > 0) return `${porEnviar} por enviar`;
+
   const enCaja = draft.items.filter((i) => i.syncedAt !== null && i.printedAt === null).length;
+  if (enCaja > 0) return "En Caja";
+
   const enCocina = draft.items.filter((i) => i.printedAt !== null).length;
-
-  // Se muestra el estado MENOS avanzado que quede pendiente: es el que todavía puede
-  // requerir algo del mesero.
-  if (porEnviar > 0) {
-    return (
-      <Badge className="bg-background text-occupied border-occupied/40 gap-1 border text-xs font-semibold">
-        <Send className="size-3" />
-        {porEnviar} por enviar
-      </Badge>
-    );
-  }
-
-  if (enCaja > 0) {
-    return (
-      <Badge className="bg-background text-muted-foreground gap-1 border text-xs font-medium">
-        <Clock className="size-3" />
-        En Caja
-      </Badge>
-    );
-  }
-
-  return (
-    <Badge className="bg-background text-muted-foreground gap-1 border text-xs font-medium">
-      <Printer className="size-3" />
-      {enCocina} en cocina
-    </Badge>
-  );
+  return `${enCocina} en cocina`;
 }

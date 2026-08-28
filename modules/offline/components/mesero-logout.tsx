@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { Icono } from "@/components/ui/icon";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -56,7 +56,7 @@ export function MeseroLogout() {
       aria-label="Salir"
       className={confirming ? "text-destructive" : undefined}
     >
-      <LogOut className="size-4" />
+      <Icono nombre="salir" titulo="Salir" />
     </Button>
   );
 }

@@ -1,20 +1,24 @@
 import type { ReactNode } from "react";
 
 import { AppHeader } from "@/components/layout/app-header";
-import { AdminNav } from "@/modules/admin/components/admin-nav";
+import { BarraFlotante } from "@/components/layout/bottom-nav";
+import { ADMIN_NAV } from "@/modules/admin/sections";
 import { requireRole } from "@/modules/auth/guards";
 
+/**
+ * Administración: la misma estructura que Caja y que el mesero.
+ *
+ * El fondo va sobre `--workspace`, un paso más oscuro que la página: sin esa diferencia
+ * las tarjetas blancas no se levantan de nada por más sombra que se les ponga.
+ */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const profile = await requireRole(["admin"]);
 
   return (
-    <>
-      <AppHeader profile={profile} navSlot={<AdminNav />} />
-      {/* `bg-workspace`: la superficie de trabajo va un paso más oscura que las tarjetas,
-          que es lo que las hace verse levantadas sin dibujarles una sombra. */}
-      <main className="bg-workspace flex-1">
-        <div className="mx-auto w-full max-w-6xl p-4 pb-16 sm:p-6 sm:pb-20">{children}</div>
-      </main>
-    </>
+    <div className="bg-workspace flex min-h-full flex-1 flex-col">
+      <AppHeader profile={profile} />
+      {children}
+      <BarraFlotante items={ADMIN_NAV} />
+    </div>
   );
 }

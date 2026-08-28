@@ -1,3 +1,4 @@
+import { Page } from "@/components/layout/page";
 import { Checkout } from "@/modules/pagos/components/checkout";
 
 export const metadata = { title: "Cobrar · Caja" };
@@ -8,8 +9,8 @@ export default async function CerrarMesaPage({
   const { tableId } = await params;
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-4">
+    <Page className="max-w-3xl">
       <Checkout tableId={tableId} />
-    </div>
+    </Page>
   );
 }

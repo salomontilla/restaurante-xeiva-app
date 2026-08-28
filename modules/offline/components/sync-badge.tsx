@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudOff, RefreshCw, TriangleAlert } from "lucide-react";
+import { Icono } from "@/components/ui/icon";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ export function SyncBadge({ onShowConflicts }: { onShowConflicts: () => void }) 
         disabled={refreshing}
         aria-label="Actualizar"
       >
-        <RefreshCw className={cn("size-4", refreshing && "animate-spin")} />
+        <Icono nombre="actualizar" titulo="Actualizar" className={cn(refreshing && "animate-spin")} />
       </Button>
     );
   }
@@ -46,29 +46,47 @@ export function SyncBadge({ onShowConflicts }: { onShowConflicts: () => void }) 
           onClick={onShowConflicts}
           className="h-9 gap-1.5"
         >
-          <TriangleAlert className="size-4" />
+          <Icono nombre="aviso" />
           {conflictCount} sin resolver
         </Button>
       ) : null}
 
-      {offline || pendingCount > 0 ? (
-        <button
-          type="button"
-          onClick={() => void refresh()}
-          className={cn(
-            "flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium",
-            offline ? "bg-amber-100 text-amber-900" : "bg-muted text-muted-foreground",
-          )}
-        >
-          {offline ? <CloudOff className="size-4" /> : <RefreshCw className={cn("size-4", refreshing && "animate-spin")} />}
-          {offline ? "Sin conexión" : null}
-          {pendingCount > 0 ? (
-            <span>
-              {offline ? "·" : ""} {pendingCount} por enviar
-            </span>
-          ) : null}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        onClick={() => void refresh()}
+        disabled={refreshing}
+        title={
+          offline
+            ? "Sin señal. Lo que escribas se guarda y sale solo cuando vuelva."
+            : pendingCount > 0
+              ? "Hay envíos en cola. Toca para reintentar ahora."
+              : "Todo llegó a Caja. Toca para actualizar."
+        }
+        className={cn(
+          "font-button flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors",
+          offline
+            ? "bg-warning-surface text-warning"
+            : pendingCount > 0
+              ? "bg-[var(--marca-100)] text-[var(--marca-700)]"
+              : "bg-muted text-muted-foreground hover:bg-accent",
+        )}
+      >
+        <Icono
+          nombre={offline ? "sin_senal" : pendingCount > 0 ? "enviar" : "sincronizado"}
+          className={cn(refreshing && "animate-spin")}
+        />
+        {/* En pantalla angosta queda solo el icono: el `title` y el color siguen
+            diciendo qué pasa, y la barra de arriba no tiene sitio para más. */}
+        <span className="hidden sm:inline">
+          {offline
+            ? pendingCount > 0
+              ? `Sin señal · ${pendingCount}`
+              : "Sin señal"
+            : pendingCount > 0
+              ? `${pendingCount} por enviar`
+              : "Al día"}
+        </span>
+      </button>
     </div>
   );
 }

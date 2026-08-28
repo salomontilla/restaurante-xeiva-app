@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Page, Section } from "@/components/layout/page";
 import {
   Table,
   TableBody,
@@ -23,6 +23,15 @@ import {
 
 export const metadata = { title: "Ventas · Xeiva" };
 
+/**
+ * El tablero de ventas.
+ *
+ * ORDEN DE LECTURA, de arriba abajo: cuánto se vendió, cómo se repartió en el tiempo,
+ * cómo pagaron, qué se vendió y quién lo vendió. Cada respuesta en su propio panel, y el
+ * filtro de periodo UNA sola vez arriba —dentro del encabezado— porque alcanza a todo lo
+ * de abajo. Un filtro por gráfico invita a comparar dos rangos distintos sin darse
+ * cuenta.
+ */
 export default async function VentasPage({ searchParams }: PageProps<"/admin/ventas">) {
   const params = await searchParams;
 
@@ -43,8 +52,8 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
   // diarios: una jornada de 3 pedidos pesaría igual que una de 60.
   const avgTicket = totals.orders_count > 0 ? totals.gross_total / totals.orders_count : 0;
 
-  // El RPC devuelve las jornadas de la más antigua a la más reciente; el gráfico las
-  // lee en ese mismo orden, de izquierda a derecha.
+  // El RPC devuelve las jornadas de la más antigua a la más reciente; el gráfico las lee
+  // en ese mismo orden, de izquierda a derecha.
   const chartData = by_day.map((day) => ({
     date: day.business_date,
     label: formatJornadaShort(day.business_date),
@@ -53,7 +62,7 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
   }));
 
   return (
-    <div className="flex flex-col gap-6">
+    <Page>
       <AdminPageHeader
         href="/admin/ventas"
         description={
@@ -61,48 +70,56 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
             ? "Todavía no hay jornadas con ventas cerradas."
             : `${formatJornada(from)} — ${formatJornada(to)}`
         }
-      />
-
-      {/* Un solo filtro arriba, que alcanza a todo lo de abajo: nunca uno por gráfico. */}
-      <RangePicker preset={preset} from={from} to={to} totalJornadas={jornadas.length} />
+      >
+        {/* El filtro vive DENTRO del encabezado: es el control que manda sobre toda la
+            pantalla, así que pertenece al bloque que la nombra. */}
+        <RangePicker preset={preset} from={from} to={to} totalJornadas={jornadas.length} />
+      </AdminPageHeader>
 
       {jornadas.length === 0 ? (
-        <Card>
-          <CardContent className="text-muted-foreground py-10 text-center text-sm">
-            Los reportes se construyen a partir de pedidos <strong>cerrados y pagados</strong>.
-            En cuanto Caja cobre la primera mesa, aparecerán aquí.
-          </CardContent>
-        </Card>
+        <Section>
+          <p className="text-muted-foreground py-10 text-center text-sm">
+            Los reportes se construyen a partir de pedidos <strong>cerrados y pagados</strong>. En
+            cuanto Caja cobre la primera mesa, aparecerán aquí.
+          </p>
+        </Section>
       ) : (
         <>
-          <StatRow>
-            <StatTile label="Ventas" value={formatMoney(totals.gross_total)} emphasis />
-            <StatTile label="Pedidos" value={String(totals.orders_count)} />
-            <StatTile label="Ticket promedio" value={formatMoney(avgTicket)} />
-            <StatTile
-              label="Jornadas"
-              value={String(by_day.length)}
-              hint={by_day.length === 1 ? "una jornada" : "con ventas en el rango"}
-            />
-          </StatRow>
+          <div className="aparecer" style={{ animationDelay: "40ms" }}>
+            <StatRow>
+              <StatTile label="Ventas" value={formatMoney(totals.gross_total)} emphasis />
+              <StatTile label="Pedidos" value={String(totals.orders_count)} />
+              <StatTile label="Ticket promedio" value={formatMoney(avgTicket)} />
+              <StatTile
+                label="Jornadas"
+                value={String(by_day.length)}
+                hint={by_day.length === 1 ? "una jornada" : "con ventas en el rango"}
+              />
+            </StatRow>
+          </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Ventas por jornada</CardTitle>
-              <CardDescription>
-                Cada barra es un día de servicio. El restaurante abre domingos y festivos,
-                así que las jornadas no son consecutivas.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <JornadaBars data={chartData} />
+          <Section
+            className="aparecer"
+            style={{ animationDelay: "100ms" }}
+            label="Ventas por jornada"
+            meta={`${by_day.length} ${by_day.length === 1 ? "día de servicio" : "días de servicio"}`}
+          >
+            <p className="text-muted-foreground -mt-1 text-xs">
+              El restaurante abre domingos y festivos, así que las jornadas no son consecutivas.
+            </p>
 
-              {/* Vista de tabla: los mismos datos sin depender de leer un gráfico. */}
-              <details className="text-sm">
-                <summary className="text-muted-foreground cursor-pointer">
-                  Ver como tabla
-                </summary>
-                <Table className="mt-2">
+            <JornadaBars data={chartData} />
+
+            {/* Vista de tabla: los mismos datos sin depender de leer un gráfico. */}
+            <details className="group text-sm">
+              <summary className="rotulo hover:text-foreground flex cursor-pointer list-none items-center gap-1.5 py-1 marker:content-none">
+                Ver como tabla
+                <span aria-hidden className="transition-transform duration-200 group-open:rotate-180">
+                  ▾
+                </span>
+              </summary>
+              <div className="mt-3 overflow-x-auto">
+                <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Jornada</TableHead>
@@ -127,76 +144,62 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
                         <TableCell className="text-right tabular-nums">
                           {formatMoney(day.transfer_total)}
                         </TableCell>
-                        <TableCell className="text-right font-medium tabular-nums">
+                        <TableCell className="cifra text-right">
                           {formatMoney(day.gross_total)}
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
-              </details>
-            </CardContent>
-          </Card>
+              </div>
+            </details>
+          </Section>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Cómo pagaron</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PaymentSplit
-                  cash={Number(totals.cash_total)}
-                  transfer={Number(totals.transfer_total)}
-                />
-              </CardContent>
-            </Card>
+          <div className="aparecer grid gap-4 sm:gap-5 lg:grid-cols-2" style={{ animationDelay: "160ms" }}>
+            <Section label="Cómo pagaron">
+              <PaymentSplit
+                cash={Number(totals.cash_total)}
+                transfer={Number(totals.transfer_total)}
+              />
+            </Section>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Por salón</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <RankedBars
-                  data={by_dining_room.map((room) => ({
-                    key: room.dining_room_name,
-                    label: room.dining_room_name,
-                    value: Number(room.total),
-                    note: `${room.orders_count} pedidos`,
-                  }))}
-                />
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Platos más vendidos</CardTitle>
-              <CardDescription>
-                Ordenados por cantidad. Es el insumo del análisis de compras que contempla
-                el proyecto a futuro.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+            <Section label="Por salón" meta={`${by_dining_room.length}`}>
               <RankedBars
-                data={top_items.map((item) => ({
-                  key: `${item.item_name}-${item.variant_name ?? ""}`,
-                  label: item.item_name,
-                  sublabel: item.variant_name,
-                  value: Number(item.total),
-                  note: `${item.qty_sold} und.`,
+                data={by_dining_room.map((room) => ({
+                  key: room.dining_room_name,
+                  label: room.dining_room_name,
+                  value: Number(room.total),
+                  note: `${room.orders_count} pedidos`,
                 }))}
               />
-            </CardContent>
-          </Card>
+            </Section>
+          </div>
 
-          <section className="flex flex-col gap-3">
-            <h2 className="font-heading text-base font-medium">Por mesero</h2>
+          <Section
+            label="Platos más vendidos"
+            meta={`${top_items.length} en el rango`}
+            className="aparecer"
+            style={{ animationDelay: "220ms" }}
+          >
+            <RankedBars
+              data={top_items.map((item) => ({
+                key: `${item.item_name}-${item.variant_name ?? ""}`,
+                label: item.item_name,
+                sublabel: item.variant_name,
+                value: Number(item.total),
+                note: `${item.qty_sold} und.`,
+              }))}
+            />
+          </Section>
+
+          <Section label="Por mesero" className="aparecer" style={{ animationDelay: "280ms" }}>
             {byWaiter.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Sin datos en este rango.</p>
+              <p className="text-muted-foreground py-4 text-center text-sm">
+                Sin datos en este rango.
+              </p>
             ) : (
-              /* Sin `Card`: `Table` ya trae borde y esquinas propias, y envolverla
-                 dibujaba un segundo contenedor alrededor del primero. */
-              <Table>
+              <div className="overflow-x-auto">
+                <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Mesero</TableHead>
@@ -207,21 +210,22 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
                   <TableBody>
                     {byWaiter.map((waiter) => (
                       <TableRow key={waiter.full_name}>
-                        <TableCell>{waiter.full_name}</TableCell>
+                        <TableCell className="font-semibold">{waiter.full_name}</TableCell>
                         <TableCell className="text-right tabular-nums">
                           {waiter.orders_count}
                         </TableCell>
-                        <TableCell className="text-right font-medium tabular-nums">
+                        <TableCell className="cifra text-right">
                           {formatMoney(waiter.total)}
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
-              </Table>
+                </Table>
+              </div>
             )}
-          </section>
+          </Section>
         </>
       )}
-    </div>
+    </Page>
   );
 }

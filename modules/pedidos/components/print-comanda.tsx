@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, Check, Printer, RotateCcw } from "lucide-react";
+import { ActionBar, PageHead } from "@/components/layout/page";
+import { Icono } from "@/components/ui/icon";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -100,26 +101,28 @@ export function PrintComanda({ orderId, onlyUnprinted }: { orderId: string; only
   const tableName = `${ticket.dining_room} · Mesa ${ticket.order.table_label}`;
 
   return (
-    <div className="flex flex-col gap-4 p-4 pb-44 print:p-0 print:pb-0">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-4 pb-52 sm:px-6 print:max-w-none print:p-0">
       {/* `print:hidden`: los controles no salen en el papel. */}
       <div className="print:hidden">
-        <h1 className="text-xl font-semibold">
-          {ticket.is_addition ? "Adición" : "Comanda"} · Mesa {ticket.order.table_label}
-        </h1>
-        <p className="text-muted-foreground text-sm">{ticket.dining_room}</p>
+        <PageHead
+          title={`${ticket.is_addition ? "Adición" : "Comanda"} · Mesa ${ticket.order.table_label}`}
+          icono="imprimir"
+          meta={ticket.dining_room}
+        />
       </div>
 
-      <div className="mx-auto w-full max-w-lg border print:max-w-none print:border-0">
+      {/* El papel, tal cual va a salir. Sombra y borde solo en pantalla. */}
+      <div className="tarjeta mx-auto w-full max-w-lg overflow-hidden print:max-w-none print:rounded-none print:border-0 print:shadow-none">
         <KitchenTicket ticket={ticket} />
       </div>
 
       {/*
-       * Barra fija con la decisión. Fija y no en el flujo del documento porque el ticket
-       * puede ser largo: si la pregunta queda al final, el cajero imprime y se va sin
-       * responderla, y esas líneas siguen contando como pendientes para siempre.
+       * Barra anclada con la decisión. Anclada y no en el flujo del documento porque el
+       * ticket puede ser largo: si la pregunta queda al final, el cajero imprime y se va
+       * sin responderla, y esas líneas siguen contando como pendientes para siempre.
        */}
-      <div className="bg-background fixed inset-x-0 bottom-0 border-t p-4 print:hidden">
-        <div className="mx-auto flex max-w-lg flex-col gap-3">
+      <ActionBar className="print:hidden">
+        <div className="flex flex-col gap-3">
           {sealed === null ? (
             <>
               <p className="text-center text-sm font-medium">
@@ -132,7 +135,7 @@ export function PrintComanda({ orderId, onlyUnprinted }: { orderId: string; only
                 disabled={sealing || ticket.items.length === 0}
                 onClick={() => void seal()}
               >
-                <Check className="size-5" />
+                <Icono nombre="listo" tamano="1.35rem" />
                 {sealing
                   ? "Marcando…"
                   : ticket.items.length === 0
@@ -142,7 +145,7 @@ export function PrintComanda({ orderId, onlyUnprinted }: { orderId: string; only
 
               <div className="flex gap-2">
                 <Button variant="outline" className="h-11 flex-1" onClick={() => window.print()}>
-                  <RotateCcw className="size-4" />
+                  <Icono nombre="actualizar" />
                   No, imprimir otra vez
                 </Button>
                 <Button variant="ghost" className="h-11 flex-1" onClick={() => router.back()}>
@@ -158,7 +161,7 @@ export function PrintComanda({ orderId, onlyUnprinted }: { orderId: string; only
           ) : (
             <>
               <p className="text-success flex items-center justify-center gap-2 text-center text-sm font-semibold">
-                <Check className="size-4" />
+                <Icono nombre="listo" />
                 {sealed === 1
                   ? "1 línea marcada como enviada a Cocina."
                   : `${sealed} líneas marcadas como enviadas a Cocina.`}
@@ -175,7 +178,7 @@ export function PrintComanda({ orderId, onlyUnprinted }: { orderId: string; only
                   className="h-12 flex-1"
                   onClick={() => router.push(`/caja/mesa/${ticket.order.table_id}`)}
                 >
-                  <ArrowLeft className="size-4" />
+                  <Icono nombre="atras" tamano="0.8em" />
                   Volver a la mesa
                 </Button>
                 <Button className="h-12 flex-1" onClick={() => router.push("/caja")}>
@@ -188,13 +191,13 @@ export function PrintComanda({ orderId, onlyUnprinted }: { orderId: string; only
               </p>
 
               <Button variant="ghost" size="sm" onClick={() => window.print()}>
-                <Printer className="size-3.5" />
+                <Icono nombre="imprimir" />
                 Reimprimir esta comanda
               </Button>
             </>
           )}
         </div>
-      </div>
+      </ActionBar>
     </div>
   );
 }

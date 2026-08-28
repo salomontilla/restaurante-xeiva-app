@@ -100,19 +100,21 @@ export function PaymentForm({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between">
-        <span className="text-muted-foreground text-sm">Total a cobrar</span>
-        <span className="text-3xl font-bold tabular-nums">{formatMoney(total)}</span>
+        <span className="rotulo">Total a cobrar</span>
+        <span className="cifra-titular text-[2rem]">{formatMoney(total)}</span>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="flex flex-wrap gap-2">
         {(["efectivo", "transferencia", "mixto"] as const).map((option) => (
           <button
             key={option}
             type="button"
             onClick={() => setMethod(option)}
             className={cn(
-              "h-12 rounded-lg border text-sm font-medium capitalize",
-              method === option ? "border-primary bg-primary/10" : "hover:bg-accent",
+              "font-button h-12 min-w-[7rem] flex-1 rounded-[var(--r-sm)] border text-sm font-bold capitalize transition-colors",
+              method === option
+                ? "border-[var(--marca-500)] bg-[var(--marca-100)] text-[var(--marca-700)]"
+                : "border-border hover:bg-muted",
             )}
           >
             {option}
@@ -121,7 +123,7 @@ export function PaymentForm({
       </div>
 
       {method === "mixto" ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Label htmlFor="cash">Efectivo</Label>
             <Input
@@ -196,7 +198,14 @@ export function PaymentForm({
       ) : null}
 
       {missing !== 0 ? (
-        <p className={cn("text-sm font-medium", missing > 0 ? "text-destructive" : "text-amber-700")}>
+        <p
+          className={cn(
+            "flex items-center gap-2 rounded-[var(--r-sm)] px-4 py-3 text-sm font-semibold",
+            missing > 0
+              ? "bg-destructive/8 text-destructive"
+              : "bg-warning-surface text-warning",
+          )}
+        >
           {missing > 0
             ? `Faltan ${formatMoney(missing)} por cubrir.`
             : `Sobran ${formatMoney(-missing)}: el pago no puede exceder el total.`}

@@ -13,5 +13,5 @@ export const metadata = { title: "Mis mesas · Xeiva" };
 export default async function MeseroPage() {
   const profile = await requireRole(["mesero", "caja", "admin"]);
 
-  return <MeseroApp waiterId={profile.id} />;
+  return <MeseroApp waiterId={profile.id} waiterName={profile.full_name} />;
 }

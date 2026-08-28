@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
  */
 export function StatRow({ children }: { children: ReactNode }) {
   return (
-    <div className="bg-card border-border divide-border grid divide-y overflow-hidden rounded-xl border sm:grid-flow-col sm:auto-cols-fr sm:divide-x sm:divide-y-0">
+    <div className="tarjeta divide-border grid divide-y overflow-hidden sm:grid-flow-col sm:auto-cols-fr sm:divide-x sm:divide-y-0">
       {children}
     </div>
   );
@@ -51,15 +51,18 @@ export function StatTile({
   emphasis?: boolean;
 }) {
   return (
-    <div className={cn("flex flex-col gap-1 p-4", emphasis ? "bg-sunken" : undefined)}>
-      <span className="text-muted-foreground text-[0.7rem] font-semibold tracking-[0.08em] uppercase">
-        {label}
-      </span>
+    <div className={cn("flex flex-col gap-1.5 p-5", emphasis ? "bg-[var(--marca-50)]" : undefined)}>
+      <span className="rotulo">{label}</span>
       {/* `cifra-titular`: proporcional, no tabular. Ver globals.css. */}
-      <span className={cn("cifra-titular leading-none", emphasis ? "text-3xl" : "text-2xl")}>
+      <span
+        className={cn(
+          "cifra-titular",
+          emphasis ? "text-[2rem] text-[var(--marca-700)]" : "text-[1.625rem]",
+        )}
+      >
         {value}
       </span>
-      {hint ? <span className="text-muted-foreground text-xs">{hint}</span> : null}
+      <span className="text-muted-foreground min-h-4 text-xs">{hint ?? ""}</span>
     </div>
   );
 }
@@ -84,31 +87,31 @@ export function PaymentSplit({ cash, transfer }: { cash: number; transfer: numbe
   const cashPct = (cash / total) * 100;
 
   return (
-    <div className="viz-root flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {/* gap-[2px]: los dos rellenos no se tocan, para que el límite se lea aunque los
           colores se parezcan al imprimir en blanco y negro. */}
-      <div className="flex h-8 w-full gap-[2px] overflow-hidden rounded-md">
+      <div className="flex h-10 w-full gap-[3px] overflow-hidden rounded-full">
         <div
           className="transition-opacity hover:opacity-80"
-          style={{ width: `${cashPct}%`, backgroundColor: "var(--viz-series-1)" }}
+          style={{ width: `${cashPct}%`, backgroundColor: "var(--graf-1)" }}
           title={`Efectivo · ${formatMoney(cash)}`}
         />
         <div
           className="transition-opacity hover:opacity-80"
-          style={{ width: `${100 - cashPct}%`, backgroundColor: "var(--viz-series-2)" }}
+          style={{ width: `${100 - cashPct}%`, backgroundColor: "var(--graf-2)" }}
           title={`Transferencia · ${formatMoney(transfer)}`}
         />
       </div>
 
       <div className="flex flex-col gap-2 text-sm">
         <LegendRow
-          color="var(--viz-series-1)"
+          color="var(--graf-1)"
           label="Efectivo"
           value={formatMoney(cash)}
           pct={cashPct}
         />
         <LegendRow
-          color="var(--viz-series-2)"
+          color="var(--graf-2)"
           label="Transferencia"
           value={formatMoney(transfer)}
           pct={100 - cashPct}

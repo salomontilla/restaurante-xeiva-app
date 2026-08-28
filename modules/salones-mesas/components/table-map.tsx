@@ -158,6 +158,8 @@ function TableCard({ row }: { row: TableMapRow }) {
       href={`/caja/mesa/${row.table_id}`}
       className={cn(
         "flex min-h-28 flex-col justify-between gap-2 rounded-lg border p-3 transition-colors",
+        // Anillo de foco: sin él, con teclado no se ve en qué mesa estás.
+        "focus-visible:ring-ring focus-visible:ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         tableCardClasses(state),
       )}
     >

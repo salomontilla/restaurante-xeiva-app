@@ -1,6 +1,8 @@
 "use client";
 
 import { Field, FormDialog } from "@/components/layout/form-dialog";
+import type { ReactElement } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -8,10 +10,13 @@ import {
   createRoom,
   createTable,
   createTablesBulk,
+  setTableActive,
   updateRoom,
   updateTable,
 } from "../actions";
 import type { RestaurantTable, RoomWithTables } from "../queries";
+
+import { ToggleActive } from "./toggle-active";
 
 export function CreateRoomDialog() {
   return (
@@ -41,13 +46,21 @@ export function CreateRoomDialog() {
   );
 }
 
-export function EditRoomDialog({ room }: { room: RoomWithTables }) {
+export function EditRoomDialog({
+  room,
+  trigger,
+}: {
+  room: RoomWithTables;
+  trigger?: ReactElement;
+}) {
   return (
     <FormDialog
       trigger={
-        <Button variant="ghost" size="sm">
-          Editar
-        </Button>
+        trigger ?? (
+          <Button variant="ghost" size="sm">
+            Editar
+          </Button>
+        )
       }
       title={`Editar ${room.name}`}
       action={updateRoom}
@@ -73,13 +86,21 @@ export function EditRoomDialog({ room }: { room: RoomWithTables }) {
   );
 }
 
-export function CreateTableDialog({ roomId }: { roomId: string }) {
+export function CreateTableDialog({
+  roomId,
+  trigger,
+}: {
+  roomId: string;
+  trigger?: ReactElement;
+}) {
   return (
     <FormDialog
       trigger={
-        <Button variant="outline" size="sm">
-          Agregar mesa
-        </Button>
+        trigger ?? (
+          <Button variant="outline" size="sm">
+            Agregar mesa
+          </Button>
+        )
       }
       title="Nueva mesa"
       action={createTable}
@@ -112,13 +133,26 @@ export function CreateTableDialog({ roomId }: { roomId: string }) {
  * Montar un salón mesa por mesa es tedioso y es algo que se hace una sola vez al
  * configurar el local, así que existe la creación por rango.
  */
-export function BulkTablesDialog({ roomId }: { roomId: string }) {
+export function BulkTablesDialog({
+  roomId,
+  trigger,
+}: {
+  roomId: string;
+  trigger?: ReactElement;
+}) {
   return (
     <FormDialog
       trigger={
-        <Button variant="outline" size="sm">
-          Crear varias
-        </Button>
+        /*
+         * `ghost` y no `outline`: crear una numeración corrida se hace una vez, al montar
+         * el salón. Con el mismo peso que "Agregar mesa" —que es lo de todos los días—
+         * competían, y el encabezado del salón terminaba con cuatro controles iguales.
+         */
+        trigger ?? (
+          <Button variant="ghost" size="sm">
+            Crear varias
+          </Button>
+        )
       }
       title="Crear varias mesas"
       description="Crea una numeración corrida de una sola vez."
@@ -156,16 +190,46 @@ export function BulkTablesDialog({ roomId }: { roomId: string }) {
 export function EditTableDialog({
   table,
   roomId,
+  trigger,
+  occupied = false,
 }: {
   table: Pick<RestaurantTable, "id" | "label" | "seats" | "sort_order">;
   roomId: string;
+  /**
+   * Disparador propio. La pantalla de salones pasa la mesa entera, para que el
+   * recuadro sea el control en vez de arrastrar un botón "Editar" al lado.
+   */
+  trigger?: ReactElement;
+  /** Tiene un pedido abierto ahora mismo: no se puede dar de baja. */
+  occupied?: boolean;
 }) {
   return (
     <FormDialog
+      footer={
+        occupied ? (
+          /*
+           * El servidor ya rechaza esto, pero descubrirlo con un error DESPUÉS de haber
+           * decidido es peor que verlo antes. Se dice la razón, no solo que no se puede.
+           */
+          <p className="text-muted-foreground text-xs">
+            Esta mesa tiene un pedido abierto, así que no se puede dar de baja. Ciérralo
+            desde Caja primero.
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-muted-foreground text-xs">
+              Dar de baja la oculta a los meseros. No borra nada.
+            </p>
+            <ToggleActive id={table.id} active action={setTableActive} activeLabel="Dar de baja" />
+          </div>
+        )
+      }
       trigger={
-        <Button variant="ghost" size="sm">
-          Editar
-        </Button>
+        trigger ?? (
+          <Button variant="ghost" size="sm">
+            Editar
+          </Button>
+        )
       }
       title={`Editar mesa ${table.label}`}
       action={updateTable}

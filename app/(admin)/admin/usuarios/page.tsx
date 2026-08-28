@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -29,59 +28,57 @@ export default async function UsuariosPage() {
     <div className="flex flex-col gap-6">
       <AdminPageHeader href="/admin/usuarios" action={<CreateStaffDialog />} />
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nombre</TableHead>
-                <TableHead>Rol</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {staff.map((profile) => {
-                const isMe = profile.id === me?.id;
+      {/* Sin `Card`: `Table` ya trae borde y esquinas propias, y envolverla dibujaba
+          un segundo borde alrededor del primero. */}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nombre</TableHead>
+            <TableHead>Rol</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead className="text-right">Acciones</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {staff.map((profile) => {
+            const isMe = profile.id === me?.id;
 
-                return (
-                  <TableRow key={profile.id} className={profile.is_active ? undefined : "opacity-60"}>
-                    <TableCell className="font-medium">
-                      {profile.full_name}
-                      {isMe ? (
-                        <span className="text-muted-foreground ml-2 text-xs">(tú)</span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>{ROLE_LABEL[profile.role]}</TableCell>
-                    <TableCell>
-                      {profile.is_active ? (
-                        <Badge variant="secondary">Activo</Badge>
-                      ) : (
-                        <Badge variant="outline">De baja</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end">
-                        <RenameStaffDialog profile={profile} />
-                        <ResetPasswordDialog profile={profile} />
-                        {/* Nadie puede darse de baja a sí mismo: quedaría el
-                            restaurante sin admin y sin forma de recuperarlo. */}
-                        {isMe ? null : (
-                          <ToggleActive
-                            id={profile.id}
-                            active={profile.is_active}
-                            action={setStaffActive}
-                          />
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+            return (
+              <TableRow key={profile.id} className={profile.is_active ? undefined : "opacity-60"}>
+                <TableCell className="font-medium">
+                  {profile.full_name}
+                  {isMe ? (
+                    <span className="text-muted-foreground ml-2 text-xs">(tú)</span>
+                  ) : null}
+                </TableCell>
+                <TableCell>{ROLE_LABEL[profile.role]}</TableCell>
+                <TableCell>
+                  {profile.is_active ? (
+                    <Badge variant="secondary">Activo</Badge>
+                  ) : (
+                    <Badge variant="outline">De baja</Badge>
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end">
+                    <RenameStaffDialog profile={profile} />
+                    <ResetPasswordDialog profile={profile} />
+                    {/* Nadie puede darse de baja a sí mismo: quedaría el
+                        restaurante sin admin y sin forma de recuperarlo. */}
+                    {isMe ? null : (
+                      <ToggleActive
+                        id={profile.id}
+                        active={profile.is_active}
+                        action={setStaffActive}
+                      />
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
 
       <AdminNote>
         Dar de baja bloquea el acceso al instante, aunque la persona tenga la sesión

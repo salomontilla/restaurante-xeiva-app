@@ -151,6 +151,8 @@ export function TablesScreen({
                       /* min-h-24: objetivo táctil grande, para usar de pie y con prisa. */
                       className={cn(
                         "flex min-h-24 w-full flex-col items-start justify-between gap-2 rounded-lg border p-3 text-left transition-colors disabled:opacity-60",
+                        // Anillo de foco: sin él, con teclado no se ve en qué mesa estás.
+                        "focus-visible:ring-ring focus-visible:ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
                         tableCardClasses(state, state !== "ajena"),
                       )}
                     >

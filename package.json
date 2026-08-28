@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "check:tailwind": "node scripts/check-tailwind-classes.mjs",
     "test:offline": "vitest run",
     "test:auth": "node --env-file=.env.local tests/auth-guards.mjs",
     "test:admin": "node --env-file=.env.local tests/admin.mjs",

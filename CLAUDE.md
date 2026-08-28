@@ -176,15 +176,69 @@ significado, y el resultado era que ninguno se leía. Ahora:
 - **Verde en un control solo donde confirmar es literalmente "salió bien"**: hoy únicamente
   el botón que sella la comanda como impresa (`variant="success"`).
 
+**Interactivo vs informativo: cada uno tiene su firma, y ninguno usa la del otro.**
+Vive en `lib/interactive.ts`.
+
+| | Interactivo | Informativo |
+|---|---|---|
+| Hover | cambia de fondo | **no cambia** |
+| Foco | anillo visible con separación | no recibe foco |
+| Indicador | permanente si la superficie ENTERA es el objetivo | ninguno |
+
+El diagnóstico fue simétrico, y por eso confundía tanto: **lo que no era interactivo lo
+anunciaba, y lo que sí lo era se lo callaba.**
+- `TableRow` se iluminaba al pasar el mouse, pero ninguna fila del admin es clicable.
+  Un dato que reacciona como un botón es un dato que miente. El hover ahora es opcional
+  (`interactive`), para la tabla que algún día sí navegue.
+- El recuadro de una mesa —que abre un editor— no tenía anillo de foco. Con teclado no
+  había forma de ver dónde estabas. Las mesas de Caja y del mesero tenían el mismo hueco.
+
+**El indicador permanente importa por el táctil.** En un celular no hay hover ni cursor:
+sin un ícono visible, una superficie que es toda ella el objetivo no tiene NINGUNA señal.
+Por eso el recuadro de mesa lleva un lápiz tenue y las tarjetas de sección una flecha.
+
+**Tres niveles de superficie, y un elemento nunca repite el tratamiento de su bloque.**
+
+| Nivel | Token | Qué es | Tratamiento |
+|---|---|---|---|
+| 0 · página | `--workspace` | El suelo. Solo lo pisan bloques. | Fondo cálido, sin borde |
+| 1 · bloque | `--card` | Contiene un tema. | Blanco + borde de 1px + radio |
+| 2 · elemento | `--sunken` | Vive **dentro** de un bloque. | Hundido, **sin borde** |
+
+La regla del nivel 2 es la que hace que todo funcione: si un elemento lleva el mismo borde
+de un píxel y el mismo radio que su bloque, no se lee "dentro" sino "al lado". Por eso la
+pantalla parecía una lista plana de cajas iguales por más que se ajustara el color — el
+recuadro de una mesa, la tarjeta de una cifra y el bloque que las contenía eran el mismo
+objeto visual.
+
+Dos consecuencias prácticas:
+- **Una lista es UN bloque con filas divididas**, no un bloque por fila. Los salones de baja
+  eran una caja cada uno, lo que los presentaba como temas aparte en vez de como ítems de
+  la misma lista. Lo mismo la fila de cifras (`StatRow`).
+- **Una tabla no va dentro de una `Card`**: `Table` ya trae borde y esquinas propias, y
+  envolverla dibuja un segundo contenedor alrededor del primero.
+
+**Profundidad en el admin: `--workspace`.** La página era `--background` (#fefdfc) y las
+tarjetas `--card` (#ffffff) — dos blancos que no se distinguen, así que nada se separaba de
+nada por más borde de un píxel que se pusiera. El `<main>` del admin va sobre `bg-workspace`,
+un paso completo más oscuro, y con eso **cada tarjeta blanca se levanta sola**, sin sombras.
+En mesero y Caja no aplica: esas pantallas son casi a sangre y no tienen tarjetas que
+levantar.
+
 **La excepción: el panel de Admin.** La regla de arriba se escribió para mesero y Caja,
 donde leer mal un color cuesta comida. El admin es otro contexto —nadie lee estados de mesa
 ahí— y el color hace un trabajo distinto y legítimo: **decir en qué sección estás**. Cada
 sección tiene su acento (`modules/admin/sections.ts`), verificado para no confundirse con
 los tonos de estado: el más cercano queda a 48° del verde de "libre", y cada uno da ≥5:1
 sobre su propio tinte.
-El acento aparece en **dos sitios y nada más**: el recuadro del ícono y la sección activa de
-la navegación. Si se empieza a pintar tarjetas y botones con él, vuelve la colcha de retazos.
-Y no viaja solo: la sección activa lleva además subrayado y `aria-current`.
+El acento aparece en **tres sitios y nada más**: la banda del encabezado de la página, la
+tarjeta de esa sección en la portada, y la sección activa de la navegación. Botones,
+controles y contenido siguen sobre superficie neutra — si se empieza a pintar todo con él,
+vuelve la colcha de retazos.
+Estuvo confinado a un recuadro de 44px y no servía: técnicamente presente, visualmente
+inexistente en una pantalla de 1440px. Como banda por fin hace su trabajo. Texto sobre el
+tinte verificado: título ≥15.5:1, descripción ≥4.8:1.
+Y el color no viaja solo: la sección activa lleva además subrayado y `aria-current`.
 
 **El color nunca es el único canal.** Los tres estados quedan casi a la misma luminosidad
 (1.02–1.16:1 entre sí), así que para alguien con daltonismo son el mismo gris. Por eso toda
@@ -206,6 +260,25 @@ pantalla deja de ser accesible — no es decoración.
   eso se conserva. La separación entre salones la hacen el encabezado, una línea de un píxel
   y el espacio. Si no bastara, la vuelta barata es un punto de color junto al nombre en el
   encabezado —una señal, no cuatro—, no repintar las mesas.
+**Gramática de acción: el peso de un control dice su CONSECUENCIA, no su estética.**
+
+| Variante | Significado | Ejemplo |
+|---|---|---|
+| `default` | La acción que define la pantalla: crea o avanza. **Una** por pantalla o bloque. | "Nuevo salón", "Nueva cuenta" |
+| `outline` | Acción real y frecuente, pero no la principal. | "Agregar mesa", "Nueva categoría" |
+| `ghost` | Mantenimiento: poco frecuente, y su ausencia no bloquea nada. | "Editar", "Crear varias" |
+| `destructive` | Quita algo del alcance de otros. | "Dar de baja", "Anular" |
+| `selected` | **No es una acción**: dice qué está activo ahora. | Filtro de rango, chip de categoría |
+| `success` | Solo donde confirmar es literalmente "salió bien". | Sellar la comanda |
+
+El fallo que corrige: `Nuevo salón` (crea algo) y `Últimas 4` (un filtro seleccionado) se
+pintaban **idénticos** —relleno oscuro— aunque uno actúa y el otro solo informa. Por eso
+existe `selected`: relleno claro con borde marcado, nunca el relleno del primario. Lo mismo
+pasaba con `ToggleActive`: "dar de baja" y "reactivar" salían las dos en `ghost`, así que
+ocultar un salón a todos los meseros se veía como abrir un formulario.
+
+Si una pantalla necesita dos botones `default`, uno de los dos no es la acción principal.
+
 - **El botón relleno lleva borde propio**, y no es decoración: varios se ven deshabilitados en
   su estado normal ("Enviar" sin nada pendiente) y un relleno atenuado sin borde sobre blanco
   se lee como un hueco. Por lo mismo, **un botón deshabilitado dice por qué lo está** en su
@@ -319,6 +392,35 @@ hoy un placeholder: una "X" blanca sobre negro).
   del `render` (hay nueve usos con `Link`; nueve `nativeButton={false}` repetidos serían uno
   olvidado en el décimo). Lo que venga por props siempre manda sobre la deducción: si algún
   día se pasa un componente propio que sí pinta un `<button>`, hay que declararlo explícito.
+
+- **Una clase de Tailwind NUNCA va pegada a una interpolación.** El escáner extrae
+  candidatos del TEXTO del fuente; no evalúa código. Esto:
+  ```ts
+  return `border-occupied/30 bg-occupied-surface${hover}`;  // ← MAL
+  ```
+  no deja `bg-occupied-surface` como palabra suelta y **la utilidad no se genera**. El
+  token sigue en `:root`, así que no hay error de compilación, ni aviso de ESLint, ni nada
+  en consola: la mesa simplemente sale sin fondo.
+  Pasó de verdad y costó varias sesiones, porque el síntoma —"no veo los cambios"— apunta
+  a caché o al service worker, no a esto. Peor: sus hermanas `bg-success-surface` y
+  `bg-warning-surface` sí funcionaban, **de casualidad**, porque aparecían sueltas en otro
+  archivo. Un fallo que afecta a una de tres es el más difícil de leer.
+  La forma correcta es un arreglo de literales completos:
+  ```ts
+  return ["border-occupied/30", "bg-occupied-surface", hover].filter(Boolean).join(" ");
+  ```
+  `pnpm check:tailwind` (`scripts/check-tailwind-classes.mjs`) revisa todo el proyecto y
+  falla si aparece el patrón. Vale la pena correrlo cuando un estilo "no aparece".
+
+- **Los gráficos necesitan `viz-root` en el contenedor.** Los colores de serie viven en
+  esa clase, no en `:root`. Sin ella, `var(--viz-series-1)` no resuelve, el relleno queda
+  inválido y **las barras se dibujan invisibles**: ejes, rejilla y etiquetas aparecen, los
+  datos no. Es de los fallos más difíciles de leer porque el gráfico parece "vacío", que es
+  lo mismo que se ve cuando de verdad no hay datos.
+- **Los gráficos van con `isAnimationActive={false}`.** Recharts anima las barras creciendo
+  desde cero en cada carga. El admin se abre dentro de una tarea, no para ver una animación,
+  y además retrasa la lectura del dato. (De paso: si alguna vez una captura sale con el área
+  del gráfico vacía, puede ser solo que se tomó a mitad de la animación.)
 
 - **Antes de perseguir un bug visual, comprobar qué llega de verdad al navegador.** El orden
   que funcionó: `pnpm build` y revisar el CSS emitido → `curl` a la página y mirar las clases

@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/table";
 import { formatMoney } from "@/lib/money";
 import { JornadaBars, RankedBars } from "@/modules/ventas/components/charts";
-import { PaymentSplit, StatTile } from "@/modules/ventas/components/figures";
+import { PaymentSplit, StatRow, StatTile } from "@/modules/ventas/components/figures";
 import { AdminPageHeader } from "@/modules/admin/components/page-header";
 import { RangePicker } from "@/modules/ventas/components/range-picker";
 import {
@@ -75,7 +75,7 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
         </Card>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatRow>
             <StatTile label="Ventas" value={formatMoney(totals.gross_total)} emphasis />
             <StatTile label="Pedidos" value={String(totals.orders_count)} />
             <StatTile label="Ticket promedio" value={formatMoney(avgTicket)} />
@@ -84,7 +84,7 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
               value={String(by_day.length)}
               hint={by_day.length === 1 ? "una jornada" : "con ventas en el rango"}
             />
-          </div>
+          </StatRow>
 
           <Card>
             <CardHeader>
@@ -189,15 +189,14 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Por mesero</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {byWaiter.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Sin datos en este rango.</p>
-              ) : (
-                <Table>
+          <section className="flex flex-col gap-3">
+            <h2 className="font-heading text-base font-medium">Por mesero</h2>
+            {byWaiter.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Sin datos en este rango.</p>
+            ) : (
+              /* Sin `Card`: `Table` ya trae borde y esquinas propias, y envolverla
+                 dibujaba un segundo contenedor alrededor del primero. */
+              <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Mesero</TableHead>
@@ -218,10 +217,9 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
+              </Table>
+            )}
+          </section>
         </>
       )}
     </div>

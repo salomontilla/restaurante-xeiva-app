@@ -30,6 +30,8 @@ export type AdminSection = {
   tint: string;
   /** Color del ícono y del subrayado activo en la navegación. */
   ink: string;
+  /** Borde de la banda del encabezado, un paso más presente que el tinte. */
+  edge: string;
 };
 
 export const ADMIN_SECTIONS: AdminSection[] = [
@@ -40,6 +42,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     icon: LayoutGrid,
     tint: "bg-[oklch(0.955_0.030_195)]",
     ink: "text-[oklch(0.480_0.130_195)]",
+    edge: "border-[oklch(0.885_0.045_195)]",
   },
   {
     href: "/admin/menu",
@@ -48,6 +51,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     icon: BookOpen,
     tint: "bg-[oklch(0.955_0.030_320)]",
     ink: "text-[oklch(0.480_0.130_320)]",
+    edge: "border-[oklch(0.885_0.045_320)]",
   },
   {
     href: "/admin/usuarios",
@@ -56,6 +60,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     icon: Users,
     tint: "bg-[oklch(0.955_0.030_285)]",
     ink: "text-[oklch(0.480_0.130_285)]",
+    edge: "border-[oklch(0.885_0.045_285)]",
   },
   {
     href: "/admin/ventas",
@@ -64,6 +69,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     icon: TrendingUp,
     tint: "bg-[oklch(0.955_0.030_250)]",
     ink: "text-[oklch(0.480_0.130_250)]",
+    edge: "border-[oklch(0.885_0.045_250)]",
   },
 ];
 

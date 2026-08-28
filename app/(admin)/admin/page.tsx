@@ -2,9 +2,10 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { formatMoney } from "@/lib/money";
+import { BLOQUE_INTERACTIVO } from "@/lib/interactive";
 import { cn } from "@/lib/utils";
 import { ADMIN_SECTIONS } from "@/modules/admin/sections";
-import { StatTile } from "@/modules/ventas/components/figures";
+import { StatRow, StatTile } from "@/modules/ventas/components/figures";
 import { formatJornada, getAdminOverview } from "@/modules/ventas/queries";
 
 export const metadata = { title: "Administración · Xeiva" };
@@ -56,7 +57,7 @@ export default async function AdminPage() {
       {overview.lastJornada ? (
         <section className="flex flex-col gap-3">
           <SectionLabel>La última jornada</SectionLabel>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatRow>
             <StatTile
               label="Venta"
               value={formatMoney(overview.lastJornada.total)}
@@ -72,7 +73,7 @@ export default async function AdminPage() {
                   : 0,
               )}
             />
-          </div>
+          </StatRow>
         </section>
       ) : null}
 
@@ -84,19 +85,24 @@ export default async function AdminPage() {
             <Link
               key={section.href}
               href={section.href}
-              className="border-border hover:border-foreground/25 group flex items-start gap-4 rounded-xl border p-4 transition-colors"
+              className={cn(
+                BLOQUE_INTERACTIVO,
+                "group flex items-start gap-4 rounded-xl border p-5 hover:shadow-[0_1px_12px_-4px_oklch(0.2_0.02_50_/_0.25)]",
+                section.tint,
+                section.edge,
+              )}
             >
               {/*
-               * El color de la sección aparece AQUÍ y en la navegación, en ningún otro
-               * lado. Un acento por sección orienta; cuatro acentos repartidos por toda
-               * la tarjeta serían la colcha de retazos que quitamos del panel de Caja.
+               * La tarjeta ENTERA lleva el tinte de su sección, no un cuadrito de 44px.
+               * Con el acento confinado al ícono, el color estaba técnicamente presente
+               * y visualmente ausente en una pantalla de 1440px.
+               *
+               * El recuadro del ícono se invierte a blanco sobre el tinte: así sigue
+               * habiendo un punto de foco y el ícono no se pierde en su propio color.
                */}
               <span
                 aria-hidden
-                className={cn(
-                  "flex size-11 shrink-0 items-center justify-center rounded-xl",
-                  section.tint,
-                )}
+                className="bg-card flex size-11 shrink-0 items-center justify-center rounded-xl"
               >
                 <section.icon className={cn("size-5", section.ink)} />
               </span>

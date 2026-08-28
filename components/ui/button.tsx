@@ -11,22 +11,36 @@ const buttonVariants = cva(
     variants: {
       variant: {
         /*
-         * El boton principal es NEUTRO oscuro, no verde ni rojo.
+         * GRAMÁTICA DE ACCIÓN — el peso dice la CONSECUENCIA, no la estética.
          *
-         * Pasamos por las dos: rojo (el de la marca) chocaba con el rojo de anular una
-         * linea impresa, y verde funcionaba pero gastaba un tono que hace falta para
-         * decir "mesa libre". Con la interfaz en neutro, el color queda libre para
-         * significar UNA cosa: estado.
+         *   default      la acción que define la pantalla: crea o avanza. UNA por
+         *                pantalla o por bloque. Si hay dos, una de las dos no lo es.
+         *   outline      acción real y frecuente, pero no la principal.
+         *   ghost        mantenimiento: poco frecuente, y su ausencia no bloquea nada.
+         *   destructive  quita algo del alcance de otros (dar de baja, anular).
+         *   selected     NO es una acción: dice qué está activo ahora.
+         *   success      solo donde confirmar es literalmente "salió bien".
          *
-         * Un relleno oscuro se lee como "esta es la accion" sin ambiguedad, y ademas
-         * separa mejor de los secundarios que dos colores compitiendo.
+         * El primario es NEUTRO oscuro y no un color. Pasamos por rojo (chocaba con el
+         * rojo de anular) y por verde (gastaba un tono que hace falta para "mesa
+         * libre"). Con la interfaz neutra, el color queda libre para significar estado.
          *
-         * EL BORDE NO ES DECORACION: varios de estos botones se ven deshabilitados en su
-         * estado normal —"Enviar" sin nada pendiente— y un relleno atenuado sin borde
-         * sobre fondo blanco se lee como un hueco. Con borde propio conserva su silueta.
+         * EL BORDE NO ES DECORACIÓN: varios de estos botones se ven deshabilitados en
+         * su estado normal —"Enviar" sin nada pendiente— y un relleno atenuado sin
+         * borde sobre blanco se lee como un hueco.
          */
         default: "border-primary bg-primary text-primary-foreground hover:bg-primary/85",
-        /* Verde: SOLO donde confirmar es literalmente "quedo listo/correcto". */
+        /*
+         * Estado seleccionado de un grupo de opciones (filtros, segmentos, chips).
+         *
+         * Relleno CLARO con borde marcado, nunca el relleno oscuro del primario: un
+         * filtro activo no hace nada, solo informa. Pintarlo como acción principal era
+         * el error más visible del panel — "Últimas 4" y "Nuevo salón" eran el mismo
+         * botón para el ojo.
+         */
+        selected:
+          "border-foreground/40 bg-accent text-foreground font-semibold hover:bg-accent",
+        /* Verde: SOLO donde confirmar es literalmente "quedó listo/correcto". */
         success:
           "border-success bg-success text-success-foreground hover:bg-success/90",
         outline:

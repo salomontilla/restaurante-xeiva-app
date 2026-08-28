@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,6 +20,13 @@ const PRESETS = [
   { count: 12, label: "Últimas 12" },
 ];
 
+/**
+ * El rango activo usa `selected`, NO el relleno del primario.
+ *
+ * Antes se pintaba con `bg-primary`, así que "Últimas 4" —un filtro que solo dice qué
+ * estás viendo— se veía exactamente igual que "Nuevo salón", que crea algo. Era el
+ * error de jerarquía más visible del panel: el mismo peso para informar y para actuar.
+ */
 export function RangePicker({
   preset,
   from,
@@ -38,10 +46,8 @@ export function RangePicker({
             key={option.count}
             href={`/admin/ventas?ultimas=${option.count}`}
             className={cn(
-              "h-9 rounded-md border px-3 text-sm leading-9 font-medium",
-              preset === option.count
-                ? "border-primary bg-primary text-primary-foreground"
-                : "hover:bg-accent",
+              buttonVariants({ variant: preset === option.count ? "selected" : "outline" }),
+              "h-9 px-3",
             )}
           >
             {option.label}
@@ -52,8 +58,8 @@ export function RangePicker({
           <Link
             href={`/admin/ventas?ultimas=${totalJornadas}`}
             className={cn(
-              "h-9 rounded-md border px-3 text-sm leading-9 font-medium",
-              preset === totalJornadas ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
+              buttonVariants({ variant: preset === totalJornadas ? "selected" : "outline" }),
+              "h-9 px-3",
             )}
           >
             Todo ({totalJornadas})

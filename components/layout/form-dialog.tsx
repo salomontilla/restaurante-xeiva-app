@@ -39,6 +39,7 @@ export function FormDialog({
   description,
   action,
   submitLabel = "Guardar",
+  footer,
   children,
 }: {
   /** El shadcn de este proyecto usa Base UI, que compone con `render`, no con `asChild`. */
@@ -47,6 +48,15 @@ export function FormDialog({
   description?: string;
   action: FormAction;
   submitLabel?: string;
+  /**
+   * Acción secundaria al pie, típicamente "dar de baja".
+   *
+   * Va FUERA del `<form>` a propósito: un botón sin `type` dentro de un formulario es
+   * `submit` por defecto, así que dar de baja dispararía además el guardado. Aparte, es
+   * otra operación —no es enviar este formulario— y mezclarlas en el mismo `<form>` lo
+   * haría parecer que sí.
+   */
+  footer?: ReactNode;
   children: (errors: Record<string, string>) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -73,6 +83,8 @@ export function FormDialog({
         >
           {children}
         </DialogForm>
+
+        {footer ? <div className="border-border border-t pt-4">{footer}</div> : null}
       </DialogContent>
     </Dialog>
   );

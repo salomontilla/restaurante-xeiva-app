@@ -70,7 +70,10 @@ export function JornadaBars({
   const tickGap = data.length <= 12 ? 0 : Math.ceil(data.length / 10);
 
   return (
-    <ChartContainer config={CONFIG_JORNADA} className="aspect-auto h-64 w-full">
+    /* `viz-root` es OBLIGATORIO aquí: los colores de serie viven en esa clase, no en
+       `:root`. Sin ella `var(--viz-series-1)` no resuelve, el relleno queda inválido y
+       las barras se dibujan invisibles — ejes y etiquetas sí, datos no. */
+    <ChartContainer config={CONFIG_JORNADA} className="viz-root aspect-auto h-64 w-full">
       <BarChart data={data} margin={{ top: 24, right: 8, left: 8, bottom: 0 }}>
         {/* Rejilla recesiva y SÓLIDA: punteada se lee como "proyección" o "umbral". */}
         <CartesianGrid vertical={false} stroke="var(--viz-grid)" />
@@ -110,7 +113,14 @@ export function JornadaBars({
           }
         />
 
-        <Bar dataKey="total" radius={[4, 4, 0, 0]} maxBarSize={56}>
+        {/* Sin animación de entrada: el admin carga dentro de una tarea, y ver crecer
+            las barras en cada visita es decoración que además retrasa la lectura. */}
+        <Bar
+          dataKey="total"
+          radius={[4, 4, 0, 0]}
+          maxBarSize={56}
+          isAnimationActive={false}
+        >
           {data.map((point) => (
             <Cell
               key={point.date}
@@ -168,7 +178,7 @@ export function RankedBars({
   return (
     <ChartContainer
       config={CONFIG_RANKED}
-      className="aspect-auto w-full"
+      className="viz-root aspect-auto w-full"
       style={{ height }}
     >
       <BarChart
@@ -176,14 +186,15 @@ export function RankedBars({
         layout="vertical"
         margin={{ top: 0, right: 56, left: 0, bottom: 0 }}
       >
-        <CartesianGrid horizontal={false} stroke="var(--viz-grid)" />
+        {/* Sin rejilla: en un ranking las líneas verticales cruzan las barras y compiten
+            con ellas. Cada barra ya lleva su cifra al final, que es como se compara. */}
         <XAxis type="number" hide />
         <YAxis
           type="category"
           dataKey="display"
           tickLine={false}
           axisLine={false}
-          width={140}
+          width={170}
           tickMargin={8}
         />
 
@@ -204,7 +215,13 @@ export function RankedBars({
           }
         />
 
-        <Bar dataKey="value" fill="var(--color-value)" radius={[0, 4, 4, 0]} barSize={14}>
+        <Bar
+          dataKey="value"
+          fill="var(--color-value)"
+          radius={[0, 4, 4, 0]}
+          barSize={14}
+          isAnimationActive={false}
+        >
           {/* El valor al final de la barra: en un ranking se comparan cifras, no largos. */}
           <LabelList
             dataKey="value"

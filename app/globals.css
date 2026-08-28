@@ -21,6 +21,8 @@
   --color-occupied: var(--occupied);
   --color-occupied-foreground: var(--occupied-foreground);
   --color-occupied-surface: var(--occupied-surface);
+  --color-workspace: var(--workspace);
+  --color-sunken: var(--sunken);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -94,6 +96,24 @@
   --primary: oklch(0.255 0.012 45);
   --primary-foreground: oklch(0.99 0.003 60);
 
+  /*
+   * Superficie de trabajo del admin. La página en `--background` y las tarjetas en
+   * `--card` eran casi el mismo blanco (#fefdfc vs #ffffff): sin diferencia no hay
+   * profundidad, y toda la pantalla se lee plana por más borde que se le ponga.
+   * Este es un paso completo más oscuro, así que la tarjeta blanca se levanta sola.
+   */
+  --workspace: oklch(0.972 0.004 60);
+
+  /*
+   * Nivel 2: un elemento DENTRO de un bloque.
+   *
+   * Va hundido y SIN borde. La regla que hace que los niveles funcionen es que un
+   * elemento nunca repita el tratamiento de su bloque: con el mismo borde de un píxel y
+   * el mismo radio no se lee "dentro", se lee "al lado", y por eso la pantalla parecía
+   * una lista plana de cajas iguales sin importar cuántas veces se ajustara el color.
+   */
+  --sunken: oklch(0.955 0.005 60);
+
   --secondary: oklch(0.965 0.004 60);
   --secondary-foreground: oklch(0.28 0.012 45);
   --muted: oklch(0.968 0.003 60);
@@ -163,6 +183,9 @@
   --popover-foreground: oklch(0.975 0.003 60);
   --primary: oklch(0.93 0.01 55);
   --primary-foreground: oklch(0.24 0.012 45);
+  --workspace: oklch(0.155 0.006 50);
+  --sunken: oklch(0.255 0.008 50);
+
   --secondary: oklch(0.29 0.008 50);
   --secondary-foreground: oklch(0.975 0.003 60);
   --muted: oklch(0.29 0.008 50);

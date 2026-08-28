@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +13,32 @@ import { cn } from "@/lib/utils";
  * Estas dos son HTML y CSS, así que se renderizan en el servidor y no mandan nada.
  */
 
-/** Número grande. Cuando el dato ES el titular, no hay gráfico que valga más. */
+/**
+ * Fila de cifras: UN bloque con columnas divididas, no N cajas sueltas.
+ *
+ * Eran tres o cuatro tarjetas con el mismo borde, el mismo radio y el mismo fondo que
+ * las tarjetas de sección de al lado. Cuatro cajas idénticas compitiendo no tienen
+ * jerarquía: obligan a leer las cuatro para encontrar la que importa, y encima se
+ * confunden con los bloques que sí son otra cosa.
+ *
+ * Como un solo bloque, la fila se lee como una unidad —"así fue la jornada"— y las
+ * divisiones internas separan sin encajonar.
+ */
+export function StatRow({ children }: { children: ReactNode }) {
+  return (
+    <div className="bg-card border-border divide-border grid divide-y overflow-hidden rounded-xl border sm:grid-flow-col sm:auto-cols-fr sm:divide-x sm:divide-y-0">
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Una cifra dentro de `StatRow`.
+ *
+ * Sin borde ni fondo propios: el bloque ya contiene. `emphasis` levanta la cifra
+ * principal con fondo hundido, que es la única diferencia que hace falta — con cuatro
+ * cifras del mismo tamaño no hay nada que mirar primero.
+ */
 export function StatTile({
   label,
   value,
@@ -24,12 +51,7 @@ export function StatTile({
   emphasis?: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-1 rounded-lg border p-4",
-        emphasis ? "bg-muted/50" : "bg-card",
-      )}
-    >
+    <div className={cn("flex flex-col gap-1 p-4", emphasis ? "bg-sunken" : undefined)}>
       <span className="text-muted-foreground text-[0.7rem] font-semibold tracking-[0.08em] uppercase">
         {label}
       </span>

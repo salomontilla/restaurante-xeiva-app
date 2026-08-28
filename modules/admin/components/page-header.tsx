@@ -37,26 +37,38 @@ export function AdminPageHeader({
   const Icon = section.icon;
 
   return (
-    <div className="border-border flex flex-wrap items-start justify-between gap-4 border-b pb-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden
-          className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", section.tint)}
-        >
-          <Icon className={cn("size-5", section.ink)} />
-        </span>
+    /*
+     * El color de la sección en una BANDA, no en un cuadrito.
+     *
+     * El acento vivía solo en un recuadro de 44px: técnicamente presente, visualmente
+     * inexistente en una pantalla de 1440px. Como banda ocupa el ancho del encabezado y
+     * por fin hace su trabajo —decir en qué sección estás— sin invadir el contenido,
+     * que sigue sobre superficie neutra.
+     */
+    <div className={cn("rounded-xl border p-4 sm:p-5", section.tint, section.edge)}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden
+            className={cn(
+              "bg-card flex size-11 shrink-0 items-center justify-center rounded-xl",
+            )}
+          >
+            <Icon className={cn("size-5", section.ink)} />
+          </span>
 
-        <div className="min-w-0">
-          <h1 className="font-heading truncate text-xl font-semibold">
-            {title ?? section.label}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {description ?? section.description}
-          </p>
+          <div className="min-w-0">
+            <h1 className="font-heading truncate text-xl font-semibold">
+              {title ?? section.label}
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              {description ?? section.description}
+            </p>
+          </div>
         </div>
-      </div>
 
-      {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+        {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+      </div>
     </div>
   );
 }

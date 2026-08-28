@@ -365,7 +365,10 @@ function CategoryChip({
       onClick={onClick}
       className={cn(
         "h-10 shrink-0 rounded-full border px-4 text-sm font-medium",
-        active ? "bg-primary text-primary-foreground border-primary" : "bg-background",
+        // Seleccionado, no principal: filtra la carta, no agrega nada.
+        active
+          ? "border-foreground/40 bg-accent text-foreground font-semibold"
+          : "bg-background",
       )}
     >
       {children}

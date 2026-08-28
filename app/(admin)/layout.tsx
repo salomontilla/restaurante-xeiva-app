@@ -10,7 +10,11 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <>
       <AppHeader profile={profile} navSlot={<AdminNav />} />
-      <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-16 sm:p-6 sm:pb-20">{children}</main>
+      {/* `bg-workspace`: la superficie de trabajo va un paso más oscura que las tarjetas,
+          que es lo que las hace verse levantadas sin dibujarles una sombra. */}
+      <main className="bg-workspace flex-1">
+        <div className="mx-auto w-full max-w-6xl p-4 pb-16 sm:p-6 sm:pb-20">{children}</div>
+      </main>
     </>
   );
 }

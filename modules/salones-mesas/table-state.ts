@@ -36,27 +36,39 @@ export type MeseroTableState = TableState | "mia" | "ajena";
  * SIEMPRE. Si alguien quita esa etiqueta, la pantalla deja de ser accesible.
  */
 export function tableCardClasses(state: MeseroTableState, interactive = true): string {
-  const hover = interactive ? " hover:border-foreground/25" : "";
+  /*
+   * OJO: cada clase va como un literal COMPLETO y suelto en un arreglo. Nunca pegada a
+   * una interpolación, así:
+   *
+   *     return `bg-NOMBRE-surface` + interpolación;   // ← NO
+   *
+   * El escáner de Tailwind extrae candidatos del texto del fuente, y `bg-occupied-surface`
+   * pegado a `${` no queda como palabra suelta: la utilidad no se genera. El token sigue
+   * existiendo en `:root`, así que no hay error de compilación ni aviso — simplemente la
+   * mesa sale sin fondo. Ya pasó con `bg-occupied-surface`, y las otras tres se salvaron
+   * de casualidad porque aparecían sueltas en otro archivo.
+   */
+  const hover = interactive ? "hover:border-foreground/25" : "";
 
   switch (state) {
     case "libre":
-      return `border-success/30 bg-success-surface${hover}`;
+      return ["border-success/30", "bg-success-surface", hover].filter(Boolean).join(" ");
 
     case "por-imprimir":
       // Único caso con borde a tono pleno: es lo que exige actuar, y con todo lo demás
       // en un píxel tenue, ese borde ya destaca sin necesidad de anillo.
-      return `border-warning bg-warning-surface${hover}`;
+      return ["border-warning", "bg-warning-surface", hover].filter(Boolean).join(" ");
 
     case "mia":
     case "ocupada":
-      return `border-occupied/30 bg-occupied-surface${hover}`;
+      return ["border-occupied/30", "bg-occupied-surface", hover].filter(Boolean).join(" ");
 
     case "ajena":
       // Ocupada por otro mesero: sin color, porque no hay nada que hacer con ella.
       return "border-border bg-muted/60";
 
     default:
-      return `border-border bg-card${hover}`;
+      return ["border-border", "bg-card", hover].filter(Boolean).join(" ");
   }
 }
 

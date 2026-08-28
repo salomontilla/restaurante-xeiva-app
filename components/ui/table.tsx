@@ -52,12 +52,28 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   )
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+/**
+ * Fila de tabla.
+ *
+ * SIN hover por defecto. Lo tenía, y ninguna fila del admin es clicable: la fila se
+ * iluminaba al pasar el mouse prometiendo una acción que no existe. Un dato que
+ * reacciona como si fuera un botón es un dato que miente.
+ *
+ * Una tabla cuyas filas SÍ naveguen debe pedirlo con `interactive`, y entonces recibe
+ * la firma completa: hover, cursor y foco visible.
+ */
+function TableRow({
+  className,
+  interactive,
+  ...props
+}: React.ComponentProps<"tr"> & { interactive?: boolean }) {
   return (
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        interactive &&
+          "hover:bg-muted/50 focus-within:bg-muted/50 cursor-pointer",
         className
       )}
       {...props}

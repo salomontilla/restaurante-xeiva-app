@@ -138,7 +138,8 @@ export function SplitEditor({
                   className={cn(
                     "size-10 rounded-md border font-semibold",
                     assignment[item.id] === seq
-                      ? "border-primary bg-primary text-primary-foreground"
+                      // Seleccionado, no principal: dice a qué cuenta va la línea.
+                      ? "border-foreground/40 bg-accent text-foreground font-semibold"
                       : "hover:bg-accent",
                   )}
                 >

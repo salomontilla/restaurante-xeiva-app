@@ -17,6 +17,11 @@
 -- EL UMBRAL SON 6 HORAS y no es arbitrario: el restaurante cierra a las 5:00 PM y una
 -- jornada completa dura menos que eso. Una mesa que figura abierta más de seis horas no
 -- es una comida larga, es una mesa que nadie cerró.
+-- `drop ... if exists` y no `create view` a secas: una migración tiene que poder correr
+-- sobre una base que ya la tiene aplicada. Y no `create or replace view` porque ese exige
+-- que la lista de columnas sea idéntica, así que se rompería al agregar una columna.
+drop view if exists public.v_table_time_daily;
+
 create view public.v_table_time_daily
 with (security_invoker = on) as
 with duraciones as (

@@ -18,6 +18,7 @@
     "test:arqueo": "node --env-file=.env.local tests/arqueo.mjs",
     "test:ventas": "node --env-file=.env.local tests/ventas.mjs",
     "test:db": "psql \"$SUPABASE_DB_URL\" -f supabase/tests/flujo_completo.sql",
+    "test:migraciones": "node --env-file=.env.local -e \"require('child_process').execSync('sh scripts/check-migraciones.sh',{stdio:'inherit'})\"",
     "db:push": "supabase db push --db-url \"$SUPABASE_DB_URL\"",
     "db:seed": "psql \"$SUPABASE_DB_URL\" -f supabase/seed.sql",
     "gen:types": "supabase gen types typescript --db-url \"$SUPABASE_DB_URL\" --schema public > lib/db.types.ts.tmp && mv lib/db.types.ts.tmp lib/db.types.ts || (rm -f lib/db.types.ts.tmp; false)"

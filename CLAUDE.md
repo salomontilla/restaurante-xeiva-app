@@ -490,6 +490,23 @@ hoy un placeholder: una "X" blanca sobre negro).
   fuentes —lo que este celular escribió y lo que el servidor sabe— y ninguna de las dos
   cuenta la historia sola.
 
+- **Toda migración tiene que poder correr sobre una base que YA la tiene aplicada.**
+  `create view public.v_table_time_daily` sin más falló con `relation already exists` al
+  correr `db:push`. El problema no es que la vista existiera —eso es normal en un entorno
+  donde ya se probó— sino que el SQL no lo tolera. Se usa `create or replace function` /
+  `drop … if exists` + `create view`. (Para vistas, `create or replace view` NO basta:
+  exige que la lista de columnas sea idéntica, así que se rompe al agregar una columna.)
+  **Aplicar las migraciones a mano con `psql -f` no las registra** en
+  `supabase_migrations.schema_migrations`, así que `db:push` las reintenta después. Si se
+  aplica una a mano, hay que correr `db:push` igual para que quede registrada.
+  `pnpm test:migraciones` crea una base desechable y las aplica TODAS en orden. Es la
+  única forma de detectar esto: sobre la base de desarrollo los objetos ya existen y un
+  orden equivocado o una dependencia que falta pasan desapercibidos.
+  Ojo con la prueba: una base "vacía" **de Supabase** no es una base vacía de Postgres —
+  ya trae el esquema `auth`, los roles y la publicación `supabase_realtime`. Eso vive en
+  `supabase/tests/esqueleto_supabase.sql`; sin él la prueba mide el andamio, no las
+  migraciones.
+
 - **Antes de perseguir un bug visual, comprobar qué llega de verdad al navegador.** El orden
   que funcionó: `pnpm build` y revisar el CSS emitido → `curl` a la página y mirar las clases
   del HTML → `curl` al `.css` enlazado y buscar el token. Si el servidor manda lo correcto y

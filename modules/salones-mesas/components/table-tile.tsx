@@ -97,6 +97,7 @@ export function TableTile({
   state,
   stateText,
   figure,
+  tiempo,
   detail,
   insignia,
   href,
@@ -114,6 +115,14 @@ export function TableTile({
   stateText?: string;
   /** La cifra: el total abierto de la mesa. */
   figure?: ReactNode;
+  /**
+   * Cuánto lleva ocupada, ya formateado ("1 h 18"). Va junto a la cifra, con reloj.
+   *
+   * SIN COLOR a propósito: el ámbar ya significa "hay algo por imprimir" y el rojo
+   * "ocupada". Teñir una mesa lenta metería un cuarto significado sobre los mismos tres
+   * tonos y rompería el código de color de toda la app. El reloj y el número bastan.
+   */
+  tiempo?: string | null;
   /** Una línea más de contexto: mesero, cuántas cuentas, qué falta por enviar. */
   detail?: ReactNode;
   /** Píldora sobre el mueble, para lo urgente ("2 por enviar"). */
@@ -186,7 +195,16 @@ export function TableTile({
 
         {/* Las ranuras no colapsan: es lo que mantiene todas las fichas del mismo alto
             y los totales alineados entre columnas. */}
-        <span className="cifra min-h-[1.15rem] text-[0.8125rem]">{figure}</span>
+        <span className="flex min-h-[1.15rem] items-baseline justify-center gap-1.5">
+          <span className="cifra text-[0.8125rem]">{figure}</span>
+          {tiempo ? (
+            <span className="text-muted-foreground flex shrink-0 items-center gap-0.5 text-[0.6875rem] font-semibold tabular-nums">
+              <Icono nombre="reloj" tamano="0.9em" />
+              <span aria-hidden>{tiempo}</span>
+              <span className="sr-only">lleva {tiempo}</span>
+            </span>
+          ) : null}
+        </span>
         <span className="text-muted-foreground min-h-[0.95rem] w-full truncate text-[0.6875rem]">
           {detail}
         </span>

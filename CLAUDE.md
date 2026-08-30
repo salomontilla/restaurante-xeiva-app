@@ -106,6 +106,60 @@ llegan a Caja para imprimirse y enviarse a Cocina, y da a Caja y Admin control s
   en pantalla; no se imprime solo (la mayoría no lo pide y el rollo cuesta) ni queda
   escondido (quien lo pide lo pide en ese segundo). Se puede reimprimir después mientras
   exista la venta.
+- **Cuánto lleva ocupada cada mesa.** Caja lo ve en cada ficha del mapa y el mesero en
+  las suyas, junto a la cifra y con un reloj. Se cuenta desde `orders.opened_at` —el
+  primer plato— y no desde que el mesero toca la mesa: entre lo uno y lo otro pasan
+  segundos, y la segunda opción costaba una columna nueva.
+  **Se mide contra la hora del SERVIDOR, no contra el reloj del navegador.** `v_table_map`
+  devuelve `server_now` justamente para eso: restar una hora del servidor contra una del
+  navegador produce duraciones inventadas si la estación de Caja está desajustada, y con
+  un desfase grande salen negativas — una mesa de media hora mostraría «-3 h», que parece
+  un programa roto. El cliente calcula el desfase una vez y lo aplica a todo
+  (`modules/salones-mesas/tiempo-mesa.ts`). En el celular del mesero el desfase se guarda
+  junto al caché, porque `serverNow` y `cachedAt` se leyeron en el mismo instante y su
+  diferencia sigue valiendo por más viejo que sea el caché.
+  **El tiempo NO se pinta de color.** La tentación es teñir de ámbar una mesa lenta, pero
+  el ámbar ya significa "hay algo por imprimir" y el rojo "ocupada": un cuarto significado
+  sobre los mismos tres tonos rompe el código de color de toda la app. La señal es el
+  ícono de reloj y el número.
+  Más de un día se dice en días ("2 días") y no en horas: la mesa que nadie cerró es una
+  anomalía de operación, no una mesa larga, y debe leerse como algo que hay que revisar.
+- **Tiempo de mesa en el informe: MEDIANA, nunca promedio.** No es preferencia
+  estadística, son los datos: sobre los pedidos reales de la base el promedio da **1401
+  minutos (23 horas)** y la mediana **2 minutos**, porque cuatro pedidos quedaron abiertos
+  días enteros. Un promedio así no describe ninguna mesa: describe el olvido.
+  Se acompaña del **percentil 90** —qué tan largas son las largas—, porque la mediana sola
+  no lo cuenta.
+  **Las mesas sin cerrar se cuentan aparte, no se esconden.** Salen del cálculo (con
+  ellas dentro hasta el p90 se iba a 78 horas) pero tienen su propia cifra en pantalla:
+  es un problema de operación que el dueño necesita ver, no ruido que haya que tapar.
+  **El umbral son 6 horas y no es arbitrario**: el local cierra a las 5:00 PM y la jornada
+  entera dura menos que eso, así que una mesa abierta más tiempo no es una comida larga.
+  La cifra del rango es la **mediana de las medianas diarias**, no la de todos los pedidos
+  juntos: la pregunta es "cómo es un domingo normal", y así una jornada de sesenta mesas
+  no ahoga a una de ocho.
+- **Sin turno abierto no se toman mesas.** `claim_table` exige que haya una sesión de caja
+  abierta y devuelve `CAJA_CERRADA` si no la hay: el restaurante abre domingos y festivos,
+  y un martes cualquiera nadie debe poder entrar a escoger mesas. **El candado va en TOMAR
+  la mesa, no en enviar platos** — si bloqueara `submit_order`, Caja cerraría el arqueo a
+  las 5:00 con dos mesas todavía comiendo y esa comida no se podría registrar; impedir el
+  registro no la devuelve al plato, solo hace que se cobre mal. Lo que arrancó
+  legítimamente termina en paz.
+  **Solo aplica al mesero**: Caja y Admin conservan el paso, porque Caja necesita poder
+  tocar una mesa para arreglar un enredo aunque el arqueo ya esté cerrado.
+  El mesero lo ve ANTES de tocar: la pantalla consulta `caja_esta_abierta()` —un RPC que
+  devuelve solo el booleano, porque `cash_sessions` está cerrada a caja y admin y sus
+  montos no son asunto suyo— y muestra el aviso arriba. **Riesgo a tener presente**: si
+  Caja olvida abrir el arqueo un domingo, nadie puede trabajar; por eso el mensaje nombra
+  quién lo desbloquea y dónde.
+- **Salón fijado del mesero**: cada mesero atiende casi siempre el mismo salón, y con
+  tres o cuatro en pantalla el suyo puede quedar de tercero. Fijarlo lo sube al tope.
+  Vive en `localStorage` del celular con la clave del mesero (`modules/pedidos/salon-fijado.ts`),
+  no en la base: es una preferencia de ese aparato, no hay que sincronizarla y funciona
+  sin señal. Se lee con `useSyncExternalStore` —`localStorage` es literalmente un almacén
+  externo— para que el primer render ya traiga el valor y no haya parpadeo. Fijar uno
+  **no reordena los demás**: el mesero también los reconoce por su posición.
+
 - **Arqueo de caja**: al terminar la jornada, Caja cuadra el efectivo del cajón contra lo que el
   sistema esperaba. Reglas:
   - Se **abre** la caja registrando la **base** (fondo para vueltos) y se **cierra** contando el
@@ -421,6 +475,20 @@ hoy un placeholder: una "X" blanca sobre negro).
   desde cero en cada carga. El admin se abre dentro de una tarea, no para ver una animación,
   y además retrasa la lectura del dato. (De paso: si alguna vez una captura sale con el área
   del gráfico vacía, puede ser solo que se tomó a mitad de la animación.)
+
+- **`pnpm gen:types` truncaba `lib/db.types.ts` al fallar.** `cmd > archivo` vacía el
+  archivo ANTES de ejecutar el comando, así que un error de conexión dejaba el archivo de
+  tipos en cero bytes y el proyecto entero sin compilar — con un error que no menciona
+  para nada la base de datos. Ahora escribe a un temporal y solo reemplaza si el comando
+  salió bien.
+
+- **El borrador local no es la única verdad sobre una mesa.** La ficha del mesero decía
+  "Vacía" debajo de un total de $64.000: `progresoDelPedido` solo miraba el borrador de
+  IndexedDB, y en un celular recién estrenado ese borrador no existe aunque el servidor sí
+  tenga el pedido. Ahora `CachedTable` trae `openOrderItemsCount` de la vista y se usa
+  cuando no hay borrador local. **Regla general**: al pintar el estado de una mesa hay dos
+  fuentes —lo que este celular escribió y lo que el servidor sabe— y ninguna de las dos
+  cuenta la historia sola.
 
 - **Antes de perseguir un bug visual, comprobar qué llega de verdad al navegador.** El orden
   que funcionó: `pnpm build` y revisar el CSS emitido → `curl` a la página y mirar las clases

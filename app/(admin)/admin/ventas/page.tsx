@@ -12,11 +12,13 @@ import { JornadaBars, RankedBars } from "@/modules/ventas/components/charts";
 import { PaymentSplit, StatRow, StatTile } from "@/modules/ventas/components/figures";
 import { AdminPageHeader } from "@/modules/admin/components/page-header";
 import { RangePicker } from "@/modules/ventas/components/range-picker";
+import { formatearMinutos } from "@/modules/ventas/format";
 import {
   formatJornada,
   formatJornadaShort,
   getSalesByWaiter,
   getSalesSummary,
+  getTableTime,
   listJornadas,
   resolveRange,
 } from "@/modules/ventas/queries";
@@ -42,9 +44,10 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
     ultimas: typeof params.ultimas === "string" ? params.ultimas : undefined,
   });
 
-  const [summary, byWaiter] = await Promise.all([
+  const [summary, byWaiter, tableTime] = await Promise.all([
     getSalesSummary(from, to),
     getSalesByWaiter(from, to),
+    getTableTime(from, to),
   ]);
 
   const { totals, by_day, by_dining_room, top_items } = summary;
@@ -174,6 +177,105 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
               />
             </Section>
           </div>
+
+          {/*
+            * CUÁNTO DURAN LAS MESAS.
+            *
+            * MEDIANA Y NO PROMEDIO, y no es preferencia: con los datos de hoy el promedio
+            * da 23 horas y la mediana 2 minutos, porque unos pocos pedidos quedaron
+            * abiertos días enteros. El promedio describiría el olvido, no la mesa.
+            *
+            * Las mesas sin cerrar salen del cálculo pero NO se esconden: tienen su propia
+            * cifra, porque son un problema de operación que hay que ver.
+            */}
+          <Section
+            label="Tiempo de mesa"
+            meta={
+              tableTime.mesasMedidas === 0
+                ? "sin datos"
+                : `${tableTime.mesasMedidas} ${tableTime.mesasMedidas === 1 ? "mesa" : "mesas"}`
+            }
+            className="aparecer"
+            style={{ animationDelay: "200ms" }}
+            plano
+          >
+            {tableTime.mesasMedidas === 0 ? (
+              <p className="text-muted-foreground py-4 text-center text-sm">
+                Todavía no hay mesas cerradas en este rango.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-3">
+                <StatRow>
+                  <StatTile
+                    label="Mesa típica"
+                    value={formatearMinutos(tableTime.medianaMin)}
+                    hint="la mitad dura menos que esto"
+                    emphasis
+                  />
+                  <StatTile
+                    label="Las más largas"
+                    value={formatearMinutos(tableTime.p90Min)}
+                    hint="9 de cada 10 no pasan de aquí"
+                  />
+                  <StatTile
+                    label="Sin cerrar"
+                    value={String(tableTime.mesasSinCerrar)}
+                    hint={
+                      tableTime.mesasSinCerrar === 0
+                        ? "ninguna quedó abierta"
+                        : "quedaron abiertas más de 6 h"
+                    }
+                  />
+                </StatRow>
+
+                {tableTime.mesasSinCerrar > 0 ? (
+                  <p className="text-muted-foreground text-xs">
+                    Una mesa abierta más de seis horas dura más que la jornada entera, así
+                    que no se cerró al cobrar. No entra en las cifras de arriba —arrastraría
+                    el resultado— pero conviene revisar por qué pasó.
+                  </p>
+                ) : null}
+
+                {/* La tabla equivalente: el gráfico enriquece, nunca es la única forma de
+                    leer un valor. */}
+                <details className="text-sm">
+                  <summary className="text-muted-foreground cursor-pointer">
+                    Ver por jornada
+                  </summary>
+                  <Table className="mt-2">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Jornada</TableHead>
+                        <TableHead className="text-right">Mesas</TableHead>
+                        <TableHead className="text-right">Típica</TableHead>
+                        <TableHead className="text-right">Las más largas</TableHead>
+                        <TableHead className="text-right">Sin cerrar</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {tableTime.porJornada.map((dia) => (
+                        <TableRow key={dia.business_date}>
+                          <TableCell className="capitalize">
+                            {formatJornada(dia.business_date)}
+                          </TableCell>
+                          <TableCell className="text-right">{dia.mesas_medidas}</TableCell>
+                          <TableCell className="text-right">
+                            {formatearMinutos(dia.mediana_min)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {formatearMinutos(dia.p90_min)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {dia.mesas_sin_cerrar > 0 ? dia.mesas_sin_cerrar : "—"}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </details>
+              </div>
+            )}
+          </Section>
 
           <Section
             label="Platos más vendidos"

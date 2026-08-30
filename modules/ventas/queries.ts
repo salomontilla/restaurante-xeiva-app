@@ -2,6 +2,8 @@ import "server-only";
 
 import { getServerClient } from "@/lib/supabase/server";
 
+import { mediana } from "./format";
+
 /**
  * Consultas de ventas.
  *
@@ -191,5 +193,68 @@ export async function getAdminOverview(): Promise<AdminOverview> {
           orders: Number(lastDay.data.orders_count ?? 0),
         }
       : null,
+  };
+}
+
+export type TableTimeDay = {
+  business_date: string;
+  mesas_medidas: number;
+  mesas_sin_cerrar: number;
+  mediana_min: number | null;
+  p90_min: number | null;
+};
+
+export type TableTime = {
+  porJornada: TableTimeDay[];
+  /** Mediana de las medianas diarias: la jornada típica, no el pedido típico. */
+  medianaMin: number | null;
+  p90Min: number | null;
+  mesasMedidas: number;
+  mesasSinCerrar: number;
+};
+
+/**
+ * Cuánto duran las mesas en un rango de jornadas.
+ *
+ * MEDIANA Y NO PROMEDIO. Con los datos reales de hoy el promedio da 23 horas y la mediana
+ * 2 minutos: cuatro pedidos que nadie cerró arrastran el promedio a un número que no
+ * describe a ninguna mesa. La vista ya excluye del cálculo las que pasan de seis horas
+ * —más que la jornada completa— y las cuenta aparte, porque son un problema de operación
+ * que el dueño necesita ver, no ruido que haya que esconder.
+ */
+export async function getTableTime(from: string, to: string): Promise<TableTime> {
+  const supabase = await getServerClient();
+
+  const { data, error } = await supabase
+    .from("v_table_time_daily")
+    .select("business_date, mesas_medidas, mesas_sin_cerrar, mediana_min, p90_min")
+    .gte("business_date", from)
+    .lte("business_date", to)
+    .order("business_date", { ascending: true });
+
+  if (error) throw new Error(`No se pudo cargar el tiempo de mesa: ${error.message}`);
+
+  const porJornada: TableTimeDay[] = (data ?? []).map((row) => ({
+    business_date: row.business_date!,
+    mesas_medidas: Number(row.mesas_medidas ?? 0),
+    mesas_sin_cerrar: Number(row.mesas_sin_cerrar ?? 0),
+    mediana_min: row.mediana_min === null ? null : Number(row.mediana_min),
+    p90_min: row.p90_min === null ? null : Number(row.p90_min),
+  }));
+
+  /*
+   * La cifra del rango es la mediana de las MEDIANAS diarias, no la de todos los pedidos
+   * juntos. Así una jornada de sesenta mesas no ahoga a una de ocho: la pregunta del
+   * dueño es "cómo es un domingo normal", y cada domingo pesa lo mismo.
+   */
+  const medianas = porJornada.map((d) => d.mediana_min).filter((n): n is number => n !== null);
+  const p90s = porJornada.map((d) => d.p90_min).filter((n): n is number => n !== null);
+
+  return {
+    porJornada,
+    medianaMin: mediana(medianas),
+    p90Min: mediana(p90s),
+    mesasMedidas: porJornada.reduce((n, d) => n + d.mesas_medidas, 0),
+    mesasSinCerrar: porJornada.reduce((n, d) => n + d.mesas_sin_cerrar, 0),
   };
 }

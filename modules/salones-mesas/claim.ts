@@ -3,9 +3,16 @@ import { isNetworkError, reportReachable, reportUnreachable } from "@/modules/of
 
 import { refreshTablesCache } from "./tables-cache";
 
-export type ClaimResult =
-  | { ok: true }
-  | { ok: false; code: "TABLE_TAKEN" | "NOT_FOUND" | "FORBIDDEN" | "OFFLINE" | "ERROR"; message: string };
+export type ClaimCode =
+  | "TABLE_TAKEN"
+  | "NOT_FOUND"
+  | "FORBIDDEN"
+  /** No hay turno: Caja todavía no ha abierto el arqueo del día. */
+  | "CAJA_CERRADA"
+  | "OFFLINE"
+  | "ERROR";
+
+export type ClaimResult = { ok: true } | { ok: false; code: ClaimCode; message: string };
 
 /**
  * El mesero toma una mesa libre.
@@ -17,6 +24,10 @@ export type ClaimResult =
  *
  * Todo lo demás —agregar platos a una mesa que ya es suya, enviar, consultar la carta—
  * sí funciona sin señal.
+ *
+ * El servidor además exige que haya una caja abierta (`CAJA_CERRADA`): sin turno no se
+ * empieza a atender. Ese candado NO alcanza a enviar platos — una mesa que ya arrancó
+ * termina en paz aunque Caja cierre el arqueo con gente todavía comiendo.
  */
 export async function claimTable(tableId: string): Promise<ClaimResult> {
   try {
@@ -35,11 +46,14 @@ export async function claimTable(tableId: string): Promise<ClaimResult> {
     const result = data as { ok: boolean; code: string | null } | null;
 
     if (!result?.ok) {
-      const code = (result?.code ?? "ERROR") as "TABLE_TAKEN" | "NOT_FOUND" | "FORBIDDEN";
+      const code = (result?.code ?? "ERROR") as ClaimCode;
       const messages: Record<string, string> = {
         TABLE_TAKEN: "Otro mesero tomó esta mesa primero.",
         NOT_FOUND: "Esta mesa ya no existe.",
         FORBIDDEN: "No tienes permiso para tomar mesas.",
+        // El mensaje nombra la salida, no solo el problema: quién lo desbloquea y dónde.
+        CAJA_CERRADA:
+          "Todavía no hay turno abierto. Caja tiene que abrir la caja desde Arqueo para que puedas empezar.",
       };
       // Refrescar deja el celular viendo quién la tiene ahora, no un estado viejo.
       await refreshTablesCache();

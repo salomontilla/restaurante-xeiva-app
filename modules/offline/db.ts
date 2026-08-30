@@ -120,6 +120,26 @@ export type CachedTable = {
   assignedWaiterName: string | null;
   openOrderId: string | null;
   openOrderTotal: number | null;
+  /** Desde cuándo está ocupada. Hora del SERVIDOR. */
+  openOrderOpenedAt: string | null;
+  /**
+   * Cuántos platos vivos tiene el pedido SEGÚN EL SERVIDOR.
+   *
+   * No siempre coincide con el borrador local, y esa diferencia es información: en un
+   * celular recién estrenado el borrador está vacío aunque la mesa lleve cuatro platos.
+   * Sin este dato la ficha decía "Vacía" junto a un total de $64.000.
+   */
+  openOrderItemsCount: number;
+  /**
+   * La hora del servidor en el momento de cachear.
+   *
+   * Va junto a `cachedAt` —la hora del NAVEGADOR en ese mismo instante— y las dos
+   * juntas son lo que permite medir duraciones sin confiar en el reloj del celular:
+   * la diferencia entre ambas es el desfase, y se capturó cuando los dos relojes se
+   * leyeron a la vez. Guardar solo la hora del servidor no serviría: al leerla del
+   * caché diez minutos después ya no diría nada.
+   */
+  serverNow: string | null;
   cachedAt: string;
 };
 

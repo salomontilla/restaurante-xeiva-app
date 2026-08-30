@@ -10,3 +10,38 @@ export function compactMoney(value: number): string {
   }
   return `$${Math.round(value)}`;
 }
+
+/**
+ * La mediana de una lista de números. Con un número par de elementos, el promedio de los
+ * dos del medio.
+ *
+ * Se usa en vez del promedio en todo lo que mide tiempo de mesa: con los datos reales el
+ * promedio da 23 horas y la mediana 2 minutos, porque unos pocos pedidos que nadie cerró
+ * arrastran la suma. La mediana describe la mesa; el promedio describe el olvido.
+ */
+export function mediana(valores: number[]): number | null {
+  if (valores.length === 0) return null;
+
+  // Se ordena una copia: quien llama no espera que su arreglo cambie de orden.
+  const ordenados = [...valores].sort((a, b) => a - b);
+  const medio = Math.floor(ordenados.length / 2);
+
+  return ordenados.length % 2 === 1
+    ? ordenados[medio]
+    : Math.round((ordenados[medio - 1] + ordenados[medio]) / 2);
+}
+
+/**
+ * `95` → `"1 h 35"`.
+ *
+ * Mismo formato que el cronómetro de las mesas (`tiempo-mesa.ts`) para que las dos
+ * pantallas se lean igual: el dueño ve "1 h 05" en Caja y "1 h 05" en el informe.
+ */
+export function formatearMinutos(minutos: number | null): string {
+  if (minutos === null) return "—";
+  if (minutos < 1) return "menos de 1 min";
+  if (minutos < 60) return `${Math.round(minutos)} min`;
+
+  const horas = Math.floor(minutos / 60);
+  return `${horas} h ${String(Math.round(minutos % 60)).padStart(2, "0")}`;
+}

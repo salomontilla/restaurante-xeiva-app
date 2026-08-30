@@ -848,6 +848,7 @@ export type Database = {
           open_order_status: Database["public"]["Enums"]["order_status"] | null
           open_order_total: number | null
           seats: number | null
+          server_now: string | null
           sort_order: number | null
           table_id: string | null
           table_label: string | null
@@ -869,6 +870,16 @@ export type Database = {
           },
         ]
       }
+      v_table_time_daily: {
+        Row: {
+          business_date: string | null
+          mediana_min: number | null
+          mesas_medidas: number | null
+          mesas_sin_cerrar: number | null
+          p90_min: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       add_cash_movement: {
@@ -887,6 +898,7 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["user_role"]
       }
+      caja_esta_abierta: { Args: never; Returns: boolean }
       can_edit_order: { Args: { p_order_id: string }; Returns: boolean }
       can_view_order: { Args: { p_order_id: string }; Returns: boolean }
       claim_table: { Args: { p_table_id: string }; Returns: Json }

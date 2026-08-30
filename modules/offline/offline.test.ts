@@ -35,6 +35,9 @@ const TABLE = {
   assignedWaiterName: "Juan",
   openOrderId: null,
   openOrderTotal: null,
+  openOrderOpenedAt: null,
+  openOrderItemsCount: 0,
+  serverNow: null,
   cachedAt: new Date().toISOString(),
 };
 

@@ -17,7 +17,7 @@ export async function refreshTablesCache(): Promise<CachedTable[]> {
     const { data, error } = await getBrowserClient()
       .from("v_table_map")
       .select(
-        "table_id, table_label, seats, sort_order, dining_room_id, dining_room_name, dining_room_sort_order, assigned_waiter_id, assigned_waiter_name, open_order_id, open_order_total",
+        "table_id, table_label, seats, sort_order, dining_room_id, dining_room_name, dining_room_sort_order, assigned_waiter_id, assigned_waiter_name, open_order_id, open_order_total, open_order_opened_at, items_count, server_now",
       );
 
     if (error) {
@@ -40,6 +40,11 @@ export async function refreshTablesCache(): Promise<CachedTable[]> {
       assignedWaiterName: row.assigned_waiter_name,
       openOrderId: row.open_order_id,
       openOrderTotal: row.open_order_total,
+      openOrderOpenedAt: row.open_order_opened_at,
+      openOrderItemsCount: row.items_count ?? 0,
+      // `server_now` y `cachedAt` se leen en el mismo instante: su diferencia es el
+      // desfase entre el reloj del servidor y el de este celular.
+      serverNow: row.server_now,
       cachedAt,
     }));
 

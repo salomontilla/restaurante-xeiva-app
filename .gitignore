@@ -46,3 +46,4 @@ public/sw.js.map
 public/swe-worker-*.js
 
 .claude
+lib/db.types.ts.tmp

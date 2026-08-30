@@ -10,9 +10,13 @@ import { Icono } from "@/components/ui/icon";
 import { formatMoney } from "@/lib/money";
 import { db, type CachedTable, type Draft } from "@/modules/offline/db";
 import { useOffline } from "@/modules/offline/offline-provider";
+import { useTurno } from "@/modules/arqueo/turno";
 import { claimTable } from "@/modules/salones-mesas/claim";
 import { TableTile } from "@/modules/salones-mesas/components/table-tile";
 import { TABLE_STATE_LABEL, type MeseroTableState } from "@/modules/salones-mesas/table-state";
+import { formatearDuracion, useReloj } from "@/modules/salones-mesas/tiempo-mesa";
+
+import { ordenarConFijadoPrimero, useSalonFijado } from "../salon-fijado";
 
 function stateOf(table: CachedTable, waiterId: string): MeseroTableState {
   if (table.assignedWaiterId === waiterId) return "mia";
@@ -30,6 +34,11 @@ function stateOf(table: CachedTable, waiterId: string): MeseroTableState {
  *   · ajena   → la ve, no la toca (gris, con el nombre de quien la atiende)
  *
  * Se lee de IndexedDB, así que funciona sin señal con lo último que se alcanzó a traer.
+ *
+ * SIN TURNO ABIERTO no se puede tomar ninguna mesa. El servidor ya lo impide
+ * (`claim_table` devuelve `CAJA_CERRADA`), pero la pantalla lo dice ANTES de que el
+ * mesero toque: descubrirlo con un error después de haber estirado la mano es la peor
+ * versión de una regla. Lo que ya está abierto se sigue trabajando con normalidad.
  */
 export function TablesScreen({
   waiterId,
@@ -40,12 +49,26 @@ export function TablesScreen({
 }) {
   const { status, refresh } = useOffline();
   const [claiming, setClaiming] = useState<string | null>(null);
+  const { turno } = useTurno(status);
+  const { salonFijado, alternar } = useSalonFijado(waiterId);
+
+  /*
+   * Solo se bloquea cuando se SABE que no hay turno. Sin señal manda el aviso de
+   * conexión, que ya existe y es más preciso: sin red tampoco se podía tomar una mesa.
+   */
+  const sinTurno = turno === "cerrado" && status !== "offline";
 
   const tables = useLiveQuery(() => db.myTables.toArray(), [], undefined);
 
   // Los borradores locales son los que saben qué falta por enviar: esa información no
   // existe en el servidor todavía, justamente porque no se ha enviado.
   const drafts = useLiveQuery(() => db.drafts.toArray(), [], undefined);
+
+  /*
+   * Antes de los early returns: los hooks no pueden llamarse condicionalmente. El reloj
+   * solo corre si el mesero tiene alguna mesa abierta que contar.
+   */
+  const ahora = useReloj((tables ?? []).some((t) => t.assignedWaiterId === waiterId));
 
   if (tables === undefined) {
     return (
@@ -76,8 +99,12 @@ export function TablesScreen({
     );
   }
 
-  const rooms = [...new Map(tables.map((t) => [t.roomId, t])).values()].sort(
-    (a, b) => a.roomSortOrder - b.roomSortOrder || a.roomName.localeCompare(b.roomName),
+  const rooms = ordenarConFijadoPrimero(
+    [...new Map(tables.map((t) => [t.roomId, t])).values()].sort(
+      (a, b) => a.roomSortOrder - b.roomSortOrder || a.roomName.localeCompare(b.roomName),
+    ),
+    (room) => room.roomId,
+    salonFijado,
   );
 
   async function onTableClick(table: CachedTable) {
@@ -90,6 +117,17 @@ export function TablesScreen({
         table.assignedWaiterName
           ? `${table.roomName} · Mesa ${table.tableLabel} la está atendiendo ${table.assignedWaiterName}.`
           : `${table.roomName} · Mesa ${table.tableLabel} ya tiene un pedido abierto.`,
+      );
+      return;
+    }
+
+    /*
+     * Se avisa aquí también, y no solo en la píldora de arriba: con la lista larga, el
+     * aviso puede haber quedado fuera de pantalla cuando el dedo llega a la mesa.
+     */
+    if (sinTurno) {
+      toast.error(
+        "Todavía no hay turno abierto. Caja tiene que abrir la caja desde Arqueo.",
       );
       return;
     }
@@ -136,6 +174,31 @@ export function TablesScreen({
               : `${misMesas} mesas abiertas`
         }
       >
+        {/*
+         * El aviso de turno va PRIMERO: mientras no haya caja abierta, nada de lo demás
+         * se puede empezar, así que es lo único que importa de esta pantalla.
+         */}
+        {sinTurno ? (
+          <p
+            role="status"
+            className="border-warning/45 bg-warning-surface flex items-center gap-3 rounded-[var(--r-md)] border px-4 py-3"
+          >
+            <span
+              aria-hidden
+              className="bg-warning text-warning-foreground flex size-9 shrink-0 items-center justify-center rounded-full"
+            >
+              <Icono nombre="candado" tamano="1.1rem" />
+            </span>
+            <span className="text-sm leading-snug">
+              <strong className="text-warning">Todavía no hay turno abierto</strong>{" "}
+              <span className="text-muted-foreground">
+                · Caja tiene que abrir la caja desde Arqueo para que puedas empezar. Las
+                mesas que ya tengas abiertas se siguen trabajando normal.
+              </span>
+            </span>
+          </p>
+        ) : null}
+
         {porEnviar > 0 ? (
           <p
             role="status"
@@ -169,6 +232,25 @@ export function TablesScreen({
             key={room.roomId}
             label={room.roomName}
             meta={`${roomTables.filter((t) => t.assignedWaiterId === waiterId).length} tuyas`}
+            action={
+              /*
+               * Fijar sube este salón al tope y ahí se queda. Cada mesero atiende casi
+               * siempre el mismo, y con tres o cuatro en pantalla el suyo puede quedar
+               * de tercero: cada vez que vuelve tiene que bajar a buscarlo.
+               *
+               * La chincheta cambia de FORMA —contorno a relleno—, no solo de color: el
+               * estado no puede depender de un tono.
+               */
+              <Button
+                variant={salonFijado === room.roomId ? "tonal" : "ghost"}
+                size="sm"
+                onClick={() => alternar(room.roomId)}
+                aria-pressed={salonFijado === room.roomId}
+              >
+                <Icono nombre={salonFijado === room.roomId ? "fijado" : "fijar"} />
+                {salonFijado === room.roomId ? "Fijado" : "Fijar"}
+              </Button>
+            }
           >
             <ul className="rejilla-mesas">
               {roomTables.map((table) => {
@@ -194,8 +276,26 @@ export function TablesScreen({
                             : undefined
                       }
                       figure={mia && table.openOrderTotal ? formatMoney(table.openOrderTotal) : null}
+                      /*
+                       * El desfase sale del par que se guardó junto: la hora del
+                       * servidor y la del celular, leídas en el mismo refresco. Sin él,
+                       * un celular con la hora corrida mostraría duraciones inventadas.
+                       */
+                      tiempo={
+                        mia
+                          ? formatearDuracion(
+                              table.openOrderOpenedAt,
+                              desfaseCacheado(table),
+                              ahora,
+                            )
+                          : null
+                      }
                       /* Si ya lo dice la píldora de arriba, aquí no se repite. */
-                      detail={mia && pendientes === 0 ? progresoDelPedido(draft) : null}
+                      detail={
+                        mia && pendientes === 0
+                          ? progresoDelPedido(draft, table.openOrderItemsCount)
+                          : null
+                      }
                       /*
                        * Lo que exige algo del mesero sube a la píldora sobre el mueble.
                        * "En cocina" y "En Caja" son informativos y se quedan abajo, en
@@ -231,9 +331,23 @@ export function TablesScreen({
  *
  * Se muestra el estado MENOS avanzado que quede pendiente: es el que todavía puede
  * requerir algo del mesero.
+ *
+ * `itemsEnServidor` NO es redundante con el borrador. Cuando el mesero entra desde otro
+ * celular, o borró los datos, el borrador local está vacío aunque la mesa lleve cuatro
+ * platos. Sin este dato la ficha decía "Vacía" debajo de un total de $64.000 — dos cosas
+ * que no pueden ser ciertas a la vez.
  */
-function progresoDelPedido(draft: Draft | undefined): string {
-  if (!draft || draft.items.length === 0) return "Vacía";
+function progresoDelPedido(draft: Draft | undefined, itemsEnServidor: number): string {
+  if (!draft || draft.items.length === 0) {
+    /*
+     * El servidor sabe de platos que este celular todavía no bajó. Se dice lo que hay,
+     * no "Vacía": al abrir la mesa se sincroniza y aparecen.
+     */
+    if (itemsEnServidor > 0) {
+      return `${itemsEnServidor} ${itemsEnServidor === 1 ? "plato" : "platos"}`;
+    }
+    return "Vacía";
+  }
 
   const porEnviar = draft.items.filter((i) => i.syncedAt === null).length;
   if (porEnviar > 0) return `${porEnviar} por enviar`;
@@ -243,4 +357,18 @@ function progresoDelPedido(draft: Draft | undefined): string {
 
   const enCocina = draft.items.filter((i) => i.printedAt !== null).length;
   return `${enCocina} en cocina`;
+}
+
+/**
+ * El desfase entre el reloj del servidor y el de este celular, en milisegundos.
+ *
+ * Las dos horas se guardaron en el mismo refresco del caché, así que su diferencia sigue
+ * siendo válida por más viejo que sea el caché — que es justo lo que hace falta cuando
+ * el mesero lleva rato sin señal.
+ */
+function desfaseCacheado(table: CachedTable): number {
+  if (!table.serverNow) return 0;
+  const servidor = Date.parse(table.serverNow);
+  const celular = Date.parse(table.cachedAt);
+  return Number.isFinite(servidor) && Number.isFinite(celular) ? servidor - celular : 0;
 }

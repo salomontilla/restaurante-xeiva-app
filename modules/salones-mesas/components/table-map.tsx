@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { usePrintAlert } from "../use-print-alert";
 import { useTableMap, type TableMapRow } from "../use-table-map";
 import { type TableState } from "../table-state";
+import { desfaseDeReloj, formatearDuracion, useReloj } from "../tiempo-mesa";
 import { TableTile } from "./table-tile";
 
 /**
@@ -28,15 +29,24 @@ import { TableTile } from "./table-tile";
  *
  * EL RESUMEN cuenta las tres cosas que le pueden pasar a una mesa. No es decoración: es
  * lo que permite saber si hay que actuar sin recorrer la cuadrícula entera con la vista.
+ *
+ * CADA MESA OCUPADA DICE CUÁNTO LLEVA. Es la pregunta que Caja se hace mirando el salón
+ * —"¿esa mesa lleva mucho?"— y hasta ahora había que acordarse. Se mide contra la hora
+ * del SERVIDOR (`server_now`), no contra el reloj de esta máquina: ver `tiempo-mesa.ts`.
  */
 export function TableMap() {
   const { rows, status, error, refetch } = useTableMap();
   const [salon, setSalon] = useState<string | null>(null);
 
   const pendientes = (rows ?? []).filter((row) => row.has_unprinted_items);
+  const hayOcupadas = (rows ?? []).some((row) => row.is_occupied);
 
   // Antes del early return: los hooks no pueden llamarse condicionalmente.
   const { testSound } = usePrintAlert(pendientes.length);
+  // El reloj solo corre si hay algo que contar.
+  const ahora = useReloj(hayOcupadas);
+  // Se toma de la primera fila: `now()` es el mismo valor para toda la consulta.
+  const desfase = desfaseDeReloj(rows?.[0]?.server_now);
 
   if (rows === null) {
     return (
@@ -195,6 +205,11 @@ export function TableMap() {
                         puestos={row.seats}
                         state={state}
                         figure={libre ? null : formatMoney(row.open_order_total)}
+                        tiempo={
+                          libre
+                            ? null
+                            : formatearDuracion(row.open_order_opened_at, desfase, ahora)
+                        }
                         detail={
                           libre
                             ? null

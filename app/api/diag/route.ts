@@ -44,6 +44,31 @@ export async function GET(request: NextRequest) {
     largos: sb.map((c) => c.value.length),
   };
 
+  // ── 2b. La petición cruda a Supabase, tal como sale de Vercel ──────────────
+  // `getUser()` solo dice "no es JSON válido" porque intenta parsear lo que recibe.
+  // Esto muestra QUÉ recibe: el estado, el tipo y las cabeceras `cf-*`, que nombran
+  // al producto de Cloudflare que está interceptando.
+  try {
+    const r = await fetch(`${url}/auth/v1/user`, {
+      headers: { apikey: anon ?? "", Authorization: `Bearer ${anon ?? ""}` },
+      cache: "no-store",
+    });
+    const cuerpo = await r.text();
+    pasos["2b_fetch_directo"] = {
+      status: r.status,
+      content_type: r.headers.get("content-type"),
+      server: r.headers.get("server"),
+      cf_ray: r.headers.get("cf-ray"),
+      cf_mitigated: r.headers.get("cf-mitigated"),
+      // El <title> de una página de bloqueo de Cloudflare dice cuál es:
+      // "Attention Required" = WAF · "Just a moment" = desafío JS.
+      titulo: /<title>([^<]*)<\/title>/i.exec(cuerpo)?.[1] ?? null,
+      cuerpo: cuerpo.slice(0, 300),
+    };
+  } catch (e) {
+    pasos["2b_fetch_directo"] = { excepcion: e instanceof Error ? e.message : String(e) };
+  }
+
   // ── 3. ¿El servidor puede validar la sesión? ───────────────────────────────
   // Es la llamada de red de Vercel a Supabase. Aquí se rompe casi siempre.
   try {

@@ -1,4 +1,5 @@
 import { formatMoney } from "@/lib/money";
+import { unifyItems } from "@/modules/pedidos/unify-items";
 
 import type { Receipt as ReceiptData } from "../actions";
 
@@ -20,6 +21,7 @@ const METHOD_LABEL = {
 export function Receipt({ receipt }: { receipt: ReceiptData }) {
   const paidAt = receipt.check.paid_at ? new Date(receipt.check.paid_at) : new Date();
   const isSplit = receipt.checks_total > 1;
+  const items = unifyItems(receipt.items);
 
   return (
     <article className="ticket mx-auto w-full max-w-sm bg-white p-6 text-black print:p-0">
@@ -52,12 +54,13 @@ export function Receipt({ receipt }: { receipt: ReceiptData }) {
 
       <table className="w-full text-sm">
         <tbody>
-          {receipt.items.map((item, index) => (
+          {items.map((item, index) => (
             <tr key={index} className="align-top">
               <td className="w-6 tabular-nums">{item.qty}</td>
               <td>
                 {item.item_name}
                 {item.variant_name ? <span className="block text-xs">{item.variant_name}</span> : null}
+                {item.note ? <span className="block text-xs italic">“{item.note}”</span> : null}
               </td>
               <td className="text-right tabular-nums">{formatMoney(item.line_total)}</td>
             </tr>

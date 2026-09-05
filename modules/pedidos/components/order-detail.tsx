@@ -13,6 +13,7 @@ import { formatMoney } from "@/lib/money";
 
 import { changeItemNote, changeItemQty, deleteItem, voidItem } from "../caja-actions";
 import { useOrderDetail } from "../use-order";
+import { CobrarDialog } from "@/modules/pagos/components/cobrar-dialog";
 import { AddItemsDialog } from "./add-items-dialog";
 import { NoteDialog } from "./note-dialog";
 
@@ -249,13 +250,21 @@ export function OrderDetail({ tableId }: { tableId: string }) {
                 </Button>
               ) : null}
 
-              <Button
-                className="h-12"
-                disabled={live.length === 0}
-                render={<Link href={`/caja/mesa/${tableId}/cerrar`} />}
-              >
-                Cobrar {formatMoney(order.total)}
-              </Button>
+              <CobrarDialog
+                tableId={tableId}
+                tableLabel={table?.table_label ?? "—"}
+                diningRoomName={table?.dining_room_name}
+                orderTotal={Number(order.total)}
+                items={items}
+                checks={checks}
+                onDone={() => void refetch()}
+                trigger={
+                  <Button className="h-12" disabled={live.length === 0}>
+                    <Icono nombre="cobrar" />
+                    Cobrar {formatMoney(order.total)}
+                  </Button>
+                }
+              />
             </div>
           </div>
         </>

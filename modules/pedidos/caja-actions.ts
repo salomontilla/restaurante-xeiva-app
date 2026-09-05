@@ -41,19 +41,53 @@ export async function addItemsToTable(
   const now = new Date().toISOString();
   const targetOrderId = orderId ?? uuidv7();
 
+  // Platos limpios sin nota se unifican sumando su cantidad
+  const preparedItems: {
+    id: string;
+    menu_item_id: string;
+    variant_id: string | null;
+    qty: number;
+    note: string | null;
+    client_created_at: string;
+  }[] = [];
+  const cleanIndex = new Map<string, number>();
+
+  for (const pick of picks) {
+    const cleanNote = pick.note?.trim() ? pick.note.trim() : null;
+    if (cleanNote) {
+      preparedItems.push({
+        id: uuidv7(),
+        menu_item_id: pick.item.id,
+        variant_id: pick.variant?.id ?? null,
+        qty: 1,
+        note: cleanNote,
+        client_created_at: now,
+      });
+    } else {
+      const key = `${pick.item.id}::${pick.variant?.id ?? ""}`;
+      const existingIdx = cleanIndex.get(key);
+      if (existingIdx !== undefined) {
+        preparedItems[existingIdx].qty += 1;
+      } else {
+        cleanIndex.set(key, preparedItems.length);
+        preparedItems.push({
+          id: uuidv7(),
+          menu_item_id: pick.item.id,
+          variant_id: pick.variant?.id ?? null,
+          qty: 1,
+          note: null,
+          client_created_at: now,
+        });
+      }
+    }
+  }
+
   const { data, error } = await getBrowserClient().rpc("submit_order", {
     p_order: {
       id: targetOrderId,
       table_id: tableId,
       client_created_at: now,
-      items: picks.map((pick) => ({
-        id: uuidv7(),
-        menu_item_id: pick.item.id,
-        variant_id: pick.variant?.id ?? null,
-        qty: 1,
-        note: pick.note,
-        client_created_at: now,
-      })),
+      items: preparedItems,
     },
   });
 

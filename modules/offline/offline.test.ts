@@ -83,12 +83,23 @@ describe("borradores", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  test("cada línea nace con su propio id, generado en el celular", async () => {
+  test("platos idénticos sin nota se unifican incrementando cantidad; con nota tienen su propio id", async () => {
     const draft = await openDraft(TABLE);
     await addItem(draft.orderId, BANDEJA);
     await addItem(draft.orderId, BANDEJA);
 
-    const stored = await db.drafts.get(draft.orderId);
+    // Los dos sin nota se unifican en 1 sola línea con qty 2
+    let stored = await db.drafts.get(draft.orderId);
+    expect(stored?.items).toHaveLength(1);
+    expect(stored?.items[0].qty).toBe(2);
+
+    // Un plato con observación nace con su propio id generado en el celular
+    await addItem(draft.orderId, { ...BANDEJA, note: "bien asado" });
+    stored = await db.drafts.get(draft.orderId);
+    expect(stored?.items).toHaveLength(2);
+    expect(stored?.items[1].qty).toBe(1);
+    expect(stored?.items[1].note).toBe("bien asado");
+
     const ids = stored!.items.map((item) => item.id);
     expect(new Set(ids).size).toBe(2);
     expect(ids.every((id) => id.length === 36)).toBe(true);

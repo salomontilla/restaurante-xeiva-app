@@ -64,22 +64,49 @@ export async function addItem(
     note?: string | null;
   },
 ): Promise<void> {
-  const newItem: DraftItem = {
-    // El id se genera AQUÍ, antes de tocar la red. Reenviar el mismo pedido choca contra
-    // esta PK en Postgres y no duplica nada.
-    id: uuidv7(),
-    menuItemId: item.menuItemId,
-    variantId: item.variantId,
-    itemName: item.itemName,
-    variantName: item.variantName,
-    unitPrice: item.unitPrice,
-    qty: item.qty ?? 1,
-    note: item.note ?? null,
-    clientCreatedAt: new Date().toISOString(),
-    syncedAt: null,
-  };
+  const cleanNote = item.note?.trim() ? item.note.trim() : null;
+  const qtyToAdd = item.qty ?? 1;
 
-  await mutate(orderId, (draft) => ({ ...draft, items: [...draft.items, newItem] }));
+  await mutate(orderId, (draft) => {
+    // Si no tiene nota, se unifica con una línea limpia no sincronizada existente
+    if (!cleanNote) {
+      const existingIndex = draft.items.findIndex(
+        (i) =>
+          i.syncedAt === null &&
+          i.menuItemId === item.menuItemId &&
+          i.itemName === item.itemName &&
+          i.variantId === item.variantId &&
+          (!i.note || i.note.trim() === ""),
+      );
+
+      if (existingIndex !== -1) {
+        const existing = draft.items[existingIndex];
+        const updatedItems = [...draft.items];
+        updatedItems[existingIndex] = {
+          ...existing,
+          qty: existing.qty + qtyToAdd,
+        };
+        return { ...draft, items: updatedItems };
+      }
+    }
+
+    const newItem: DraftItem = {
+      // El id se genera AQUÍ, antes de tocar la red. Reenviar el mismo pedido choca contra
+      // esta PK en Postgres y no duplica nada.
+      id: uuidv7(),
+      menuItemId: item.menuItemId,
+      variantId: item.variantId,
+      itemName: item.itemName,
+      variantName: item.variantName,
+      unitPrice: item.unitPrice,
+      qty: qtyToAdd,
+      note: cleanNote,
+      clientCreatedAt: new Date().toISOString(),
+      syncedAt: null,
+    };
+
+    return { ...draft, items: [...draft.items, newItem] };
+  });
 }
 
 /**

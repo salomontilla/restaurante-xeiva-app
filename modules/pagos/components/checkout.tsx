@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatMoney } from "@/lib/money";
 import { useOrderDetail } from "@/modules/pedidos/use-order";
+import { unifyItems } from "@/modules/pedidos/unify-items";
 
 import { PaymentForm } from "./payment-form";
 import { SplitEditor } from "./split-editor";
@@ -118,8 +119,11 @@ export function Checkout({ tableId }: { tableId: string }) {
           ) : null}
 
           {checks.map((check) => {
-            const checkItems = live.filter((item) => item.check_id === check.id);
+            const checkItems = unifyItems(live.filter((item) => item.check_id === check.id));
             const paid = check.paid_at !== null;
+            const isFirstUnpaid = checks.find((c) => c.paid_at === null)?.id === check.id;
+            const isPaying =
+              !paid && (payingCheckId === check.id || (payingCheckId === null && isFirstUnpaid));
 
             return (
               <Card key={check.id} className={paid ? "opacity-70" : undefined}>
@@ -135,15 +139,22 @@ export function Checkout({ tableId }: { tableId: string }) {
 
                 <CardContent className="flex flex-col gap-3">
                   <ul className="text-sm">
-                    {checkItems.map((item) => (
-                      <li key={item.id} className="flex justify-between gap-2 py-0.5">
+                    {checkItems.map((item, idx) => (
+                      <li key={item.id ?? idx} className="flex justify-between gap-2 py-0.5">
                         <span className="min-w-0 truncate">
                           {item.qty} × {item.item_name}
                           {item.variant_name ? (
                             <span className="text-muted-foreground"> · {item.variant_name}</span>
                           ) : null}
+                          {item.note ? (
+                            <span className="text-[var(--marca-700)] block text-xs italic">
+                              “{item.note}”
+                            </span>
+                          ) : null}
                         </span>
-                        <span className="shrink-0 tabular-nums">{formatMoney(item.line_total)}</span>
+                        <span className="shrink-0 tabular-nums">
+                          {item.line_total !== undefined ? formatMoney(item.line_total) : ""}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -157,7 +168,7 @@ export function Checkout({ tableId }: { tableId: string }) {
                       <Icono nombre="imprimir" />
                       Imprimir recibo
                     </Button>
-                  ) : payingCheckId === check.id ? (
+                  ) : isPaying ? (
                     <PaymentForm
                       checkId={check.id}
                       total={Number(check.total)}

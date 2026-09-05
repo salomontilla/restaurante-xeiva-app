@@ -141,6 +141,7 @@ export type Receipt = {
     variant_name: string | null;
     unit_price: number;
     line_total: number;
+    note?: string | null;
   }[];
   payments: {
     method: "efectivo" | "transferencia";

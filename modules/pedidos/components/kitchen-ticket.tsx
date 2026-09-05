@@ -1,4 +1,5 @@
 import type { Ticket } from "../caja-actions";
+import { unifyItems } from "../unify-items";
 
 /**
  * La comanda que se lleva en papel a Cocina.
@@ -14,6 +15,7 @@ import type { Ticket } from "../caja-actions";
  */
 export function KitchenTicket({ ticket }: { ticket: Ticket }) {
   const printedAt = new Date(ticket.printed_now_at);
+  const items = unifyItems(ticket.items);
 
   return (
     <article className="ticket mx-auto w-full max-w-lg bg-white p-6 text-black print:p-0">
@@ -27,17 +29,19 @@ export function KitchenTicket({ ticket }: { ticket: Ticket }) {
         <h1 className="text-4xl font-black print:text-3xl">Mesa {ticket.order.table_label}</h1>
         <p className="text-lg font-bold print:text-base">{ticket.dining_room}</p>
 
-        <div className="mt-2 flex justify-between text-sm">
-          <span>{ticket.waiter ? `Mesero: ${ticket.waiter}` : "Sin mesero"}</span>
-          <span>
+        <div className="mt-2 flex items-baseline justify-between border-t border-dashed border-black pt-2">
+          <p className="text-2xl font-black uppercase tracking-wide print:text-xl">
+            {ticket.waiter ? `Mesero: ${ticket.waiter}` : "Sin mesero"}
+          </p>
+          <span className="text-sm font-semibold tabular-nums">
             {printedAt.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}
           </span>
         </div>
       </header>
 
       <ul className="divide-y-2 divide-dashed divide-black">
-        {ticket.items.map((item) => (
-          <li key={item.id} className="flex gap-4 py-3 print:gap-2 print:py-2">
+        {items.map((item, index) => (
+          <li key={item.id ?? index} className="flex gap-4 py-3 print:gap-2 print:py-2">
             <span className="w-12 shrink-0 text-3xl font-black tabular-nums print:w-8 print:text-2xl">
               {item.qty}
             </span>
@@ -58,7 +62,7 @@ export function KitchenTicket({ ticket }: { ticket: Ticket }) {
         ))}
       </ul>
 
-      {ticket.items.length === 0 ? (
+      {items.length === 0 ? (
         <p className="py-6 text-center text-lg">No hay nada nuevo por preparar.</p>
       ) : null}
 

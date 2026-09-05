@@ -166,3 +166,124 @@ export async function getReceipt(
 
   return { ok: true, receipt: result };
 }
+
+export type BillData = {
+  restaurant: { name: string; address: string | null; phone: string | null; receipt_footer: string | null } | null;
+  order: { id: string; table_label: string; opened_at: string; note: string | null };
+  check: { id: string | null; seq: number | null; total: number };
+  dining_room: string | null;
+  waiter: string | null;
+  checks_total: number;
+  is_total: boolean;
+  items: {
+    qty: number;
+    item_name: string;
+    variant_name: string | null;
+    unit_price: number;
+    line_total: number;
+    note?: string | null;
+  }[];
+};
+
+export async function getBill(
+  orderId: string,
+  checkId?: string | null,
+): Promise<{ ok: true; bill: BillData } | { ok: false; message: string }> {
+  const supabase = getBrowserClient();
+
+  const { data, error } = await supabase.rpc("get_order_bill", {
+    p_order_id: orderId,
+    p_check_id: checkId ?? null,
+  });
+
+  if (!error) {
+    const result = data as ({ ok: boolean; code: string | null } & BillData) | null;
+    if (result?.ok) return { ok: true, bill: result };
+    if (result && !result.ok) {
+      return { ok: false, message: messageFor(result.code, "No se pudo cargar la cuenta.") };
+    }
+  }
+
+  // Fallback directo a tablas si la función RPC aún no está en la caché de PostgREST
+  try {
+    const [orderRes, settingsRes, checksRes, itemsRes] = await Promise.all([
+      supabase
+        .from("orders")
+        .select("id, table_label, opened_at, note, dining_room_id, waiter_id, total")
+        .eq("id", orderId)
+        .maybeSingle(),
+      supabase
+        .from("restaurant_settings")
+        .select("name, address, phone, receipt_footer")
+        .maybeSingle(),
+      supabase.from("order_checks").select("id, seq, total").eq("order_id", orderId),
+      supabase
+        .from("order_items")
+        .select("qty, item_name, variant_name, unit_price, line_total, note, check_id, voided_at")
+        .eq("order_id", orderId)
+        .is("voided_at", null)
+        .order("client_created_at"),
+    ]);
+
+    if (!orderRes.data) return { ok: false, message: "Pedido no encontrado." };
+
+    const order = orderRes.data;
+    const checks = checksRes.data ?? [];
+    let items = (itemsRes.data ?? []) as {
+      qty: number;
+      item_name: string;
+      variant_name: string | null;
+      unit_price: number;
+      line_total: number | null;
+      note?: string | null;
+      check_id: string;
+    }[];
+
+    const specificCheck = checkId ? checks.find((c) => c.id === checkId) : null;
+    if (checkId && specificCheck) {
+      items = items.filter((i) => i.check_id === checkId);
+    }
+
+    const [roomRes, waiterRes] = await Promise.all([
+      order.dining_room_id
+        ? supabase.from("dining_rooms").select("name").eq("id", order.dining_room_id).maybeSingle()
+        : Promise.resolve({ data: null }),
+      order.waiter_id
+        ? supabase.from("profiles").select("full_name").eq("id", order.waiter_id).maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+
+    const bill: BillData = {
+      restaurant: settingsRes.data ?? null,
+      order: {
+        id: order.id,
+        table_label: order.table_label,
+        opened_at: order.opened_at,
+        note: order.note,
+      },
+      check: specificCheck
+        ? { id: specificCheck.id, seq: specificCheck.seq, total: Number(specificCheck.total) }
+        : { id: null, seq: null, total: Number(order.total) },
+      dining_room: roomRes.data?.name ?? null,
+      waiter: waiterRes.data?.full_name ?? null,
+      checks_total: checks.length,
+      is_total: !checkId && checks.length > 1,
+      items: items.map((i) => ({
+        qty: i.qty,
+        item_name: i.item_name,
+        variant_name: i.variant_name,
+        unit_price: Number(i.unit_price),
+        line_total: Number(i.line_total ?? 0),
+        note: i.note,
+      })),
+    };
+
+    return { ok: true, bill };
+  } catch (err) {
+    return {
+      ok: false,
+      message: err instanceof Error ? err.message : "Error al cargar la cuenta.",
+    };
+  }
+}
+

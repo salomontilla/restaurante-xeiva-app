@@ -8,6 +8,12 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 
@@ -250,10 +256,51 @@ export function OrderDetail({ tableId }: { tableId: string }) {
                 </Button>
               ) : null}
 
+              {checks.length > 1 ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        className="h-12"
+                        disabled={live.length === 0}
+                      >
+                        <Icono nombre="imprimir" />
+                        Imprimir cuenta
+                      </Button>
+                    }
+                  />
+                  <DropdownMenuContent align="end" className="min-w-48">
+                    <DropdownMenuItem render={<Link href={`/imprimir/cuenta/${order.id}`} />}>
+                      Cuenta Total ({formatMoney(order.total)})
+                    </DropdownMenuItem>
+                    {checks.map((c) => (
+                      <DropdownMenuItem
+                        key={c.id}
+                        render={<Link href={`/imprimir/cuenta/${order.id}?checkId=${c.id}`} />}
+                      >
+                        Cuenta {c.seq} ({formatMoney(c.total)})
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="h-12"
+                  disabled={live.length === 0}
+                  render={<Link href={`/imprimir/cuenta/${order.id}`} />}
+                >
+                  <Icono nombre="imprimir" />
+                  Imprimir cuenta
+                </Button>
+              )}
+
               <CobrarDialog
                 tableId={tableId}
                 tableLabel={table?.table_label ?? "—"}
                 diningRoomName={table?.dining_room_name}
+                orderId={order.id}
                 orderTotal={Number(order.total)}
                 items={items}
                 checks={checks}

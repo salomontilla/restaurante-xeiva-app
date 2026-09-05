@@ -72,3 +72,9 @@ begin
   );
 end;
 $$;
+
+revoke all on function public.get_order_bill(uuid, uuid) from public, anon;
+grant execute on function public.get_order_bill(uuid, uuid) to authenticated;
+
+notify pgrst, 'reload schema';
+

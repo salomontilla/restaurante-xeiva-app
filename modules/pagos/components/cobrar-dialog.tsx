@@ -30,6 +30,7 @@ export function CobrarDialog({
   tableId,
   tableLabel,
   diningRoomName,
+  orderId,
   orderTotal,
   items,
   checks,
@@ -39,6 +40,7 @@ export function CobrarDialog({
   tableId: string;
   tableLabel: string;
   diningRoomName?: string | null;
+  orderId: string;
   orderTotal: number;
   items: OrderItemRow[];
   checks: OrderCheckRow[];
@@ -159,16 +161,37 @@ export function CobrarDialog({
 
               {/* Resumen compacto de consumos unificados */}
               <div className="hundido rounded-[var(--r-md)] p-3">
-                <div className="mb-2 flex items-center justify-between text-xs">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-xs">
                   <span className="rotulo">Consumo de la mesa</span>
-                  {!anyPaid && live.length > 1 ? (
-                    <Link
-                      href={`/caja/mesa/${tableId}/cerrar`}
-                      className="text-primary hover:underline font-semibold"
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 gap-1 px-2 text-xs"
+                      render={
+                        <Link
+                          href={
+                            activeCheckId && checks.length > 1
+                              ? `/imprimir/cuenta/${orderId}?checkId=${activeCheckId}`
+                              : `/imprimir/cuenta/${orderId}`
+                          }
+                        />
+                      }
                     >
-                      Dividir cuenta
-                    </Link>
-                  ) : null}
+                      <Icono nombre="imprimir" tamano="0.85rem" />
+                      {checks.length > 1 && activeCheck
+                        ? `Imprimir Cuenta ${activeCheck.seq}`
+                        : "Imprimir cuenta"}
+                    </Button>
+                    {!anyPaid && live.length > 1 ? (
+                      <Link
+                        href={`/caja/mesa/${tableId}/cerrar`}
+                        className="text-primary hover:underline font-semibold"
+                      >
+                        Dividir cuenta
+                      </Link>
+                    ) : null}
+                  </div>
                 </div>
                 <ul className="flex max-h-32 flex-col gap-1 overflow-y-auto text-sm">
                   {unifiedItems.map((item, idx) => (

@@ -918,6 +918,10 @@ export type Database = {
       }
       get_cash_session: { Args: { p_session_id?: string }; Returns: Json }
       get_menu_snapshot: { Args: never; Returns: Json }
+      get_order_bill: {
+        Args: { p_check_id?: string | null; p_order_id: string }
+        Returns: Json
+      }
       get_order_ticket: {
         Args: { p_only_unprinted?: boolean; p_order_id: string }
         Returns: Json

@@ -4,10 +4,11 @@ import { PageHead, Pildora, Section, Volver } from "@/components/layout/page";
 import { Icono } from "@/components/ui/icon";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 
 import { changeItemNote, changeItemQty, deleteItem, voidItem } from "../caja-actions";
-import { useOrderDetail } from "../use-order";
+import { useOrderDetail, type OrderCheckRow, type OrderItemRow, type OrderRow } from "../use-order";
 import { CobrarDialog } from "@/modules/pagos/components/cobrar-dialog";
 import { AddItemsDialog } from "./add-items-dialog";
 import { NoteDialog } from "./note-dialog";
@@ -33,14 +34,44 @@ import { NoteDialog } from "./note-dialog";
  *     queda registrada, porque esa comida se preparó.
  */
 export function OrderDetail({ tableId }: { tableId: string }) {
+  const router = useRouter();
   const { detail, error, refetch } = useOrderDetail(tableId);
   const [busy, setBusy] = useState<string | null>(null);
+  const [cobrarOpen, setCobrarOpen] = useState(false);
+  const [justClosedCheckId, setJustClosedCheckId] = useState<string | null>(null);
+
+  const [prevTableId, setPrevTableId] = useState(tableId);
+  const [lastData, setLastData] = useState<{
+    order: OrderRow | null;
+    checks: OrderCheckRow[];
+    items: OrderItemRow[];
+  }>({ order: null, checks: [], items: [] });
+
+  if (tableId !== prevTableId) {
+    setPrevTableId(tableId);
+    setJustClosedCheckId(null);
+    setCobrarOpen(false);
+    setLastData({ order: null, checks: [], items: [] });
+  } else if (detail?.order && detail.order !== lastData.order) {
+    setLastData({
+      order: detail.order,
+      checks: detail.checks,
+      items: detail.items,
+    });
+  }
 
   if (detail === null) {
     return <p className="text-muted-foreground p-4 text-sm">Cargando mesa…</p>;
   }
 
-  const { table, order, items, checks } = detail;
+  const { table } = detail;
+  const order = detail.order;
+  const items = detail.items;
+  const checks = detail.checks;
+
+  const activeOrder = order ?? lastData.order;
+  const activeChecks = order ? checks : lastData.checks;
+  const activeItems = order ? items : lastData.items;
 
   const live = items.filter((item) => item.voided_at === null);
   const voided = items.filter((item) => item.voided_at !== null);
@@ -89,7 +120,41 @@ export function OrderDetail({ tableId }: { tableId: string }) {
         </p>
       ) : null}
 
-      {!order ? (
+      {justClosedCheckId ? (
+        <Card className="border-success/40 bg-success-surface">
+          <CardHeader>
+            <CardTitle className="text-success flex items-center gap-2 text-base font-bold">
+              <Icono nombre="listo" tamano="1.35rem" />
+              Mesa {table?.table_label ?? "—"} cobrada y liberada
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <p className="text-muted-foreground text-sm">
+              ¿El cliente quiere el recibo? Se puede imprimir ahora o después: queda disponible
+              mientras exista la venta.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                className="h-12"
+                render={<Link href={`/imprimir/recibo/${justClosedCheckId}`} />}
+              >
+                <Icono nombre="imprimir" />
+                Imprimir recibo
+              </Button>
+              <Button
+                variant="outline"
+                className="h-12"
+                onClick={() => {
+                  setJustClosedCheckId(null);
+                  router.push("/caja");
+                }}
+              >
+                Volver a las mesas
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : !order ? (
         <Card>
           <CardContent className="flex flex-col items-start gap-3 py-8">
             <p className="text-muted-foreground text-sm">
@@ -296,25 +361,40 @@ export function OrderDetail({ tableId }: { tableId: string }) {
                 </Button>
               )}
 
-              <CobrarDialog
-                tableId={tableId}
-                tableLabel={table?.table_label ?? "—"}
-                diningRoomName={table?.dining_room_name}
-                orderId={order.id}
-                orderTotal={Number(order.total)}
-                items={items}
-                checks={checks}
-                onDone={() => void refetch()}
-                trigger={
-                  <Button className="h-12" disabled={live.length === 0}>
-                    <Icono nombre="cobrar" />
-                    Cobrar {formatMoney(order.total)}
-                  </Button>
-                }
-              />
+              <Button
+                className="h-12"
+                disabled={live.length === 0}
+                onClick={() => setCobrarOpen(true)}
+              >
+                <Icono nombre="cobrar" />
+                Cobrar {formatMoney(order.total)}
+              </Button>
             </div>
           </div>
         </>
+      ) : null}
+
+      {activeOrder ? (
+        <CobrarDialog
+          open={cobrarOpen}
+          onOpenChange={(next) => {
+            setCobrarOpen(next);
+            if (!next && justClosedCheckId) {
+              router.push("/caja");
+            }
+          }}
+          tableId={tableId}
+          tableLabel={table?.table_label ?? "—"}
+          diningRoomName={table?.dining_room_name}
+          orderId={activeOrder.id}
+          orderTotal={Number(activeOrder.total)}
+          items={activeItems}
+          checks={activeChecks}
+          onOrderClosed={(checkId) => {
+            setJustClosedCheckId(checkId);
+          }}
+          onDone={() => void refetch()}
+        />
       ) : null}
     </div>
   );

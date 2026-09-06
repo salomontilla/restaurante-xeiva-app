@@ -35,7 +35,10 @@ export function CobrarDialog({
   items,
   checks,
   onDone,
+  onOrderClosed,
   trigger,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
 }: {
   tableId: string;
   tableLabel: string;
@@ -45,10 +48,16 @@ export function CobrarDialog({
   items: OrderItemRow[];
   checks: OrderCheckRow[];
   onDone: () => Promise<void> | void;
+  onOrderClosed?: (checkId: string) => void;
   trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+
   const [selectedCheckId, setSelectedCheckId] = useState<string | null>(null);
   const [justClosedCheckId, setJustClosedCheckId] = useState<string | null>(null);
 
@@ -64,7 +73,11 @@ export function CobrarDialog({
   const pendingChecks = checks.filter((c) => c.paid_at === null);
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    if (isControlled) {
+      controlledOnOpenChange?.(next);
+    } else {
+      setUncontrolledOpen(next);
+    }
     if (!next) {
       // Al cerrar, si la mesa ya quedó libre, volvemos a mesas
       if (justClosedCheckId) {
@@ -77,7 +90,7 @@ export function CobrarDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={trigger as React.ReactElement} />
+      {trigger ? <DialogTrigger render={trigger as React.ReactElement} /> : null}
 
       <DialogContent className="flex max-h-[92vh] flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
@@ -115,7 +128,7 @@ export function CobrarDialog({
                   variant="outline"
                   className="h-12 flex-1"
                   onClick={() => {
-                    setOpen(false);
+                    handleOpenChange(false);
                     router.push("/caja");
                   }}
                 >
@@ -223,12 +236,13 @@ export function CobrarDialog({
                   onPaid={async ({ orderClosed }) => {
                     if (orderClosed) {
                       setJustClosedCheckId(activeCheck.id);
+                      onOrderClosed?.(activeCheck.id);
                     } else {
                       // Quedan otras subcuentas pendientes
                       const nextPending = pendingChecks.find((c) => c.id !== activeCheck.id);
                       if (nextPending) setSelectedCheckId(nextPending.id);
+                      await onDone();
                     }
-                    await onDone();
                   }}
                 />
               ) : (

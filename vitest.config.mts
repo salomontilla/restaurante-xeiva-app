@@ -12,11 +12,14 @@ export default defineConfig({
   test: {
     environment: "node",
     setupFiles: ["./tests/setup-offline.ts"],
-    include: ["modules/**/*.test.ts"],
+    include: ["modules/**/*.test.ts", "tests/**/*.test.ts"],
   },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./", import.meta.url)),
+      "server-only": fileURLToPath(
+        new URL("./node_modules/server-only/empty.js", import.meta.url),
+      ),
     },
   },
 });

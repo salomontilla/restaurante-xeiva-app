@@ -20,6 +20,7 @@ import { requireRole } from "@/modules/auth/guards";
  */
 
 const MENU_PATH = "/admin/menu";
+const PUBLIC_MENU_API_PATH = "/api/menu";
 
 function friendlyError(message: string, entity: string): string {
   if (message.includes("duplicate key") || message.includes("_key")) {
@@ -55,6 +56,7 @@ export async function createCategory(_prev: ActionResult | null, formData: FormD
   if (error) return failure(friendlyError(error.message, "una categoría"));
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true } satisfies ActionResult;
 }
 
@@ -70,6 +72,7 @@ export async function updateCategory(_prev: ActionResult | null, formData: FormD
   if (error) return failure(friendlyError(error.message, "una categoría"));
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true } satisfies ActionResult;
 }
 
@@ -84,6 +87,7 @@ export async function setCategoryActive(id: string, active: boolean): Promise<Ac
   if (error) return failure(error.message);
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true };
 }
 
@@ -117,6 +121,7 @@ export async function createMenuItem(_prev: ActionResult | null, formData: FormD
   if (error) return failure(friendlyError(error.message, "un plato"));
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true } satisfies ActionResult;
 }
 
@@ -132,6 +137,7 @@ export async function updateMenuItem(_prev: ActionResult | null, formData: FormD
   if (error) return failure(friendlyError(error.message, "un plato"));
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true } satisfies ActionResult;
 }
 
@@ -143,6 +149,7 @@ export async function setMenuItemActive(id: string, active: boolean): Promise<Ac
   if (error) return failure(error.message);
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true };
 }
 
@@ -168,6 +175,7 @@ export async function createVariant(_prev: ActionResult | null, formData: FormDa
   if (error) return failure(friendlyError(error.message, "una variante"));
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true } satisfies ActionResult;
 }
 
@@ -183,6 +191,7 @@ export async function updateVariant(_prev: ActionResult | null, formData: FormDa
   if (error) return failure(friendlyError(error.message, "una variante"));
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true } satisfies ActionResult;
 }
 
@@ -197,5 +206,6 @@ export async function setVariantActive(id: string, active: boolean): Promise<Act
   if (error) return failure(error.message);
 
   revalidatePath(MENU_PATH);
+  revalidatePath(PUBLIC_MENU_API_PATH);
   return { ok: true };
 }

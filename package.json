@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "gen:icons": "node scripts/gen-icons.mjs",
     "check:tailwind": "node scripts/check-tailwind-classes.mjs",
+    "test": "vitest run",
     "test:offline": "vitest run",
     "test:auth": "node --env-file=.env.local tests/auth-guards.mjs",
     "test:admin": "node --env-file=.env.local tests/admin.mjs",

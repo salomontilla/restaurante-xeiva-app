@@ -1,5 +1,20 @@
 /** Formato compacto para ejes y etiquetas, donde no cabe la cifra completa. */
 
+/** Clave estable para agrupar pedidos cerrados sin mesero asignado. */
+export const SIN_MESERO_KEY = "__sin_mesero__";
+
+/** Fecha actual (`YYYY-MM-DD`) en la zona horaria de Colombia (`America/Bogota`). */
+export function getTodayBogota(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Bogota",
+  }).format(now);
+}
+
+/** Verdadero estrictamente cuando el rango seleccionado es un solo día y coincide con hoy en Bogotá. */
+export function isTodayRange(from: string, to: string, now?: Date): boolean {
+  return from === to && from === getTodayBogota(now);
+}
+
 /** `1250000` → `"$1,3 M"`. */
 export function compactMoney(value: number): string {
   if (value >= 1_000_000) {

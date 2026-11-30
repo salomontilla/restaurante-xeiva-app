@@ -12,6 +12,7 @@ import { JornadaBars, RankedBars } from "@/modules/ventas/components/charts";
 import { PaymentSplit, StatRow, StatTile } from "@/modules/ventas/components/figures";
 import { AdminPageHeader } from "@/modules/admin/components/page-header";
 import { RangePicker } from "@/modules/ventas/components/range-picker";
+import { WaiterSalesTable } from "@/modules/ventas/components/waiter-sales-table";
 import { formatearMinutos } from "@/modules/ventas/format";
 import {
   formatJornada,
@@ -19,6 +20,8 @@ import {
   getSalesByWaiter,
   getSalesSummary,
   getTableTime,
+  getWaiterClosedOrdersForDate,
+  isTodayRange,
   listJornadas,
   resolveRange,
 } from "@/modules/ventas/queries";
@@ -44,10 +47,13 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
     ultimas: typeof params.ultimas === "string" ? params.ultimas : undefined,
   });
 
-  const [summary, byWaiter, tableTime] = await Promise.all([
+  const isToday = isTodayRange(from, to);
+
+  const [summary, byWaiter, tableTime, ordersByWaiter] = await Promise.all([
     getSalesSummary(from, to),
     getSalesByWaiter(from, to),
     getTableTime(from, to),
+    isToday ? getWaiterClosedOrdersForDate(from) : Promise.resolve(undefined),
   ]);
 
   const { totals, by_day, by_dining_room, top_items } = summary;
@@ -295,36 +301,11 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
           </Section>
 
           <Section label="Por mesero" className="aparecer" style={{ animationDelay: "280ms" }}>
-            {byWaiter.length === 0 ? (
-              <p className="text-muted-foreground py-4 text-center text-sm">
-                Sin datos en este rango.
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Mesero</TableHead>
-                      <TableHead className="text-right">Pedidos</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {byWaiter.map((waiter) => (
-                      <TableRow key={waiter.full_name}>
-                        <TableCell className="font-semibold">{waiter.full_name}</TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {waiter.orders_count}
-                        </TableCell>
-                        <TableCell className="cifra text-right">
-                          {formatMoney(waiter.total)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
+            <WaiterSalesTable
+              waiters={byWaiter}
+              isToday={isToday}
+              ordersByWaiter={ordersByWaiter}
+            />
           </Section>
         </>
       )}

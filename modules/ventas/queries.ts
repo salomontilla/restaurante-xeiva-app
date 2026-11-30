@@ -2,7 +2,9 @@ import "server-only";
 
 import { getServerClient } from "@/lib/supabase/server";
 
-import { mediana } from "./format";
+import { getTodayBogota, isTodayRange, mediana, SIN_MESERO_KEY } from "./format";
+
+export { getTodayBogota, isTodayRange, SIN_MESERO_KEY };
 
 /**
  * Consultas de ventas.
@@ -40,9 +42,32 @@ export type SalesSummary = {
 };
 
 export type WaiterSales = {
+  waiter_id: string | null;
   full_name: string | null;
   orders_count: number;
   total: number;
+};
+
+export type WaiterOrderItem = {
+  id: string;
+  item_name: string;
+  variant_name: string | null;
+  qty: number;
+  unit_price: number;
+  line_total: number;
+  note: string | null;
+};
+
+export type WaiterOrderDetail = {
+  id: string;
+  waiter_id: string | null;
+  table_label: string;
+  dining_room_name: string;
+  opened_at: string;
+  closed_at: string | null;
+  total: number;
+  note: string | null;
+  items: WaiterOrderItem[];
 };
 
 /** Las jornadas con ventas, de la más reciente a la más antigua. */
@@ -76,7 +101,7 @@ export async function getSalesByWaiter(from: string, to: string): Promise<Waiter
 
   const { data, error } = await supabase
     .from("v_sales_by_waiter")
-    .select("full_name, orders_count, total")
+    .select("waiter_id, full_name, orders_count, total")
     .gte("business_date", from)
     .lte("business_date", to);
 
@@ -86,14 +111,86 @@ export async function getSalesByWaiter(from: string, to: string): Promise<Waiter
   const byWaiter = new Map<string, WaiterSales>();
 
   for (const row of data ?? []) {
-    const key = row.full_name ?? "Sin mesero";
-    const current = byWaiter.get(key) ?? { full_name: key, orders_count: 0, total: 0 };
+    const key = row.waiter_id ?? SIN_MESERO_KEY;
+    const current = byWaiter.get(key) ?? {
+      waiter_id: row.waiter_id ?? null,
+      full_name: row.full_name ?? "Sin mesero",
+      orders_count: 0,
+      total: 0,
+    };
     current.orders_count += row.orders_count ?? 0;
     current.total += Number(row.total ?? 0);
     byWaiter.set(key, current);
   }
 
   return [...byWaiter.values()].sort((a, b) => b.total - a.total);
+}
+
+/**
+ * Comandas cerradas y pagadas de una jornada puntual, agrupadas por `waiter_id`
+ * (o `SIN_MESERO_KEY` cuando el pedido no tiene mesero asignado).
+ *
+ * Solo se consulta cuando el reporte está en la temporalidad "Hoy": para rangos históricos
+ * no se cargan los ítems de cada pedido.
+ */
+export async function getWaiterClosedOrdersForDate(
+  businessDate: string,
+): Promise<Record<string, WaiterOrderDetail[]>> {
+  const supabase = await getServerClient();
+
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      "id, waiter_id, table_label, opened_at, closed_at, total, note, dining_rooms(name), order_items(id, item_name, variant_name, qty, unit_price, line_total, note, voided_at, client_created_at)",
+    )
+    .eq("status", "cerrado")
+    .eq("business_date", businessDate)
+    .order("opened_at", { ascending: false });
+
+  if (error) {
+    throw new Error(`No se pudieron cargar las comandas por mesero: ${error.message}`);
+  }
+
+  const grouped: Record<string, WaiterOrderDetail[]> = {};
+
+  for (const order of data ?? []) {
+    const diningRoom = Array.isArray(order.dining_rooms)
+      ? order.dining_rooms[0]
+      : order.dining_rooms;
+
+    const liveItems: WaiterOrderItem[] = (order.order_items ?? [])
+      .filter((item) => item.voided_at === null)
+      .sort((a, b) => a.client_created_at.localeCompare(b.client_created_at))
+      .map((item) => ({
+        id: item.id,
+        item_name: item.item_name,
+        variant_name: item.variant_name,
+        qty: Number(item.qty),
+        unit_price: Number(item.unit_price),
+        line_total: Number(item.line_total ?? item.qty * item.unit_price),
+        note: item.note,
+      }));
+
+    const detail: WaiterOrderDetail = {
+      id: order.id,
+      waiter_id: order.waiter_id ?? null,
+      table_label: order.table_label,
+      dining_room_name: diningRoom?.name ?? "Salón",
+      opened_at: order.opened_at,
+      closed_at: order.closed_at,
+      total: Number(order.total ?? 0),
+      note: order.note,
+      items: liveItems,
+    };
+
+    const key = order.waiter_id ?? SIN_MESERO_KEY;
+    if (!grouped[key]) {
+      grouped[key] = [];
+    }
+    grouped[key].push(detail);
+  }
+
+  return grouped;
 }
 
 /**
@@ -112,7 +209,7 @@ export function resolveRange(
   }
 
   if (jornadas.length === 0) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getTodayBogota();
     return { from: today, to: today, preset: null };
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { compactMoney, formatearMinutos, mediana } from "./format";
+import { compactMoney, formatearMinutos, getTodayBogota, isTodayRange, mediana } from "./format";
 
 /**
  * La mediana es la pieza que sostiene todo el informe de tiempo de mesa: si estuviera
@@ -69,5 +69,21 @@ describe("dinero compacto para ejes y etiquetas", () => {
 
   test("cifras pequeñas tal cual", () => {
     expect(compactMoney(800)).toBe("$800");
+  });
+});
+
+describe("temporalidad hoy en Colombia (America/Bogota)", () => {
+  test("respeta la fecha local de Colombia después de las 7 PM (cuando UTC ya cambió de día)", () => {
+    // 2026-11-30T02:30:00Z = 2026-11-29 21:30 en Colombia (UTC-5)
+    const lateNightBogota = new Date("2026-11-30T02:30:00.000Z");
+    expect(getTodayBogota(lateNightBogota)).toBe("2026-11-29");
+  });
+
+  test("isTodayRange solo es true cuando from === to y coincide con hoy en Bogotá", () => {
+    const now = new Date("2026-11-29T18:00:00.000Z"); // 13:00 en Colombia
+    expect(isTodayRange("2026-11-29", "2026-11-29", now)).toBe(true);
+    expect(isTodayRange("2026-11-28", "2026-11-29", now)).toBe(false);
+    expect(isTodayRange("2026-11-28", "2026-11-28", now)).toBe(false);
+    expect(isTodayRange("2026-11-29", "2026-11-30", now)).toBe(false);
   });
 });

@@ -2,9 +2,15 @@ import "server-only";
 
 import { getServerClient } from "@/lib/supabase/server";
 
-import { getTodayBogota, isTodayRange, mediana, SIN_MESERO_KEY } from "./format";
+import {
+  getTodayBogota,
+  isSingleDayRange,
+  isTodayRange,
+  mediana,
+  SIN_MESERO_KEY,
+} from "./format";
 
-export { getTodayBogota, isTodayRange, SIN_MESERO_KEY };
+export { getTodayBogota, isSingleDayRange, isTodayRange, SIN_MESERO_KEY };
 
 /**
  * Consultas de ventas.
@@ -130,8 +136,8 @@ export async function getSalesByWaiter(from: string, to: string): Promise<Waiter
  * Comandas cerradas y pagadas de una jornada puntual, agrupadas por `waiter_id`
  * (o `SIN_MESERO_KEY` cuando el pedido no tiene mesero asignado).
  *
- * Solo se consulta cuando el reporte está en la temporalidad "Hoy": para rangos históricos
- * no se cargan los ítems de cada pedido.
+ * Solo se consulta cuando el reporte está filtrado a un único día (`from === to`):
+ * para rangos multi-día no se cargan los ítems de cada pedido.
  */
 export async function getWaiterClosedOrdersForDate(
   businessDate: string,

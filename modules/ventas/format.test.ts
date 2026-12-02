@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { compactMoney, formatearMinutos, getTodayBogota, isTodayRange, mediana } from "./format";
+import {
+  compactMoney,
+  formatearMinutos,
+  getTodayBogota,
+  isSingleDayRange,
+  isTodayRange,
+  mediana,
+} from "./format";
 
 /**
  * La mediana es la pieza que sostiene todo el informe de tiempo de mesa: si estuviera
@@ -85,5 +92,13 @@ describe("temporalidad hoy en Colombia (America/Bogota)", () => {
     expect(isTodayRange("2026-11-28", "2026-11-29", now)).toBe(false);
     expect(isTodayRange("2026-11-28", "2026-11-28", now)).toBe(false);
     expect(isTodayRange("2026-11-29", "2026-11-30", now)).toBe(false);
+  });
+
+  test("isSingleDayRange es true solo cuando ambas fechas son iguales y no vacías", () => {
+    expect(isSingleDayRange("2026-11-29", "2026-11-29")).toBe(true);
+    expect(isSingleDayRange("2026-08-14", "2026-08-14")).toBe(true);
+    expect(isSingleDayRange("2026-11-28", "2026-11-29")).toBe(false);
+    expect(isSingleDayRange("", "")).toBe(false);
+    expect(isSingleDayRange("", "2026-11-29")).toBe(false);
   });
 });

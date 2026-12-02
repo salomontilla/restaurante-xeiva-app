@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +13,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Icono } from "@/components/ui/icon";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -25,6 +33,11 @@ import { unifyItems } from "@/modules/pedidos/unify-items";
 
 import { SIN_MESERO_KEY } from "../format";
 import type { WaiterOrderDetail, WaiterSales } from "../queries";
+
+export type JornadaOption = {
+  date: string;
+  label: string;
+};
 
 const bogotaTimeFormatter = new Intl.DateTimeFormat("es-CO", {
   timeZone: "America/Bogota",
@@ -45,90 +58,150 @@ function formatOrderSchedule(openedAt: string, closedAt: string | null): string 
   return opened === closed ? opened : `${opened} – ${closed}`;
 }
 
+function capitalize(text: string): string {
+  if (!text) return text;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function WaiterSalesTable({
   waiters,
-  isToday,
+  selectedDate,
+  selectedDateLabel,
+  jornadas,
   ordersByWaiter,
 }: {
   waiters: WaiterSales[];
-  isToday: boolean;
+  selectedDate: string | null;
+  selectedDateLabel?: string;
+  jornadas: JornadaOption[];
   ordersByWaiter?: Record<string, WaiterOrderDetail[]>;
 }) {
+  const router = useRouter();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
-  if (waiters.length === 0) {
-    return (
-      <p className="text-muted-foreground py-4 text-center text-sm">Sin datos en este rango.</p>
-    );
+  const isSingleDay = selectedDate !== null;
+  const formattedSelectedDate = selectedDateLabel
+    ? capitalize(selectedDateLabel)
+    : (selectedDate ?? "");
+
+  const selectItems: Record<string, string> = {};
+  for (const jornada of jornadas) {
+    selectItems[jornada.date] = capitalize(jornada.label);
+  }
+  if (selectedDate && formattedSelectedDate && !selectItems[selectedDate]) {
+    selectItems[selectedDate] = formattedSelectedDate;
   }
 
-  const selectedWaiter = selectedKey
-    ? (waiters.find((w) => (w.waiter_id ?? SIN_MESERO_KEY) === selectedKey) ?? null)
-    : null;
-  const waiterOrders = selectedKey ? (ordersByWaiter?.[selectedKey] ?? []) : [];
+  const selectedWaiter =
+    isSingleDay && selectedKey
+      ? (waiters.find((w) => (w.waiter_id ?? SIN_MESERO_KEY) === selectedKey) ?? null)
+      : null;
+  const waiterOrders = isSingleDay && selectedKey ? (ordersByWaiter?.[selectedKey] ?? []) : [];
+
+  function handleSelectJornada(date: string | null) {
+    if (!date || date === selectedDate) return;
+    setSelectedKey(null);
+    router.push(`/admin/ventas?desde=${date}&hasta=${date}`, { scroll: false });
+  }
 
   return (
     <>
-      {isToday ? (
-        <p className="text-muted-foreground -mt-1 text-xs">
-          Toca o haz clic en un mesero para ver sus comandas cerradas de hoy.
+      <div className="-mt-1 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted-foreground text-xs leading-relaxed">
+          {isSingleDay ? (
+            <>
+              Toca o haz clic en un mesero para ver sus comandas cerradas ·{" "}
+              <span className="text-foreground font-medium">{formattedSelectedDate}</span>.
+            </>
+          ) : (
+            "Elige un día para consultar las comandas cerradas de cada mesero."
+          )}
         </p>
-      ) : null}
 
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Mesero</TableHead>
-              <TableHead className="text-right">Pedidos</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-              {isToday ? (
-                <TableHead className="w-[1%] text-right">
-                  <span className="sr-only">Comandas</span>
-                </TableHead>
-              ) : null}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {waiters.map((waiter) => {
-              const rowKey = waiter.waiter_id ?? SIN_MESERO_KEY;
-              const waiterName = waiter.full_name ?? "Sin mesero";
-
-              return (
-                <TableRow
-                  key={rowKey}
-                  interactive={isToday}
-                  onClick={isToday ? () => setSelectedKey(rowKey) : undefined}
-                >
-                  <TableCell className="font-semibold">{waiterName}</TableCell>
-                  <TableCell className="text-right tabular-nums">{waiter.orders_count}</TableCell>
-                  <TableCell className="cifra text-right">{formatMoney(waiter.total)}</TableCell>
-                  {isToday ? (
-                    <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        className="text-muted-foreground hover:text-foreground"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setSelectedKey(rowKey);
-                        }}
-                      >
-                        <Icono nombre="pedido" />
-                        Ver comandas
-                        <Icono nombre="adelante" tamano="0.75em" />
-                      </Button>
-                    </TableCell>
-                  ) : null}
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+        {jornadas.length > 0 ? (
+          <div className="w-full sm:w-auto">
+            <Select
+              items={selectItems}
+              value={selectedDate}
+              onValueChange={handleSelectJornada}
+            >
+              <SelectTrigger
+                size="sm"
+                aria-label="Seleccionar jornada para ver comandas"
+                className="w-full sm:w-auto sm:min-w-60"
+              >
+                <SelectValue placeholder="Ver comandas de un día…" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {jornadas.map((jornada) => (
+                  <SelectItem key={jornada.date} value={jornada.date}>
+                    {capitalize(jornada.label)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
       </div>
 
-      {isToday ? (
+      {waiters.length === 0 ? (
+        <p className="text-muted-foreground py-4 text-center text-sm">Sin datos en este rango.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Mesero</TableHead>
+                <TableHead className="text-right">Pedidos</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+                {isSingleDay ? (
+                  <TableHead className="w-[1%] text-right">
+                    <span className="sr-only">Comandas</span>
+                  </TableHead>
+                ) : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {waiters.map((waiter) => {
+                const rowKey = waiter.waiter_id ?? SIN_MESERO_KEY;
+                const waiterName = waiter.full_name ?? "Sin mesero";
+
+                return (
+                  <TableRow
+                    key={rowKey}
+                    interactive={isSingleDay}
+                    onClick={isSingleDay ? () => setSelectedKey(rowKey) : undefined}
+                  >
+                    <TableCell className="font-semibold">{waiterName}</TableCell>
+                    <TableCell className="text-right tabular-nums">{waiter.orders_count}</TableCell>
+                    <TableCell className="cifra text-right">{formatMoney(waiter.total)}</TableCell>
+                    {isSingleDay ? (
+                      <TableCell className="text-right">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          className="text-muted-foreground hover:text-foreground"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setSelectedKey(rowKey);
+                          }}
+                        >
+                          <Icono nombre="pedido" />
+                          Ver comandas
+                          <Icono nombre="adelante" tamano="0.75em" />
+                        </Button>
+                      </TableCell>
+                    ) : null}
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {isSingleDay ? (
         <Dialog
           open={selectedWaiter !== null}
           onOpenChange={(open) => {
@@ -142,7 +215,7 @@ export function WaiterSalesTable({
                 <span>{selectedWaiter?.full_name ?? "Sin mesero"}</span>
               </DialogTitle>
               <DialogDescription>
-                Hoy · {waiterOrders.length}{" "}
+                {formattedSelectedDate} · {waiterOrders.length}{" "}
                 {waiterOrders.length === 1 ? "comanda cerrada" : "comandas cerradas"} ·{" "}
                 <span className="cifra text-foreground">
                   {formatMoney(selectedWaiter?.total ?? 0)}
@@ -153,7 +226,7 @@ export function WaiterSalesTable({
             <div className="flex flex-1 flex-col gap-3 overflow-y-auto pr-1">
               {waiterOrders.length === 0 ? (
                 <p className="text-muted-foreground py-8 text-center text-sm">
-                  No hay comandas cerradas registradas hoy para este mesero.
+                  No hay comandas cerradas registradas en esta jornada para este mesero.
                 </p>
               ) : (
                 waiterOrders.map((order) => {

@@ -21,7 +21,7 @@ import {
   getSalesSummary,
   getTableTime,
   getWaiterClosedOrdersForDate,
-  isTodayRange,
+  isSingleDayRange,
   listJornadas,
   resolveRange,
 } from "@/modules/ventas/queries";
@@ -47,13 +47,14 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
     ultimas: typeof params.ultimas === "string" ? params.ultimas : undefined,
   });
 
-  const isToday = isTodayRange(from, to);
+  const isSingleDay = isSingleDayRange(from, to);
+  const jornadaOptions = jornadas.map((date) => ({ date, label: formatJornada(date) }));
 
   const [summary, byWaiter, tableTime, ordersByWaiter] = await Promise.all([
     getSalesSummary(from, to),
     getSalesByWaiter(from, to),
     getTableTime(from, to),
-    isToday ? getWaiterClosedOrdersForDate(from) : Promise.resolve(undefined),
+    isSingleDay ? getWaiterClosedOrdersForDate(from) : Promise.resolve(undefined),
   ]);
 
   const { totals, by_day, by_dining_room, top_items } = summary;
@@ -303,7 +304,9 @@ export default async function VentasPage({ searchParams }: PageProps<"/admin/ven
           <Section label="Por mesero" className="aparecer" style={{ animationDelay: "280ms" }}>
             <WaiterSalesTable
               waiters={byWaiter}
-              isToday={isToday}
+              selectedDate={isSingleDay ? from : null}
+              selectedDateLabel={isSingleDay ? formatJornada(from) : undefined}
+              jornadas={jornadaOptions}
               ordersByWaiter={ordersByWaiter}
             />
           </Section>

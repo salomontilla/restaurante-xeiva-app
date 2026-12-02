@@ -10,6 +10,11 @@ export function getTodayBogota(now: Date = new Date()): string {
   }).format(now);
 }
 
+/** Verdadero cuando el rango seleccionado corresponde a un único día (`from === to`). */
+export function isSingleDayRange(from: string, to: string): boolean {
+  return Boolean(from) && from === to;
+}
+
 /** Verdadero estrictamente cuando el rango seleccionado es un solo día y coincide con hoy en Bogotá. */
 export function isTodayRange(from: string, to: string, now?: Date): boolean {
   return from === to && from === getTodayBogota(now);
